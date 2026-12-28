@@ -2192,18 +2192,18 @@ namespace DotNet.WebApi.Controllers
             var userInfo = ApiContext.GetUserInfo();
 
             //判断是否登录（本地非H5客户端如UniApp缓存，本地Cookie，服务器Session全部覆盖）
-            //if ((userInfo == null || (userInfo.Id).IsNullOrEmpty()) && (currentUserInfo.Id).IsNullOrEmpty())
-            //{
-            //    isValid = false;
-            //    baseResult.StatusCode = Status.UserNotLogin.ToString();
-            //    baseResult.StatusMessage = Status.UserNotLogin.ToDescription();
-            //}
-            if (userInfo != null && !currentUserInfo.Id.IsNullOrEmpty())
+            //ApiContext.GetUserInfo() 始终返回非空对象，未登录时 Id 为空，不能用 userInfo != null 判断登录态
+            var isApiUserLogon = userInfo != null && !userInfo.Id.IsNullOrEmpty();
+            var isWebUserLogon = currentUserInfo != null && !currentUserInfo.Id.IsNullOrEmpty();
+            if (!isApiUserLogon && !isWebUserLogon)
             {
-                if (!currentUserInfo.Id.Equals(userInfo.Id))
-                {
-                    logoutCurrentUser = true;
-                }
+                isValid = false;
+                baseResult.StatusCode = Status.UserNotLogin.ToString();
+                baseResult.StatusMessage = Status.UserNotLogin.ToDescription();
+            }
+            else if (isWebUserLogon && (!isApiUserLogon || !currentUserInfo.Id.Equals(userInfo.Id)))
+            {
+                logoutCurrentUser = true;
             }
 
             if (isValid)
@@ -2211,17 +2211,14 @@ namespace DotNet.WebApi.Controllers
                 if (logoutCurrentUser)
                 {
                     WebUtil.Logout(false, currentUserInfo);
-                    baseResult.Status = true;
-                    baseResult.StatusCode = Status.Ok.ToString();
-                    baseResult.StatusMessage = "注销成功";
                 }
-                if (userInfo != null)
+                if (isApiUserLogon)
                 {
                     WebUtil.Logout(false, userInfo);
-                    baseResult.Status = true;
-                    baseResult.StatusCode = Status.Ok.ToString();
-                    baseResult.StatusMessage = "注销成功";
                 }
+                baseResult.Status = true;
+                baseResult.StatusCode = Status.Ok.ToString();
+                baseResult.StatusMessage = "注销成功";
             }
 
             var jsonResult = new JsonResult<string>
