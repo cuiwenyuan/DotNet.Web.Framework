@@ -112,6 +112,8 @@ namespace DotNet.WebApplication.Tools
                     context.Response.Write(new AshxResult().Fail("请输入正确的验证码！"));
                     return;
                 }
+                //一次性验证码，校验通过后立即移除，防止被重放
+                HttpContext.Current.Session.Remove("VerifyCode");
             }
             else
             {
@@ -565,6 +567,8 @@ namespace DotNet.WebApplication.Tools
                     context.Response.Write(new AshxResult().Fail("请输入正确的验证码！"));
                     return;
                 }
+                //一次性验证码，校验通过后立即移除，防止被重放
+                HttpContext.Current.Session.Remove("VerifyCode");
             }
             else
             {

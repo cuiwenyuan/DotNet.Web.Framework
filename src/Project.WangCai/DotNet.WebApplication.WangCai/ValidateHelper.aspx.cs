@@ -44,6 +44,8 @@ public partial class ValidateHelper : Page
             var verifyCode = HttpContext.Current.Session[SessionNameVerifyCode].ToString().Trim();
             if (!verifyCode.IsNullOrEmpty() && verifyCode.Equals(code, StringComparison.OrdinalIgnoreCase))
             {
+                //一次性验证码，校验通过后立即从 Session 移除，防止被重放
+                HttpContext.Current.Session.Remove(SessionNameVerifyCode);
                 return true;
             }
         }
