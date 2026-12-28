@@ -1,0 +1,1745 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="Current" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\TypeScript\Microsoft.TypeScript.Default.props" Condition="Exists('$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\TypeScript\Microsoft.TypeScript.Default.props')" />
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProductVersion>
+    </ProductVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{9622DD2B-9F3F-491B-86E0-3DB3D3FCEF84}</ProjectGuid>
+    <ProjectTypeGuids>{349c5851-65df-11da-9384-00065b846f21};{fae04ec0-301f-11d3-bf4b-00c04f79efbc}</ProjectTypeGuids>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>DotNet.WebApplication</RootNamespace>
+    <AssemblyName>DotNet.WebApplication.WangCai</AssemblyName>
+    <TargetFrameworkVersion>v4.6.2</TargetFrameworkVersion>
+    <FileUpgradeFlags>
+    </FileUpgradeFlags>
+    <UpgradeBackupLocation>
+    </UpgradeBackupLocation>
+    <OldToolsVersion>4.0</OldToolsVersion>
+    <UseIISExpress>true</UseIISExpress>
+    <IISExpressSSLPort />
+    <IISExpressAnonymousAuthentication />
+    <IISExpressWindowsAuthentication />
+    <IISExpressUseClassicPipelineMode />
+    <TypeScriptToolsVersion>1.8</TypeScriptToolsVersion>
+    <Use64BitIISExpress />
+    <UseGlobalApplicationHostFile />
+    <TargetFrameworkProfile />
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>none</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugSymbols>false</DebugSymbols>
+    <DocumentationFile>
+    </DocumentationFile>
+    <Prefer32Bit>false</Prefer32Bit>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="BouncyCastle.Crypto, Version=1.9.0.0, Culture=neutral, PublicKeyToken=0e99375e54769942, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\Portable.BouncyCastle.1.9.0\lib\net40\BouncyCastle.Crypto.dll</HintPath>
+    </Reference>
+    <Reference Include="DotNet.Business, Version=1.2.2026.1202, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\Wangcaisoft.DotNet.Business.1.2.2026.1202\lib\net462\DotNet.Business.dll</HintPath>
+    </Reference>
+    <Reference Include="DotNet.Business.Web, Version=1.2.2026.1202, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\Wangcaisoft.DotNet.Business.Web.1.2.2026.1202\lib\net462\DotNet.Business.Web.dll</HintPath>
+    </Reference>
+    <Reference Include="DotNet.Model, Version=1.2.2026.1202, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\Wangcaisoft.DotNet.Model.1.2.2026.1202\lib\net462\DotNet.Model.dll</HintPath>
+    </Reference>
+    <Reference Include="DotNet.Util, Version=1.2.2026.1202, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\Wangcaisoft.DotNet.Util.1.2.2026.1202\lib\net462\DotNet.Util.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="DotNet.Util.Cache, Version=1.2.2026.1202, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\Wangcaisoft.DotNet.Util.Cache.1.2.2026.1202\lib\net462\DotNet.Util.Cache.dll</HintPath>
+    </Reference>
+    <Reference Include="DotNet.Util.Db, Version=1.2.2026.1202, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\Wangcaisoft.DotNet.Util.Db.1.2.2026.1202\lib\net462\DotNet.Util.Db.dll</HintPath>
+    </Reference>
+    <Reference Include="DotNet.Util.Plus, Version=1.2.2026.1202, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\Wangcaisoft.DotNet.Util.Plus.1.2.2026.1202\lib\net462\DotNet.Util.Plus.dll</HintPath>
+    </Reference>
+    <Reference Include="DotNet.Web.UI.BasePage, Version=1.2.2026.1202, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\Wangcaisoft.DotNet.Web.UI.BasePage.1.2.2026.1202\lib\net462\DotNet.Web.UI.BasePage.dll</HintPath>
+    </Reference>
+    <Reference Include="FluentScheduler, Version=5.4.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\FluentScheduler.5.4.0\lib\netstandard2.0\FluentScheduler.dll</HintPath>
+    </Reference>
+    <Reference Include="ICSharpCode.SharpZipLib, Version=1.4.2.13, Culture=neutral, PublicKeyToken=1b03e6acf1164f73, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\SharpZipLib.1.4.2\lib\netstandard2.0\ICSharpCode.SharpZipLib.dll</HintPath>
+    </Reference>
+    <Reference Include="JWT, Version=13.0.0.0, Culture=neutral, PublicKeyToken=6f98bca0f40f2ecf, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\JWT.13.0.0\lib\net462\JWT.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=11.0.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\Microsoft.Bcl.AsyncInterfaces.11.0.1\lib\net462\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="Microsoft.VisualBasic" />
+    <Reference Include="NewLife.Core, Version=12.1.2026.1201, Culture=neutral, PublicKeyToken=8343210f0b524456" />
+    <Reference Include="NewLife.Redis, Version=7.0.2026.1201, Culture=neutral, PublicKeyToken=8343210f0b524456, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\NewLife.Redis.7.0.2026.1201\lib\net461\NewLife.Redis.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\Newtonsoft.Json.13.0.4\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="NPOI, Version=2.5.6.0, Culture=neutral, PublicKeyToken=0df73ec7942b34e1, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\NPOI.2.5.6\lib\net45\NPOI.dll</HintPath>
+    </Reference>
+    <Reference Include="NPOI.OOXML, Version=2.5.6.0, Culture=neutral, PublicKeyToken=0df73ec7942b34e1, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\NPOI.2.5.6\lib\net45\NPOI.OOXML.dll</HintPath>
+    </Reference>
+    <Reference Include="NPOI.OpenXml4Net, Version=2.5.6.0, Culture=neutral, PublicKeyToken=0df73ec7942b34e1, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\NPOI.2.5.6\lib\net45\NPOI.OpenXml4Net.dll</HintPath>
+    </Reference>
+    <Reference Include="NPOI.OpenXmlFormats, Version=2.5.6.0, Culture=neutral, PublicKeyToken=0df73ec7942b34e1, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\NPOI.2.5.6\lib\net45\NPOI.OpenXmlFormats.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Buffers, Version=4.0.5.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\System.Buffers.4.6.1\lib\net462\System.Buffers.dll</HintPath>
+    </Reference>
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="System.DirectoryServices" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Pipelines, Version=11.0.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\System.IO.Pipelines.11.0.1\lib\net462\System.IO.Pipelines.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Management" />
+    <Reference Include="System.Memory, Version=4.0.5.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\System.Memory.4.6.3\lib\net462\System.Memory.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Net" />
+    <Reference Include="System.Net.Http, Version=4.2.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\System.Net.Http.4.3.4\lib\net46\System.Net.Http.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Net.Http.WebRequest" />
+    <Reference Include="System.Numerics" />
+    <Reference Include="System.Numerics.Vectors, Version=4.1.6.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\System.Numerics.Vectors.4.6.1\lib\net462\System.Numerics.Vectors.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=6.0.3.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\System.Runtime.CompilerServices.Unsafe.6.1.2\lib\net462\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Security.Cryptography.Algorithms, Version=4.1.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\System.Security.Cryptography.Algorithms.4.3.1\lib\net461\System.Security.Cryptography.Algorithms.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Security.Cryptography.Encoding, Version=4.0.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\System.Security.Cryptography.Encoding.4.3.0\lib\net46\System.Security.Cryptography.Encoding.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Security.Cryptography.Primitives, Version=4.0.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\System.Security.Cryptography.Primitives.4.3.0\lib\net46\System.Security.Cryptography.Primitives.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Security.Cryptography.X509Certificates, Version=4.1.1.2, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\System.Security.Cryptography.X509Certificates.4.3.2\lib\net461\System.Security.Cryptography.X509Certificates.dll</HintPath>
+    </Reference>
+    <Reference Include="System.ServiceModel" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Text.Encodings.Web, Version=11.0.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\System.Text.Encodings.Web.11.0.1\lib\net462\System.Text.Encodings.Web.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Text.Json, Version=11.0.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\System.Text.Json.11.0.1\lib\net462\System.Text.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Threading.Tasks.Extensions, Version=4.2.4.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\System.Threading.Tasks.Extensions.4.6.3\lib\net462\System.Threading.Tasks.Extensions.dll</HintPath>
+    </Reference>
+    <Reference Include="System.ValueTuple, Version=4.0.5.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\..\packages\System.ValueTuple.4.6.2\lib\net462\System.ValueTuple.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web" />
+    <Reference Include="System.Web.ApplicationServices" />
+    <Reference Include="System.Web.DynamicData" />
+    <Reference Include="System.Web.Entity" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Web.Services" />
+    <Reference Include="System.Xml.Linq" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="GuidGenerator.aspx.cs">
+      <DependentUpon>GuidGenerator.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="GuidGenerator.aspx.designer.cs">
+      <DependentUpon>GuidGenerator.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseCalendar\BaseCalendarAdmin.aspx.cs">
+      <DependentUpon>BaseCalendarAdmin.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseCalendar\BaseCalendarAdmin.aspx.designer.cs">
+      <DependentUpon>BaseCalendarAdmin.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseCalendar\BaseCalendarEdit.aspx.cs">
+      <DependentUpon>BaseCalendarEdit.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseCalendar\BaseCalendarEdit.aspx.designer.cs">
+      <DependentUpon>BaseCalendarEdit.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseCalendar\BaseCalendarShow.aspx.cs">
+      <DependentUpon>BaseCalendarShow.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseCalendar\BaseCalendarShow.aspx.designer.cs">
+      <DependentUpon>BaseCalendarShow.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseChangeLog\BaseChangeLogAdmin.aspx.cs">
+      <DependentUpon>BaseChangeLogAdmin.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseChangeLog\BaseChangeLogAdmin.aspx.designer.cs">
+      <DependentUpon>BaseChangeLogAdmin.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseChangeLog\BaseChangeLogShow.aspx.cs">
+      <DependentUpon>BaseChangeLogShow.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseChangeLog\BaseChangeLogShow.aspx.designer.cs">
+      <DependentUpon>BaseChangeLogShow.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseDatabase\TableSpaceAdmin.aspx.cs">
+      <DependentUpon>TableSpaceAdmin.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseDatabase\TableSpaceAdmin.aspx.designer.cs">
+      <DependentUpon>TableSpaceAdmin.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseDictionaryItem\BaseDictionaryItemAdmin.aspx.cs">
+      <DependentUpon>BaseDictionaryItemAdmin.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseDictionaryItem\BaseDictionaryItemAdmin.aspx.designer.cs">
+      <DependentUpon>BaseDictionaryItemAdmin.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseDictionaryItem\BaseDictionaryItemEdit.aspx.cs">
+      <DependentUpon>BaseDictionaryItemEdit.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseDictionaryItem\BaseDictionaryItemEdit.aspx.designer.cs">
+      <DependentUpon>BaseDictionaryItemEdit.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseDictionaryItem\BaseDictionaryItemShow.aspx.cs">
+      <DependentUpon>BaseDictionaryItemShow.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseDictionaryItem\BaseDictionaryItemShow.aspx.designer.cs">
+      <DependentUpon>BaseDictionaryItemShow.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseDictionary\BaseDictionaryAdmin.aspx.cs">
+      <DependentUpon>BaseDictionaryAdmin.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseDictionary\BaseDictionaryAdmin.aspx.designer.cs">
+      <DependentUpon>BaseDictionaryAdmin.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseDictionary\BaseDictionaryEdit.aspx.cs">
+      <DependentUpon>BaseDictionaryEdit.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseDictionary\BaseDictionaryEdit.aspx.designer.cs">
+      <DependentUpon>BaseDictionaryEdit.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseDictionary\BaseDictionaryShow.aspx.cs">
+      <DependentUpon>BaseDictionaryShow.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseDictionary\BaseDictionaryShow.aspx.designer.cs">
+      <DependentUpon>BaseDictionaryShow.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseException\BaseExceptionAdmin.aspx.designer.cs">
+      <DependentUpon>BaseExceptionAdmin.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseLogonLog\BaseLogonLogAdmin.aspx.designer.cs">
+      <DependentUpon>BaseLogonLogAdmin.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseLog\BaseLogAdmin.aspx.cs">
+      <DependentUpon>BaseLogAdmin.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseLog\BaseLogAdmin.aspx.designer.cs">
+      <DependentUpon>BaseLogAdmin.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseLog\BaseLogShow.aspx.cs">
+      <DependentUpon>BaseLogShow.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseLog\BaseLogShow.aspx.designer.cs">
+      <DependentUpon>BaseLogShow.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseMessageFailed\BaseMessageFailedAdmin.aspx.designer.cs">
+      <DependentUpon>BaseMessageFailedAdmin.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseMessageQueue\BaseMessageQueueAdmin.aspx.designer.cs">
+      <DependentUpon>BaseMessageQueueAdmin.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseMessageSucceed\BaseMessageSucceedAdmin.aspx.designer.cs">
+      <DependentUpon>BaseMessageSucceedAdmin.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseModule\BaseModuleAdmin.aspx.designer.cs">
+      <DependentUpon>BaseModuleAdmin.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseOperationLog\BaseOperationLogAdmin.aspx.cs">
+      <DependentUpon>BaseOperationLogAdmin.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseOperationLog\BaseOperationLogAdmin.aspx.designer.cs">
+      <DependentUpon>BaseOperationLogAdmin.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseOperationLog\BaseOperationLogEdit.aspx.cs">
+      <DependentUpon>BaseOperationLogEdit.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseOperationLog\BaseOperationLogEdit.aspx.designer.cs">
+      <DependentUpon>BaseOperationLogEdit.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseOperationLog\BaseOperationLogShow.aspx.cs">
+      <DependentUpon>BaseOperationLogShow.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseOperationLog\BaseOperationLogShow.aspx.designer.cs">
+      <DependentUpon>BaseOperationLogShow.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseOrganization\BaseOrganizationAdmin.aspx.designer.cs">
+      <DependentUpon>BaseOrganizationAdmin.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseParameter\BaseParameterAdmin.aspx.cs">
+      <DependentUpon>BaseParameterAdmin.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseParameter\BaseParameterAdmin.aspx.designer.cs">
+      <DependentUpon>BaseParameterAdmin.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseParameter\BaseParameterEdit.aspx.cs">
+      <DependentUpon>BaseParameterEdit.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseParameter\BaseParameterEdit.aspx.designer.cs">
+      <DependentUpon>BaseParameterEdit.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseParameter\BaseParameterShow.aspx.cs">
+      <DependentUpon>BaseParameterShow.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseParameter\BaseParameterShow.aspx.designer.cs">
+      <DependentUpon>BaseParameterShow.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BasePermission\BasePermissionAdmin.aspx.cs">
+      <DependentUpon>BasePermissionAdmin.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BasePermission\BasePermissionAdmin.aspx.designer.cs">
+      <DependentUpon>BasePermissionAdmin.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BasePermission\BasePermissionEdit.aspx.cs">
+      <DependentUpon>BasePermissionEdit.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BasePermission\BasePermissionEdit.aspx.designer.cs">
+      <DependentUpon>BasePermissionEdit.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BasePermission\BasePermissionShow.aspx.cs">
+      <DependentUpon>BasePermissionShow.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BasePermission\BasePermissionShow.aspx.designer.cs">
+      <DependentUpon>BasePermissionShow.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseRole\BaseRoleModuleAdd.aspx.designer.cs">
+      <DependentUpon>BaseRoleModuleAdd.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseRole\BaseRoleModuleAdmin.aspx.designer.cs">
+      <DependentUpon>BaseRoleModuleAdmin.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseRole\BaseRoleUserAdd.aspx.designer.cs">
+      <DependentUpon>BaseRoleUserAdd.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseRole\BaseRoleUserAdmin.aspx.designer.cs">
+      <DependentUpon>BaseRoleUserAdmin.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseSequence\BaseSequenceAdmin.aspx.cs">
+      <DependentUpon>BaseSequenceAdmin.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseSequence\BaseSequenceAdmin.aspx.designer.cs">
+      <DependentUpon>BaseSequenceAdmin.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseSequence\BaseSequenceEdit.aspx.cs">
+      <DependentUpon>BaseSequenceEdit.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseSequence\BaseSequenceEdit.aspx.designer.cs">
+      <DependentUpon>BaseSequenceEdit.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseSequence\BaseSequenceShow.aspx.cs">
+      <DependentUpon>BaseSequenceShow.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseSequence\BaseSequenceShow.aspx.designer.cs">
+      <DependentUpon>BaseSequenceShow.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUploadLog\BaseUploadLogAdmin.aspx.designer.cs">
+      <DependentUpon>BaseUploadLogAdmin.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUploadLog\BaseUploadLogShow.aspx.designer.cs">
+      <DependentUpon>BaseUploadLogShow.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUserContact\BaseUserContactAdmin.aspx.cs">
+      <DependentUpon>BaseUserContactAdmin.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUserContact\BaseUserContactAdmin.aspx.designer.cs">
+      <DependentUpon>BaseUserContactAdmin.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUserContact\BaseUserContactEdit.aspx.cs">
+      <DependentUpon>BaseUserContactEdit.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUserContact\BaseUserContactEdit.aspx.designer.cs">
+      <DependentUpon>BaseUserContactEdit.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUserContact\BaseUserContactShow.aspx.cs">
+      <DependentUpon>BaseUserContactShow.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUserContact\BaseUserContactShow.aspx.designer.cs">
+      <DependentUpon>BaseUserContactShow.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUserLogon\BaseUserLogonAdmin.aspx.cs">
+      <DependentUpon>BaseUserLogonAdmin.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUserLogon\BaseUserLogonAdmin.aspx.designer.cs">
+      <DependentUpon>BaseUserLogonAdmin.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUserLogon\BaseUserLogonEdit.aspx.cs">
+      <DependentUpon>BaseUserLogonEdit.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUserLogon\BaseUserLogonEdit.aspx.designer.cs">
+      <DependentUpon>BaseUserLogonEdit.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUserLogon\BaseUserLogonShow.aspx.cs">
+      <DependentUpon>BaseUserLogonShow.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUserLogon\BaseUserLogonShow.aspx.designer.cs">
+      <DependentUpon>BaseUserLogonShow.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUserOAuth\BaseUserOAuthAdmin.aspx.cs">
+      <DependentUpon>BaseUserOAuthAdmin.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUserOAuth\BaseUserOAuthAdmin.aspx.designer.cs">
+      <DependentUpon>BaseUserOAuthAdmin.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUserOAuth\BaseUserOAuthEdit.aspx.cs">
+      <DependentUpon>BaseUserOAuthEdit.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUserOAuth\BaseUserOAuthEdit.aspx.designer.cs">
+      <DependentUpon>BaseUserOAuthEdit.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUserOAuth\BaseUserOAuthShow.aspx.cs">
+      <DependentUpon>BaseUserOAuthShow.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUserOAuth\BaseUserOAuthShow.aspx.designer.cs">
+      <DependentUpon>BaseUserOAuthShow.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUserOrganization\BaseUserOrganizationAdmin.aspx.cs">
+      <DependentUpon>BaseUserOrganizationAdmin.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUserOrganization\BaseUserOrganizationAdmin.aspx.designer.cs">
+      <DependentUpon>BaseUserOrganizationAdmin.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUserOrganization\BaseUserOrganizationEdit.aspx.cs">
+      <DependentUpon>BaseUserOrganizationEdit.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUserOrganization\BaseUserOrganizationEdit.aspx.designer.cs">
+      <DependentUpon>BaseUserOrganizationEdit.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUserOrganization\BaseUserOrganizationShow.aspx.cs">
+      <DependentUpon>BaseUserOrganizationShow.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUserOrganization\BaseUserOrganizationShow.aspx.designer.cs">
+      <DependentUpon>BaseUserOrganizationShow.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUser\BaseUserCopyPermission.aspx.cs">
+      <DependentUpon>BaseUserCopyPermission.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUser\BaseUserCopyPermission.aspx.designer.cs">
+      <DependentUpon>BaseUserCopyPermission.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\Tools\BaseCalendar.ashx.cs">
+      <DependentUpon>BaseCalendar.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\Tools\BaseChangeLog.ashx.cs">
+      <DependentUpon>BaseChangeLog.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\Tools\BaseDictionary.ashx.cs">
+      <DependentUpon>BaseDictionary.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\Tools\BaseDictionaryItem.ashx.cs">
+      <DependentUpon>BaseDictionaryItem.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\Tools\BaseOperationLog.ashx.cs">
+      <DependentUpon>BaseOperationLog.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\Tools\BaseParameter.ashx.cs">
+      <DependentUpon>BaseParameter.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\Tools\BaseSequence.ashx.cs">
+      <DependentUpon>BaseSequence.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\Tools\BaseUserClient.ashx.cs">
+      <DependentUpon>BaseUserClient.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\Tools\BaseUserContact.ashx.cs">
+      <DependentUpon>BaseUserContact.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\Tools\BaseUserLogon.ashx.cs">
+      <DependentUpon>BaseUserLogon.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\Tools\BaseUserOAuth.ashx.cs">
+      <DependentUpon>BaseUserOAuth.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\Tools\BaseUserOrganization.ashx.cs">
+      <DependentUpon>BaseUserOrganization.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\User\BaseUserModify.aspx.cs">
+      <DependentUpon>BaseUserModify.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\User\BaseUserModify.aspx.designer.cs">
+      <DependentUpon>BaseUserModify.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\User\BaseUserPassword.aspx.cs">
+      <DependentUpon>BaseUserPassword.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\User\BaseUserPassword.aspx.designer.cs">
+      <DependentUpon>BaseUserPassword.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\User\BaseUserAdd.aspx.cs">
+      <DependentUpon>BaseUserAdd.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\User\BaseUserAdd.aspx.designer.cs">
+      <DependentUpon>BaseUserAdd.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\User\BaseUserList.aspx.cs">
+      <DependentUpon>BaseUserList.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\User\BaseUserList.aspx.designer.cs">
+      <DependentUpon>BaseUserList.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\User\BaseUserRoleAddDialog.aspx.cs">
+      <DependentUpon>BaseUserRoleAddDialog.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\User\BaseUserRoleAddDialog.aspx.designer.cs">
+      <DependentUpon>BaseUserRoleAddDialog.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\User\BaseUserRoleList.aspx.cs">
+      <DependentUpon>BaseUserRoleList.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\User\BaseUserRoleList.aspx.designer.cs">
+      <DependentUpon>BaseUserRoleList.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\WangCaiMa\MetadataColumn\MetadataColumnAdmin.aspx.cs">
+      <DependentUpon>MetadataColumnAdmin.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\WangCaiMa\MetadataColumn\MetadataColumnAdmin.aspx.designer.cs">
+      <DependentUpon>MetadataColumnAdmin.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\WangCaiMa\MetadataColumn\MetadataColumnEdit.aspx.cs">
+      <DependentUpon>MetadataColumnEdit.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\WangCaiMa\MetadataColumn\MetadataColumnEdit.aspx.designer.cs">
+      <DependentUpon>MetadataColumnEdit.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\WangCaiMa\MetadataColumn\MetadataColumnShow.aspx.cs">
+      <DependentUpon>MetadataColumnShow.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\WangCaiMa\MetadataColumn\MetadataColumnShow.aspx.designer.cs">
+      <DependentUpon>MetadataColumnShow.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\WangCaiMa\MetadataProject\MetadataProjectAdmin.aspx.cs">
+      <DependentUpon>MetadataProjectAdmin.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\WangCaiMa\MetadataProject\MetadataProjectAdmin.aspx.designer.cs">
+      <DependentUpon>MetadataProjectAdmin.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\WangCaiMa\MetadataProject\MetadataProjectEdit.aspx.cs">
+      <DependentUpon>MetadataProjectEdit.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\WangCaiMa\MetadataProject\MetadataProjectEdit.aspx.designer.cs">
+      <DependentUpon>MetadataProjectEdit.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\WangCaiMa\MetadataProject\MetadataProjectShow.aspx.cs">
+      <DependentUpon>MetadataProjectShow.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\WangCaiMa\MetadataProject\MetadataProjectShow.aspx.designer.cs">
+      <DependentUpon>MetadataProjectShow.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\WangCaiMa\MetadataTable\MetadataTableAdmin.aspx.cs">
+      <DependentUpon>MetadataTableAdmin.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\WangCaiMa\MetadataTable\MetadataTableAdmin.aspx.designer.cs">
+      <DependentUpon>MetadataTableAdmin.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\WangCaiMa\MetadataTable\MetadataTableEdit.aspx.cs">
+      <DependentUpon>MetadataTableEdit.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\WangCaiMa\MetadataTable\MetadataTableEdit.aspx.designer.cs">
+      <DependentUpon>MetadataTableEdit.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\WangCaiMa\MetadataTable\MetadataTableShowCode.aspx.cs">
+      <DependentUpon>MetadataTableShowCode.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\WangCaiMa\MetadataTable\MetadataTableShowCode.aspx.designer.cs">
+      <DependentUpon>MetadataTableShowCode.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\WangCaiMa\MetadataTable\MetadataTableShow.aspx.cs">
+      <DependentUpon>MetadataTableShow.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\WangCaiMa\MetadataTable\MetadataTableShow.aspx.designer.cs">
+      <DependentUpon>MetadataTableShow.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\WangCaiMa\Tools\MetadataColumn.ashx.cs">
+      <DependentUpon>MetadataColumn.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\WangCaiMa\Tools\MetadataProject.ashx.cs">
+      <DependentUpon>MetadataProject.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\WangCaiMa\Tools\MetadataTable.ashx.cs">
+      <DependentUpon>MetadataTable.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Servey.aspx.cs">
+      <DependentUpon>Servey.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Servey.aspx.designer.cs">
+      <DependentUpon>Servey.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Privacy.aspx.cs">
+      <DependentUpon>Privacy.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Privacy.aspx.designer.cs">
+      <DependentUpon>Privacy.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Login.aspx.cs">
+      <DependentUpon>Login.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Login.aspx.designer.cs">
+      <DependentUpon>Login.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="MainTabs.aspx.cs">
+      <DependentUpon>MainTabs.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="MainTabs.aspx.designer.cs">
+      <DependentUpon>MainTabs.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Main.aspx.cs">
+      <DependentUpon>Main.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Main.aspx.designer.cs">
+      <DependentUpon>Main.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseCache\Default.aspx.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseCache\Default.aspx.designer.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\Default.aspx.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\Default.aspx.designer.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseException\BaseExceptionAdmin.aspx.cs">
+      <DependentUpon>BaseExceptionAdmin.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseException\BaseExceptionShow.aspx.designer.cs">
+      <DependentUpon>BaseExceptionShow.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseMessageFailed\BaseMessageFailedAdmin.aspx.cs">
+      <DependentUpon>BaseMessageFailedAdmin.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseMessageFailed\BaseMessageFailedShow.aspx.cs">
+      <DependentUpon>BaseMessageFailedShow.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseMessageFailed\BaseMessageFailedShow.aspx.designer.cs">
+      <DependentUpon>BaseMessageFailedShow.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseMessageQueue\BaseMessageQueueAdmin.aspx.cs">
+      <DependentUpon>BaseMessageQueueAdmin.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseMessageQueue\BaseMessageQueueShow.aspx.cs">
+      <DependentUpon>BaseMessageQueueShow.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseMessageQueue\BaseMessageQueueShow.aspx.designer.cs">
+      <DependentUpon>BaseMessageQueueShow.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseMessageSucceed\BaseMessageSucceedAdmin.aspx.cs">
+      <DependentUpon>BaseMessageSucceedAdmin.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseMessageSucceed\BaseMessageSucceedShow.aspx.cs">
+      <DependentUpon>BaseMessageSucceedShow.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseMessageSucceed\BaseMessageSucceedShow.aspx.designer.cs">
+      <DependentUpon>BaseMessageSucceedShow.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseModule\BaseModuleAdmin.aspx.cs">
+      <DependentUpon>BaseModuleAdmin.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseModule\BaseModuleBatchEdit.aspx.cs">
+      <DependentUpon>BaseModuleBatchEdit.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseModule\BaseModuleBatchEdit.aspx.designer.cs">
+      <DependentUpon>BaseModuleBatchEdit.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseModule\BaseModuleEdit.aspx.cs">
+      <DependentUpon>BaseModuleEdit.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseModule\BaseModuleEdit.aspx.designer.cs">
+      <DependentUpon>BaseModuleEdit.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseModule\BaseModuleUserAdd.aspx.cs">
+      <DependentUpon>BaseModuleUserAdd.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseModule\BaseModuleUserAdd.aspx.designer.cs">
+      <DependentUpon>BaseModuleUserAdd.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseModule\BaseModuleUserAdmin.aspx.cs">
+      <DependentUpon>BaseModuleUserAdmin.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseModule\BaseModuleUserAdmin.aspx.designer.cs">
+      <DependentUpon>BaseModuleUserAdmin.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseModule\BaseModuleRoleAdd.aspx.cs">
+      <DependentUpon>BaseModuleRoleAdd.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseModule\BaseModuleRoleAdd.aspx.designer.cs">
+      <DependentUpon>BaseModuleRoleAdd.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseModule\BaseModuleRoleAdmin.aspx.cs">
+      <DependentUpon>BaseModuleRoleAdmin.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseModule\BaseModuleRoleAdmin.aspx.designer.cs">
+      <DependentUpon>BaseModuleRoleAdmin.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseOrganization\BaseOrganizationEdit.aspx.cs">
+      <DependentUpon>BaseOrganizationEdit.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseOrganization\BaseOrganizationEdit.aspx.designer.cs">
+      <DependentUpon>BaseOrganizationEdit.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseOrganization\BaseOrganizationAdmin.aspx.cs">
+      <DependentUpon>BaseOrganizationAdmin.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseRole\BaseRoleAdmin.aspx.designer.cs">
+      <DependentUpon>BaseRoleAdmin.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseRole\BaseRoleEdit.aspx.designer.cs">
+      <DependentUpon>BaseRoleEdit.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseRole\BaseRoleModuleAdd.aspx.cs">
+      <DependentUpon>BaseRoleModuleAdd.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseRole\BaseRoleUserAdd.aspx.cs">
+      <DependentUpon>BaseRoleUserAdd.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseRole\BaseRoleModuleAdmin.aspx.cs">
+      <DependentUpon>BaseRoleModuleAdmin.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Common\System\NotFound.aspx.designer.cs">
+      <DependentUpon>NotFound.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\Tools\BaseLog.ashx.cs">
+      <DependentUpon>BaseLog.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\Tools\BaseLogonLog.ashx.cs">
+      <DependentUpon>BaseLogonLog.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\Tools\BaseMessageFailed.ashx.cs">
+      <DependentUpon>BaseMessageFailed.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\Tools\BaseMessageQueue.ashx.cs">
+      <DependentUpon>BaseMessageQueue.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\Tools\BaseMessageSucceed.ashx.cs">
+      <DependentUpon>BaseMessageSucceed.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\Tools\BaseOrganization.ashx.cs">
+      <DependentUpon>BaseOrganization.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\Tools\BaseModule.ashx.cs">
+      <DependentUpon>BaseModule.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\Tools\BaseRole.ashx.cs">
+      <DependentUpon>BaseRole.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\Tools\BaseUploadLog.ashx.cs">
+      <DependentUpon>BaseUploadLog.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\Tools\BaseUser.ashx.cs">
+      <DependentUpon>BaseUser.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\Tools\BaseException.ashx.cs">
+      <DependentUpon>BaseException.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUploadLog\BaseUploadLogAdmin.aspx.cs">
+      <DependentUpon>BaseUploadLogAdmin.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUploadLog\BaseUploadLogShow.aspx.cs">
+      <DependentUpon>BaseUploadLogShow.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseLogonLog\BaseLogonLogAdmin.aspx.cs">
+      <DependentUpon>BaseLogonLogAdmin.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUser\BaseSetPassword.aspx.designer.cs">
+      <DependentUpon>BaseSetPassword.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUser\BaseImportLDAPUser.aspx.cs">
+      <DependentUpon>BaseImportLDAPUser.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUser\BaseImportLDAPUser.aspx.designer.cs">
+      <DependentUpon>BaseImportLDAPUser.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUser\BaseUserAdmin.aspx.designer.cs">
+      <DependentUpon>BaseUserAdmin.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUser\BaseUserEdit.aspx.designer.cs">
+      <DependentUpon>BaseUserEdit.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUser\BaseUserModuleAdd.aspx.cs">
+      <DependentUpon>BaseUserModuleAdd.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUser\BaseUserModuleAdd.aspx.designer.cs">
+      <DependentUpon>BaseUserModuleAdd.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUser\BaseUserRoleAdd.aspx.cs">
+      <DependentUpon>BaseUserRoleAdd.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUser\BaseUserRoleAdd.aspx.designer.cs">
+      <DependentUpon>BaseUserRoleAdd.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUser\BaseUserModuleAdmin.aspx.cs">
+      <DependentUpon>BaseUserModuleAdmin.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUser\BaseUserModuleAdmin.aspx.designer.cs">
+      <DependentUpon>BaseUserModuleAdmin.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUser\BaseUserRoleAdmin.aspx.designer.cs">
+      <DependentUpon>BaseUserRoleAdmin.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Default.aspx.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Default.aspx.designer.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Guide.aspx.cs">
+      <DependentUpon>Guide.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Guide.aspx.designer.cs">
+      <DependentUpon>Guide.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Agreement.aspx.cs">
+      <DependentUpon>Agreement.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Agreement.aspx.designer.cs">
+      <DependentUpon>Agreement.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Price.aspx.cs">
+      <DependentUpon>Price.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Price.aspx.designer.cs">
+      <DependentUpon>Price.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Tools\User.ashx.cs">
+      <DependentUpon>User.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Tools\Login.ashx.cs">
+      <DependentUpon>Login.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Tools\MenuTabs.ashx.cs">
+      <DependentUpon>MenuTabs.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Tools\Menu.ashx.cs">
+      <DependentUpon>Menu.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Tools\Uploader.ashx.cs">
+      <DependentUpon>Uploader.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Default.aspx.designer.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Download.aspx.designer.cs">
+      <DependentUpon>Download.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Error.aspx.designer.cs">
+      <DependentUpon>Error.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Forgot.aspx.designer.cs">
+      <DependentUpon>Forgot.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Loading.aspx.designer.cs">
+      <DependentUpon>Loading.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Logout.aspx.designer.cs">
+      <DependentUpon>Logout.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Logouting.aspx.designer.cs">
+      <DependentUpon>Logouting.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Common\ControlsNavigator\ControlsNavigator.ascx.designer.cs">
+      <DependentUpon>ControlsNavigator.ascx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Common\System\AccessDeny.aspx.designer.cs">
+      <DependentUpon>AccessDeny.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Common\System\NotFound.aspx.cs">
+      <DependentUpon>NotFound.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\User\BaseChangePassword.aspx.designer.cs">
+      <DependentUpon>BaseChangePassword.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUser\BaseRegistration.aspx.designer.cs">
+      <DependentUpon>BaseRegistration.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\User\BaseUserInfo.aspx.cs">
+      <DependentUpon>BaseUserInfo.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\User\BaseUserInfo.aspx.designer.cs">
+      <DependentUpon>BaseUserInfo.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUser\BaseUserStatistics.aspx.designer.cs">
+      <DependentUpon>BaseUserStatistics.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="OA.aspx.designer.cs">
+      <DependentUpon>OA.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Default.aspx.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Download.aspx.cs">
+      <DependentUpon>Download.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Error.aspx.cs">
+      <DependentUpon>Error.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Forgot.aspx.cs">
+      <DependentUpon>Forgot.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Loading.aspx.cs">
+      <DependentUpon>Loading.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Logout.aspx.cs">
+      <DependentUpon>Logout.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Logouting.aspx.cs">
+      <DependentUpon>Logouting.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Common\ControlsNavigator\ControlsNavigator.ascx.cs">
+      <DependentUpon>ControlsNavigator.ascx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseRole\BaseRoleAdmin.aspx.cs">
+      <DependentUpon>BaseRoleAdmin.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseRole\BaseRoleEdit.aspx.cs">
+      <DependentUpon>BaseRoleEdit.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseRole\BaseRoleUserAdmin.aspx.cs">
+      <DependentUpon>BaseRoleUserAdmin.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Common\System\AccessDeny.aspx.cs">
+      <DependentUpon>AccessDeny.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseException\BaseExceptionShow.aspx.cs">
+      <DependentUpon>BaseExceptionShow.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\User\BaseChangePassword.aspx.cs">
+      <DependentUpon>BaseChangePassword.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUser\BaseRegistration.aspx.cs">
+      <DependentUpon>BaseRegistration.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUser\BaseSetPassword.aspx.cs">
+      <DependentUpon>BaseSetPassword.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUser\BaseUserAdmin.aspx.cs">
+      <DependentUpon>BaseUserAdmin.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUser\BaseUserEdit.aspx.cs">
+      <DependentUpon>BaseUserEdit.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUser\BaseUserRoleAdmin.aspx.cs">
+      <DependentUpon>BaseUserRoleAdmin.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Modules\Base\BaseUser\BaseUserStatistics.aspx.cs">
+      <DependentUpon>BaseUserStatistics.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="OA.aspx.cs">
+      <DependentUpon>OA.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Register.aspx.cs">
+      <DependentUpon>Register.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Register.aspx.designer.cs">
+      <DependentUpon>Register.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Service.aspx.cs">
+      <DependentUpon>Service.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Service.aspx.designer.cs">
+      <DependentUpon>Service.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="ValidateHelper.aspx.cs">
+      <DependentUpon>ValidateHelper.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="ValidateHelper.aspx.designer.cs">
+      <DependentUpon>ValidateHelper.aspx</DependentUpon>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="images\bg1.jpg" />
+    <Content Include="images\bg3.jpg" />
+    <Content Include="images\bg4.jpg" />
+    <Content Include="images\logo-login.png" />
+    <Content Include="images\weixin-xingyuanruanjian.jpg" />
+    <Content Include="images\weixin-wangcairuanjian.jpg" />
+    <Content Include="js\ClearServerCache.js" />
+    <Content Include="js\echarts.js" />
+    <Content Include="js\g2.3.5.1\data-set.min.js" />
+    <Content Include="js\g2.3.5.1\g2.min.js" />
+    <Content Include="js\layer\theme\default\icon-ext.png" />
+    <Content Include="js\layer\theme\default\icon.png" />
+    <Content Include="js\layer\theme\default\layer.css" />
+    <Content Include="js\layer\theme\default\loading-0.gif" />
+    <Content Include="js\layer\theme\default\loading-1.gif" />
+    <Content Include="js\layer\theme\default\loading-2.gif" />
+    <Content Include="js\lodop.js" />
+    <Content Include="js\LodopPrintTraceabilityLabel.js" />
+    <Content Include="js\refresh.js" />
+    <Content Include="GuidGenerator.aspx" />
+    <Content Include="Modules\Base\BaseCalendar\BaseCalendarAdmin.aspx" />
+    <Content Include="Modules\Base\BaseCalendar\BaseCalendarEdit.aspx" />
+    <Content Include="Modules\Base\BaseCalendar\BaseCalendarShow.aspx" />
+    <Content Include="Modules\Base\BaseChangeLog\BaseChangeLogAdmin.aspx" />
+    <Content Include="Modules\Base\BaseChangeLog\BaseChangeLogShow.aspx" />
+    <Content Include="Modules\Base\BaseDatabase\TableSpaceAdmin.aspx" />
+    <Content Include="Modules\Base\BaseDictionaryItem\BaseDictionaryItemAdmin.aspx" />
+    <Content Include="Modules\Base\BaseDictionaryItem\BaseDictionaryItemEdit.aspx" />
+    <Content Include="Modules\Base\BaseDictionaryItem\BaseDictionaryItemShow.aspx" />
+    <Content Include="Modules\Base\BaseDictionary\BaseDictionaryAdmin.aspx" />
+    <Content Include="Modules\Base\BaseDictionary\BaseDictionaryEdit.aspx" />
+    <Content Include="Modules\Base\BaseDictionary\BaseDictionaryShow.aspx" />
+    <Content Include="Modules\Base\BaseOperationLog\BaseOperationLogAdmin.aspx" />
+    <Content Include="Modules\Base\BaseOperationLog\BaseOperationLogEdit.aspx" />
+    <Content Include="Modules\Base\BaseOperationLog\BaseOperationLogShow.aspx" />
+    <Content Include="Modules\Base\BaseParameter\BaseParameterAdmin.aspx" />
+    <Content Include="Modules\Base\BaseParameter\BaseParameterEdit.aspx" />
+    <Content Include="Modules\Base\BaseParameter\BaseParameterShow.aspx" />
+    <Content Include="Modules\Base\BasePermission\BasePermissionAdmin.aspx" />
+    <Content Include="Modules\Base\BasePermission\BasePermissionEdit.aspx" />
+    <Content Include="Modules\Base\BasePermission\BasePermissionShow.aspx" />
+    <Content Include="Modules\Base\BaseSequence\BaseSequenceAdmin.aspx" />
+    <Content Include="Modules\Base\BaseSequence\BaseSequenceEdit.aspx" />
+    <Content Include="Modules\Base\BaseSequence\BaseSequenceShow.aspx" />
+    <Content Include="Modules\Base\BaseUserContact\BaseUserContactAdmin.aspx" />
+    <Content Include="Modules\Base\BaseUserContact\BaseUserContactEdit.aspx" />
+    <Content Include="Modules\Base\BaseUserContact\BaseUserContactShow.aspx" />
+    <Content Include="Modules\Base\BaseUserLogon\BaseUserLogonAdmin.aspx" />
+    <Content Include="Modules\Base\BaseUserLogon\BaseUserLogonEdit.aspx" />
+    <Content Include="Modules\Base\BaseUserLogon\BaseUserLogonShow.aspx" />
+    <Content Include="Modules\Base\BaseUserOAuth\BaseUserOAuthAdmin.aspx" />
+    <Content Include="Modules\Base\BaseUserOAuth\BaseUserOAuthEdit.aspx" />
+    <Content Include="Modules\Base\BaseUserOAuth\BaseUserOAuthShow.aspx" />
+    <Content Include="Modules\Base\BaseUserOrganization\BaseUserOrganizationAdmin.aspx" />
+    <Content Include="Modules\Base\BaseUserOrganization\BaseUserOrganizationEdit.aspx" />
+    <Content Include="Modules\Base\BaseUserOrganization\BaseUserOrganizationShow.aspx" />
+    <Content Include="Modules\Base\BaseUser\BaseUserCopyPermission.aspx" />
+    <Content Include="Modules\Base\js\BaseCalendar.js" />
+    <Content Include="Modules\Base\js\BaseDictionary.js" />
+    <Content Include="Modules\Base\js\BaseDictionaryItem.js" />
+    <Content Include="Modules\Base\js\BaseOperationLog.js" />
+    <Content Include="Modules\Base\js\BaseParameter.js" />
+    <Content Include="Modules\Base\js\BaseSequence.js" />
+    <Content Include="Modules\Base\js\BaseUserClient.js" />
+    <Content Include="Modules\Base\BaseLog\BaseLogAdmin.aspx" />
+    <Content Include="Modules\Base\BaseLog\BaseLogShow.aspx" />
+    <Content Include="Modules\Base\js\BaseUserContact.js" />
+    <Content Include="Modules\Base\js\BaseUserLogon.js" />
+    <Content Include="Modules\Base\js\BaseUserOAuth.js" />
+    <Content Include="Modules\Base\js\BaseUserOrganization.js" />
+    <Content Include="Modules\Base\Tools\BaseChangeLog.ashx" />
+    <Content Include="Modules\Base\User\BaseUserModify.aspx" />
+    <Content Include="Modules\Base\User\BaseUserPassword.aspx" />
+    <Content Include="Modules\Base\User\BaseUserAdd.aspx" />
+    <Content Include="Modules\Base\User\BaseUserList.aspx" />
+    <Content Include="Modules\Base\User\BaseUserRoleAddDialog.aspx" />
+    <Content Include="Modules\Base\User\BaseUserRoleList.aspx" />
+    <Content Include="Modules\WangCaiMa\js\MetadataColumn.js" />
+    <Content Include="Modules\WangCaiMa\js\MetadataProject.js" />
+    <Content Include="Modules\WangCaiMa\js\MetadataTable.js" />
+    <Content Include="Modules\WangCaiMa\MetadataColumn\MetadataColumnAdmin.aspx" />
+    <Content Include="Modules\WangCaiMa\MetadataColumn\MetadataColumnEdit.aspx" />
+    <Content Include="Modules\WangCaiMa\MetadataColumn\MetadataColumnShow.aspx" />
+    <Content Include="Modules\WangCaiMa\MetadataProject\MetadataProjectAdmin.aspx" />
+    <Content Include="Modules\WangCaiMa\MetadataProject\MetadataProjectEdit.aspx" />
+    <Content Include="Modules\WangCaiMa\MetadataProject\MetadataProjectShow.aspx" />
+    <Content Include="Modules\WangCaiMa\MetadataTable\MetadataTableAdmin.aspx" />
+    <Content Include="Modules\WangCaiMa\MetadataTable\MetadataTableEdit.aspx" />
+    <Content Include="Modules\WangCaiMa\MetadataTable\MetadataTableShowCode.aspx" />
+    <Content Include="Modules\WangCaiMa\MetadataTable\MetadataTableShow.aspx" />
+    <Content Include="Servey.aspx" />
+    <Content Include="js\cityPicker\citydata.js" />
+    <Content Include="js\cityPicker\citydata.min.js" />
+    <Content Include="js\cityPicker\cityPicker-2.0.3.js" />
+    <Content Include="js\cityPicker\cityPicker.css" />
+    <Content Include="js\register.js" />
+    <Content Include="Privacy.aspx" />
+    <Content Include="Default.aspx" />
+    <Content Include="favicon.ico" />
+    <Content Include="js\album.uploader.js" />
+    <Content Include="js\common.js" />
+    <Content Include="js\default.js" />
+    <Content Include="js\flash.js" />
+    <Content Include="js\G2\index.js" />
+    <Content Include="js\ion.tabs\css\ion.tabs.css" />
+    <Content Include="js\ion.tabs\css\ion.tabs.skinBordered.css" />
+    <Content Include="js\ion.tabs\css\ion.tabs.skinFlat.css" />
+    <Content Include="js\ion.tabs\css\ion.tabs.WangCai.css" />
+    <Content Include="js\ion.tabs\img\preloader-flat.gif" />
+    <Content Include="js\ion.tabs\js\ion-tabs\ion.tabs.js" />
+    <Content Include="js\ion.tabs\js\ion-tabs\ion.tabs.min.js" />
+    <Content Include="js\ion.tabs\js\vendor\jquery-1.10.2.min.js" />
+    <Content Include="js\jfloat.js" />
+    <Content Include="js\jquery-1.10.2.min.js" />
+    <Content Include="js\jquery-1.11.2.min.js" />
+    <Content Include="js\jquery.autocomplete.css" />
+    <Content Include="js\jquery.autocomplete.js" />
+    <Content Include="js\jquery.autocomplete.min.js" />
+    <Content Include="js\jquery.checkall.js" />
+    <Content Include="js\jquery.stickytableheaders.min.js" />
+    <Content Include="js\layer\layer.js" />
+    <Content Include="js\layer\mobile\layer.js" />
+    <Content Include="js\layer\mobile\need\layer.css" />
+    <Content Include="js\LodopFuncs.js" />
+    <Content Include="js\LodopPrintLabel.js" />
+    <Content Include="js\LodopPrintOrder.js" />
+    <Content Include="js\login.js" />
+    <Content Include="js\My97DatePicker\calendar.js" />
+    <Content Include="js\My97DatePicker\lang\en.js" />
+    <Content Include="js\My97DatePicker\lang\zh-cn.js" />
+    <Content Include="js\My97DatePicker\lang\zh-tw.js" />
+    <Content Include="js\My97DatePicker\skin\datePicker.gif" />
+    <Content Include="js\My97DatePicker\skin\default\datepicker.css" />
+    <Content Include="js\My97DatePicker\skin\default\img.gif" />
+    <Content Include="js\My97DatePicker\skin\WdatePicker.css" />
+    <Content Include="js\My97DatePicker\skin\whyGreen\bg.jpg" />
+    <Content Include="js\My97DatePicker\skin\whyGreen\datepicker.css" />
+    <Content Include="js\My97DatePicker\skin\whyGreen\img.gif" />
+    <Content Include="js\My97DatePicker\WdatePicker.js" />
+    <Content Include="js\treetable\css\jquery.treetable.css" />
+    <Content Include="js\treetable\css\jquery.treetable.theme.default.css" />
+    <Content Include="js\treetable\jquery.treetable.js" />
+    <Content Include="js\uploader.js" />
+    <Content Include="js\webuploader\uploader.swf" />
+    <Content Include="js\webuploader\webuploader.min.js" />
+    <Content Include="Login.aspx" />
+    <Content Include="MainTabs.aspx" />
+    <Content Include="Modules\Base\BaseCache\Default.aspx" />
+    <Content Include="Modules\Base\BaseException\BaseExceptionAdmin.aspx" />
+    <Content Include="Modules\Base\js\BaseException.js" />
+    <Content Include="Modules\Base\js\BaseMessageFailed.js" />
+    <Content Include="Modules\Base\js\BaseMessageQueue.js" />
+    <Content Include="Modules\Base\js\BaseMessageSucceed.js" />
+    <Content Include="Modules\Base\js\BaseUploadLog.js" />
+    <Content Include="Modules\Base\BaseMessageFailed\BaseMessageFailedAdmin.aspx" />
+    <Content Include="Modules\Base\BaseMessageFailed\BaseMessageFailedShow.aspx" />
+    <Content Include="Modules\Base\BaseMessageQueue\BaseMessageQueueAdmin.aspx" />
+    <Content Include="Modules\Base\BaseMessageQueue\BaseMessageQueueShow.aspx" />
+    <Content Include="Modules\Base\BaseMessageSucceed\BaseMessageSucceedAdmin.aspx" />
+    <Content Include="Modules\Base\BaseMessageSucceed\BaseMessageSucceedShow.aspx" />
+    <Content Include="Modules\Base\BaseUser\BaseImportLDAPUser.aspx" />
+    <Content Include="Modules\Default.aspx" />
+    <Content Include="Main.aspx" />
+    <Content Include="Modules\Base\Default.aspx" />
+    <Content Include="Modules\Base\js\BaseLog.js" />
+    <Content Include="Modules\Base\js\BaseLogonLog.js" />
+    <Content Include="Modules\Base\js\BaseChangeLog.js" />
+    <Content Include="Modules\Base\js\BaseModule.js" />
+    <Content Include="Modules\Base\js\BaseRole.js" />
+    <Content Include="Modules\Base\js\BaseOrganization.js" />
+    <Content Include="Modules\Base\js\BaseUser.js" />
+    <Content Include="Modules\Base\BaseModule\BaseModuleAdmin.aspx" />
+    <Content Include="Modules\Base\BaseModule\BaseModuleBatchEdit.aspx" />
+    <Content Include="Modules\Base\BaseModule\BaseModuleEdit.aspx" />
+    <Content Include="Modules\Base\BaseModule\BaseModuleUserAdd.aspx" />
+    <Content Include="Modules\Base\BaseModule\BaseModuleUserAdmin.aspx" />
+    <Content Include="Modules\Base\BaseModule\BaseModuleRoleAdd.aspx" />
+    <Content Include="Modules\Base\BaseModule\BaseModuleRoleAdmin.aspx" />
+    <Content Include="Modules\Base\BaseOrganization\BaseOrganizationEdit.aspx" />
+    <Content Include="Modules\Base\BaseOrganization\BaseOrganizationAdmin.aspx" />
+    <Content Include="Modules\Base\BaseRole\BaseRoleModuleAdd.aspx" />
+    <Content Include="Modules\Base\BaseRole\BaseRoleUserAdd.aspx" />
+    <Content Include="Modules\Base\BaseRole\BaseRoleModuleAdmin.aspx" />
+    <Content Include="Modules\Base\BaseUploadLog\BaseUploadLogAdmin.aspx" />
+    <Content Include="Modules\Base\BaseUploadLog\BaseUploadLogShow.aspx" />
+    <Content Include="Modules\Base\BaseLogonLog\BaseLogonLogAdmin.aspx" />
+    <Content Include="Modules\Base\BaseUser\BaseUserModuleAdd.aspx" />
+    <Content Include="Modules\Base\BaseUser\BaseUserRoleAdd.aspx" />
+    <Content Include="Modules\Base\BaseUser\BaseUserModuleAdmin.aspx" />
+    <Content Include="Download.aspx" />
+    <Content Include="Error.aspx" />
+    <Content Include="Forgot.aspx" />
+    <Content Include="Global.asax" />
+    <Content Include="Loading.aspx" />
+    <Content Include="Logout.aspx" />
+    <Content Include="Logouting.aspx" />
+    <Content Include="Modules\Common\ControlsNavigator\ControlsNavigator.ascx" />
+    <Content Include="Modules\Base\BaseRole\BaseRoleAdmin.aspx" />
+    <Content Include="Modules\Base\BaseRole\BaseRoleEdit.aspx" />
+    <Content Include="Modules\Base\BaseRole\BaseRoleUserAdmin.aspx" />
+    <Content Include="Modules\Common\System\AccessDeny.aspx" />
+    <Content Include="Modules\Base\BaseException\BaseExceptionShow.aspx" />
+    <Content Include="Modules\Common\System\NotFound.aspx" />
+    <Content Include="Modules\Base\User\BaseChangePassword.aspx" />
+    <Content Include="Modules\Base\BaseUser\BaseRegistration.aspx" />
+    <Content Include="Modules\Base\BaseUser\BaseSetPassword.aspx" />
+    <Content Include="Modules\Base\BaseUser\BaseUserAdmin.aspx" />
+    <Content Include="Modules\Base\BaseUser\BaseUserEdit.aspx" />
+    <Content Include="Modules\Base\User\BaseUserInfo.aspx" />
+    <Content Include="Modules\Base\BaseUser\BaseUserRoleAdmin.aspx" />
+    <Content Include="Modules\Base\BaseUser\BaseUserStatistics.aspx" />
+    <Content Include="Guide.aspx" />
+    <Content Include="Price.aspx" />
+    <Content Include="robots.txt" />
+    <Content Include="OA.aspx" />
+    <Content Include="Register.aspx" />
+    <Content Include="Agreement.aspx" />
+    <Content Include="Service.aspx" />
+    <Content Include="skin\default\icon_onload.gif" />
+    <Content Include="skin\default\ie_update.jpg" />
+    <Content Include="skin\default\jquery.nicescroll.js" />
+    <Content Include="skin\default\layout.tabs.js" />
+    <Content Include="skin\default\layout.js" />
+    <Content Include="skin\default\loadimg.gif" />
+    <Content Include="skin\default\logo.png" />
+    <Content Include="skin\default\nav\common.png" />
+    <Content Include="skin\default\nav\default.png" />
+    <Content Include="skin\default\nav\home.png" />
+    <Content Include="skin\default\nav\permission.png" />
+    <Content Include="skin\default\nav\pus.png" />
+    <Content Include="skin\default\nav\sys.png" />
+    <Content Include="skin\default\nav\user.png" />
+    <Content Include="skin\default\order_speed.gif" />
+    <Content Include="skin\default\skin_icons.png" />
+    <Content Include="skin\default\splash.png" />
+    <Content Include="skin\default\style.tabs.css" />
+    <Content Include="skin\default\style.css" />
+    <Content Include="skin\default\valid_icons.png" />
+    <Content Include="Style\css\font-awesome-ie7.css" />
+    <Content Include="Style\css\font-awesome-ie7.min.css" />
+    <Content Include="Style\css\font-awesome.css" />
+    <Content Include="Style\css\font-awesome.min.css" />
+    <Content Include="Style\font\fontawesome-webfont.svg" />
+    <Content Include="Style\header.css" />
+    <Content Include="Style\print\print.css" />
+    <Content Include="Style\print\printlodop.css" />
+    <Content Include="Themes\Blue\Blue.css" />
+    <Content Include="Themes\Blue\Blue_tmp.css" />
+    <Content Include="Themes\Blue\CoolBlueMenu.css" />
+    <Content Include="Themes\Blue\css.css" />
+    <Content Include="Themes\Blue\Images\Home\a.png" />
+    <Content Include="Themes\Blue\Images\Home\ad.gif" />
+    <Content Include="Themes\Blue\Images\Home\ad.jpg" />
+    <Content Include="Themes\Blue\Images\Home\bg_fot.jpg" />
+    <Content Include="Themes\Blue\Images\Home\bg_index_catalog_04.jpg" />
+    <Content Include="Themes\Blue\Images\Home\bg_left.jpg" />
+    <Content Include="Themes\Blue\Images\Home\bg_login.gif" />
+    <Content Include="Themes\Blue\Images\Home\bg_menu.jpg" />
+    <Content Include="Themes\Blue\Images\Home\bg_menu_02.gif" />
+    <Content Include="Themes\Blue\Images\Home\bg_right.jpg" />
+    <Content Include="Themes\Blue\Images\Home\bg_top.jpg" />
+    <Content Include="Themes\Blue\Images\Home\bg_top1.jpg" />
+    <Content Include="Themes\Blue\Images\Home\but_dl_01.gif" />
+    <Content Include="Themes\Blue\Images\Home\but_dl_02.gif" />
+    <Content Include="Themes\Blue\Images\Home\but_login_01.jpg" />
+    <Content Include="Themes\Blue\Images\Home\but_login_02.jpg" />
+    <Content Include="Themes\Blue\Images\Home\but_login_close.gif" />
+    <Content Include="Themes\Blue\Images\Home\but_login_dl.gif" />
+    <Content Include="Themes\Blue\Images\Home\but_login_zx.gif" />
+    <Content Include="Themes\Blue\Images\Home\but_sx_01.gif" />
+    <Content Include="Themes\Blue\Images\Home\but_sx_02.gif" />
+    <Content Include="Themes\Blue\Images\Home\but_tc_01.gif" />
+    <Content Include="Themes\Blue\Images\Home\but_tc_02.gif" />
+    <Content Include="Themes\Blue\Images\Home\but_updown_01.gif" />
+    <Content Include="Themes\Blue\Images\Home\but_updown_02.gif" />
+    <Content Include="Themes\Blue\Images\Home\but_yc_01.gif" />
+    <Content Include="Themes\Blue\Images\Home\but_yc_02.gif" />
+    <Content Include="Themes\Blue\Images\Home\but_zc_01.gif" />
+    <Content Include="Themes\Blue\Images\Home\but_zc_02.gif" />
+    <Content Include="Themes\Blue\Images\Home\but_zx_01.gif" />
+    <Content Include="Themes\Blue\Images\Home\but_zx_02.gif" />
+    <Content Include="Themes\Blue\Images\Home\down.gif" />
+    <Content Include="Themes\Blue\Images\Home\icon_catalog_01.gif" />
+    <Content Include="Themes\Blue\Images\Home\icon_catalog_04.gif" />
+    <Content Include="Themes\Blue\Images\Home\icon_catalog_05.gif" />
+    <Content Include="Themes\Blue\Images\Home\icon_catalog_06.gif" />
+    <Content Include="Themes\Blue\Images\Home\icon_log.gif" />
+    <Content Include="Themes\Blue\Images\Home\icon_login.jpg" />
+    <Content Include="Themes\Blue\Images\Home\icon_msg.gif" />
+    <Content Include="Themes\Blue\Images\Home\icon_returnParent.gif" />
+    <Content Include="Themes\Blue\Images\Home\icon_task.gif" />
+    <Content Include="Themes\Blue\Images\Home\icon_tomend.gif" />
+    <Content Include="Themes\Blue\Images\Home\index_catalog_01.jpg" />
+    <Content Include="Themes\Blue\Images\Home\index_catalog_02.jpg" />
+    <Content Include="Themes\Blue\Images\Home\index_catalog_02_01.gif" />
+    <Content Include="Themes\Blue\Images\Home\index_catalog_02_02.gif" />
+    <Content Include="Themes\Blue\Images\Home\index_catalog_02_03.gif" />
+    <Content Include="Themes\Blue\Images\Home\index_catalog_03.jpg" />
+    <Content Include="Themes\Blue\Images\Home\index_catalog_03_01.jpg" />
+    <Content Include="Themes\Blue\Images\Home\index_catalog_03_02.jpg" />
+    <Content Include="Themes\Blue\Images\Home\index_catalog_03_03.jpg" />
+    <Content Include="Themes\Blue\Images\Home\index_catalog_04.jpg" />
+    <Content Include="Themes\Blue\Images\Home\index_catalog_04_01.jpg" />
+    <Content Include="Themes\Blue\Images\Home\index_catalog_06_01.jpg" />
+    <Content Include="Themes\Blue\Images\Home\index_catalog_06_02.jpg" />
+    <Content Include="Themes\Blue\Images\Home\index_catalog_06_03.jpg" />
+    <Content Include="Themes\Blue\Images\Home\index_news2_01.gif" />
+    <Content Include="Themes\Blue\Images\Home\index_news2_06.gif" />
+    <Content Include="Themes\Blue\Images\Home\line_catalog_01.jpg" />
+    <Content Include="Themes\Blue\Images\Home\line_catalog_04.jpg" />
+    <Content Include="Themes\Blue\Images\Home\line_cen.jpg" />
+    <Content Include="Themes\Blue\Images\Home\line_left.jpg" />
+    <Content Include="Themes\Blue\Images\Home\line_top.jpg" />
+    <Content Include="Themes\Blue\Images\Home\tab_1.gif" />
+    <Content Include="Themes\Blue\Images\Home\tab_2.gif" />
+    <Content Include="Themes\Blue\Images\Home\top-d.jpg" />
+    <Content Include="Themes\Blue\Images\Home\top-d2.jpg" />
+    <Content Include="Themes\Blue\Images\Home\top-n.jpg" />
+    <Content Include="Themes\Blue\Images\Home\top.swf" />
+    <Content Include="Themes\Blue\Images\Home\up.gif" />
+    <Content Include="Themes\Default\calendarStyle.css" />
+    <Content Include="Themes\Default\combobox.css" />
+    <Content Include="Themes\Default\combox.css" />
+    <Content Include="Themes\Default\Default.css" />
+    <Content Include="Themes\Default\demos.css" />
+    <Content Include="Themes\Default\Dialogs.css" />
+    <Content Include="Themes\Default\Global.css" />
+    <Content Include="Themes\Default\gridStyle.css" />
+    <Content Include="Themes\Default\Images\Audit.png" />
+    <Content Include="Themes\Default\Images\bg1.jpg" />
+    <Content Include="Themes\Default\Images\bg10.jpg" />
+    <Content Include="Themes\Default\Images\bg11.jpg" />
+    <Content Include="Themes\Default\Images\bg12.jpg" />
+    <Content Include="Themes\Default\Images\bg13.jpg" />
+    <Content Include="Themes\Default\Images\bg14.jpg" />
+    <Content Include="Themes\Default\Images\bg14.png" />
+    <Content Include="Themes\Default\Images\bg15.jpg" />
+    <Content Include="Themes\Default\Images\bg16.jpg" />
+    <Content Include="Themes\Default\Images\bg17.jpg" />
+    <Content Include="Themes\Default\Images\bg2.jpg" />
+    <Content Include="Themes\Default\Images\bg3.jpg" />
+    <Content Include="Themes\Default\Images\bg4.jpg" />
+    <Content Include="Themes\Default\Images\bg5.jpg" />
+    <Content Include="Themes\Default\Images\bg6.jpg" />
+    <Content Include="Themes\Default\Images\bg7.jpg" />
+    <Content Include="Themes\Default\Images\bg8.jpg" />
+    <Content Include="Themes\Default\Images\bg9.jpg" />
+    <Content Include="Themes\Default\Images\Delete.gif" />
+    <Content Include="Themes\Default\Images\Detail.gif" />
+    <Content Include="Themes\Default\Images\Detail.png" />
+    <Content Include="Themes\Default\Images\Edit.gif" />
+    <Content Include="Themes\Default\Images\horce.jpg" />
+    <Content Include="Themes\Default\Images\horce2.jpg" />
+    <Content Include="Themes\Default\Images\Inbound.png" />
+    <Content Include="Themes\Default\Images\Outbound.png" />
+    <Content Include="Themes\Default\Images\Print.png" />
+    <Content Include="Themes\Default\Images\_Edit.gif" />
+    <Content Include="Themes\Default\index.css" />
+    <Content Include="Themes\Default\layout.css" />
+    <Content Include="Themes\Default\Login.css" />
+    <Content Include="Themes\Default\menuStyle.css" />
+    <Content Include="Themes\Default\Portal.css" />
+    <Content Include="Themes\Default\snapStyle.css" />
+    <Content Include="Themes\Default\Style.css" />
+    <Content Include="Themes\Default\subModal.css" />
+    <Content Include="Themes\Default\TICGlobal.css" />
+    <Content Include="Themes\Default\TICStyle.css" />
+    <Content Include="UploadFiles\nophoto.png" />
+    <Content Include="ValidateHelper.aspx" />
+    <Content Include="zui\css\zui-theme.css" />
+    <Content Include="zui\css\zui-theme.min.css" />
+    <Content Include="zui\css\zui.css" />
+    <Content Include="zui\css\zui.lite.css" />
+    <Content Include="zui\css\zui.lite.min.css" />
+    <Content Include="zui\css\zui.min.css" />
+    <Content Include="zui\dashboard.css" />
+    <Content Include="zui\fonts\zenicon.svg" />
+    <Content Include="zui\global.css" />
+    <Content Include="zui\gridview.js" />
+    <Content Include="zui\iframe.js" />
+    <Content Include="zui\js\zui.js" />
+    <Content Include="zui\js\zui.lite.js" />
+    <Content Include="zui\js\zui.lite.min.js" />
+    <Content Include="zui\js\zui.min.js" />
+    <Content Include="zui\lib\array\zui.array.js" />
+    <Content Include="zui\lib\array\zui.array.min.js" />
+    <Content Include="zui\lib\board\zui.board.css" />
+    <Content Include="zui\lib\board\zui.board.js" />
+    <Content Include="zui\lib\board\zui.board.min.css" />
+    <Content Include="zui\lib\board\zui.board.min.js" />
+    <Content Include="zui\lib\bootbox\bootbox.css" />
+    <Content Include="zui\lib\bootbox\bootbox.js" />
+    <Content Include="zui\lib\bootbox\bootbox.min.css" />
+    <Content Include="zui\lib\bootbox\bootbox.min.js" />
+    <Content Include="zui\lib\calendar\zui.calendar.css" />
+    <Content Include="zui\lib\calendar\zui.calendar.js" />
+    <Content Include="zui\lib\calendar\zui.calendar.min.css" />
+    <Content Include="zui\lib\calendar\zui.calendar.min.js" />
+    <Content Include="zui\lib\chart\chart.js" />
+    <Content Include="zui\lib\chart\chart.min.js" />
+    <Content Include="zui\lib\chart\zui.chart.js" />
+    <Content Include="zui\lib\chart\zui.chart.min.js" />
+    <Content Include="zui\lib\chosenicons\zui.chosenicons.css" />
+    <Content Include="zui\lib\chosenicons\zui.chosenicons.js" />
+    <Content Include="zui\lib\chosenicons\zui.chosenicons.min.css" />
+    <Content Include="zui\lib\chosenicons\zui.chosenicons.min.js" />
+    <Content Include="zui\lib\chosen\chosen.css" />
+    <Content Include="zui\lib\chosen\chosen.icons.css" />
+    <Content Include="zui\lib\chosen\chosen.icons.js" />
+    <Content Include="zui\lib\chosen\chosen.icons.min.css" />
+    <Content Include="zui\lib\chosen\chosen.icons.min.js" />
+    <Content Include="zui\lib\chosen\chosen.js" />
+    <Content Include="zui\lib\chosen\chosen.min.css" />
+    <Content Include="zui\lib\chosen\chosen.min.js" />
+    <Content Include="zui\lib\clipboard\clipboard.js" />
+    <Content Include="zui\lib\clipboard\clipboard.min.js" />
+    <Content Include="zui\lib\colorpicker\zui.colorpicker.css" />
+    <Content Include="zui\lib\colorpicker\zui.colorpicker.js" />
+    <Content Include="zui\lib\colorpicker\zui.colorpicker.min.css" />
+    <Content Include="zui\lib\colorpicker\zui.colorpicker.min.js" />
+    <Content Include="zui\lib\colorset.js\colorset.js" />
+    <Content Include="zui\lib\colorset.js\colorset.min.js" />
+    <Content Include="zui\lib\colorset.js\zui.colorset.js" />
+    <Content Include="zui\lib\colorset.js\zui.colorset.min.js" />
+    <Content Include="zui\lib\dashboard\zui.dashboard.css" />
+    <Content Include="zui\lib\dashboard\zui.dashboard.js" />
+    <Content Include="zui\lib\dashboard\zui.dashboard.min.css" />
+    <Content Include="zui\lib\dashboard\zui.dashboard.min.js" />
+    <Content Include="zui\lib\datagrid\zui.datagrid.css" />
+    <Content Include="zui\lib\datagrid\zui.datagrid.js" />
+    <Content Include="zui\lib\datagrid\zui.datagrid.min.css" />
+    <Content Include="zui\lib\datagrid\zui.datagrid.min.js" />
+    <Content Include="zui\lib\datatable\zui.datatable.css" />
+    <Content Include="zui\lib\datatable\zui.datatable.js" />
+    <Content Include="zui\lib\datatable\zui.datatable.min.css" />
+    <Content Include="zui\lib\datatable\zui.datatable.min.js" />
+    <Content Include="zui\lib\datetimepicker\datetimepicker.css" />
+    <Content Include="zui\lib\datetimepicker\datetimepicker.js" />
+    <Content Include="zui\lib\datetimepicker\datetimepicker.min.css" />
+    <Content Include="zui\lib\datetimepicker\datetimepicker.min.js" />
+    <Content Include="zui\lib\droppable\droppable.js" />
+    <Content Include="zui\lib\droppable\droppable.min.js" />
+    <Content Include="zui\lib\hotkey\hotkey.js" />
+    <Content Include="zui\lib\hotkey\hotkey.min.js" />
+    <Content Include="zui\lib\ieonly\excanvas.js" />
+    <Content Include="zui\lib\ieonly\html5shiv.js" />
+    <Content Include="zui\lib\ieonly\respond.js" />
+    <Content Include="zui\lib\imgcutter\zui.imgcutter.css" />
+    <Content Include="zui\lib\imgcutter\zui.imgcutter.js" />
+    <Content Include="zui\lib\imgcutter\zui.imgcutter.min.css" />
+    <Content Include="zui\lib\imgcutter\zui.imgcutter.min.js" />
+    <Content Include="zui\lib\imgready\imgready.js" />
+    <Content Include="zui\lib\imgready\imgready.min.js" />
+    <Content Include="zui\lib\jquery\jquery.js" />
+    <Content Include="zui\lib\kindeditor\kindeditor.css" />
+    <Content Include="zui\lib\kindeditor\kindeditor.js" />
+    <Content Include="zui\lib\kindeditor\kindeditor.min.css" />
+    <Content Include="zui\lib\kindeditor\kindeditor.min.js" />
+    <Content Include="zui\lib\kindeditor\lang\en.js" />
+    <Content Include="zui\lib\kindeditor\lang\zh_CN.js" />
+    <Content Include="zui\lib\kindeditor\lang\zh_TW.js" />
+    <Content Include="zui\lib\kindeditor\themes\default\default.css" />
+    <Content Include="zui\lib\kindeditor\themes\default\default.png" />
+    <Content Include="zui\lib\kindeditor\themes\default\gray.png" />
+    <Content Include="zui\lib\migrate1.2\zui.migrate1.2.js" />
+    <Content Include="zui\lib\migrate1.2\zui.migrate1.2.min.js" />
+    <Content Include="zui\lib\migrate\migrate1.2.js" />
+    <Content Include="zui\lib\migrate\migrate1.2.min.js" />
+    <Content Include="zui\lib\prettify\lang-apollo.js" />
+    <Content Include="zui\lib\prettify\lang-basic.js" />
+    <Content Include="zui\lib\prettify\lang-clj.js" />
+    <Content Include="zui\lib\prettify\lang-css.js" />
+    <Content Include="zui\lib\prettify\lang-dart.js" />
+    <Content Include="zui\lib\prettify\lang-erlang.js" />
+    <Content Include="zui\lib\prettify\lang-go.js" />
+    <Content Include="zui\lib\prettify\lang-hs.js" />
+    <Content Include="zui\lib\prettify\lang-lisp.js" />
+    <Content Include="zui\lib\prettify\lang-llvm.js" />
+    <Content Include="zui\lib\prettify\lang-lua.js" />
+    <Content Include="zui\lib\prettify\lang-matlab.js" />
+    <Content Include="zui\lib\prettify\lang-ml.js" />
+    <Content Include="zui\lib\prettify\lang-mumps.js" />
+    <Content Include="zui\lib\prettify\lang-n.js" />
+    <Content Include="zui\lib\prettify\lang-pascal.js" />
+    <Content Include="zui\lib\prettify\lang-proto.js" />
+    <Content Include="zui\lib\prettify\lang-r.js" />
+    <Content Include="zui\lib\prettify\lang-rd.js" />
+    <Content Include="zui\lib\prettify\lang-scala.js" />
+    <Content Include="zui\lib\prettify\lang-sql.js" />
+    <Content Include="zui\lib\prettify\lang-tcl.js" />
+    <Content Include="zui\lib\prettify\lang-tex.js" />
+    <Content Include="zui\lib\prettify\lang-vb.js" />
+    <Content Include="zui\lib\prettify\lang-vhdl.js" />
+    <Content Include="zui\lib\prettify\lang-wiki.js" />
+    <Content Include="zui\lib\prettify\lang-xq.js" />
+    <Content Include="zui\lib\prettify\lang-yaml.js" />
+    <Content Include="zui\lib\prettify\prettify.css" />
+    <Content Include="zui\lib\prettify\prettify.js" />
+    <Content Include="zui\lib\prettify\run_prettify.js" />
+    <Content Include="zui\lib\selectable\zui.selectable.js" />
+    <Content Include="zui\lib\selectable\zui.selectable.min.js" />
+    <Content Include="zui\lib\sortable\zui.sortable.js" />
+    <Content Include="zui\lib\sortable\zui.sortable.min.js" />
+    <Content Include="zui\lib\tabs\zui.tabs.2018.js" />
+    <Content Include="zui\lib\tabs\zui.tabs.css" />
+    <Content Include="zui\lib\tabs\zui.tabs.js" />
+    <Content Include="zui\lib\tabs\zui.tabs.min.css" />
+    <Content Include="zui\lib\tabs\zui.tabs.min.js" />
+    <Content Include="zui\lib\treemap\zui.treemap.css" />
+    <Content Include="zui\lib\treemap\zui.treemap.js" />
+    <Content Include="zui\lib\treemap\zui.treemap.min.css" />
+    <Content Include="zui\lib\treemap\zui.treemap.min.js" />
+    <Content Include="zui\lib\ueditor\ueditor.css" />
+    <Content Include="zui\lib\ueditor\ueditor.min.css" />
+    <Content Include="zui\lib\uploader\Moxie.swf" />
+    <Content Include="zui\lib\uploader\zui.uploader.css" />
+    <Content Include="zui\lib\uploader\zui.uploader.js" />
+    <Content Include="zui\lib\uploader\zui.uploader.min.css" />
+    <Content Include="zui\lib\uploader\zui.uploader.min.js" />
+    <Content Include="zui\skin_icons.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Tools\Uploader.ashx" />
+    <Content Include="Modules\Base\Tools\BaseException.ashx" />
+    <Content Include="Modules\Base\Tools\BaseUser.ashx" />
+    <Content Include="Modules\Base\Tools\BaseRole.ashx" />
+    <Content Include="Modules\Base\Tools\BaseModule.ashx" />
+    <Content Include="Modules\Base\Tools\BaseOrganization.ashx" />
+    <Content Include="Modules\Base\Tools\BaseLog.ashx" />
+    <Content Include="Modules\Base\Tools\BaseLogonLog.ashx" />
+    <Content Include="Modules\Base\Tools\BaseMessageFailed.ashx" />
+    <Content Include="Modules\Base\Tools\BaseMessageQueue.ashx" />
+    <Content Include="Modules\Base\Tools\BaseMessageSucceed.ashx" />
+    <Content Include="Modules\Base\Tools\BaseUploadLog.ashx" />
+    <Content Include="Refresh.ashx" />
+    <Content Include="plus\qqwry.dat" />
+    <Content Include="Modules\Base\Tools\BaseUserClient.ashx" />
+    <Content Include="Modules\Base\Tools\BaseDictionary.ashx" />
+    <Content Include="Modules\Base\Tools\BaseDictionaryItem.ashx" />
+    <Content Include="Modules\Base\Tools\BaseOperationLog.ashx" />
+    <Content Include="Modules\WangCaiMa\Tools\MetadataColumn.ashx" />
+    <Content Include="Modules\WangCaiMa\Tools\MetadataProject.ashx" />
+    <Content Include="Modules\WangCaiMa\Tools\MetadataTable.ashx" />
+    <Content Include="Modules\Base\Tools\BaseParameter.ashx" />
+    <Content Include="Modules\Base\Tools\BaseUserContact.ashx" />
+    <Content Include="Modules\Base\Tools\BaseUserLogon.ashx" />
+    <Content Include="Modules\Base\Tools\BaseUserOAuth.ashx" />
+    <Content Include="Modules\Base\Tools\BaseUserOrganization.ashx" />
+    <Content Include="Modules\Base\Tools\BaseSequence.ashx" />
+    <Content Include="Modules\Base\Tools\BaseCalendar.ashx" />
+    <None Include="packages.config" />
+    <None Include="Properties\PublishProfiles\Profile1.pubxml" />
+    <Content Include="web.config">
+      <SubType>Designer</SubType>
+    </Content>
+    <Content Include="web.Debug.config">
+      <DependentUpon>web.config</DependentUpon>
+    </Content>
+    <Content Include="web.Release.config">
+      <DependentUpon>web.config</DependentUpon>
+    </Content>
+    <Content Include="Tools\Menu.ashx" />
+    <Content Include="Tools\Login.ashx" />
+    <Content Include="Style\font\fontawesome-webfont.eot" />
+    <Content Include="Style\font\fontawesome-webfont.ttf" />
+    <Content Include="Style\font\fontawesome-webfont.woff" />
+    <Content Include="Style\font\FontAwesome.otf" />
+    <Content Include="Themes\Blue\Images\Home\top-d-1.psd" />
+    <Content Include="Themes\Blue\Images\Home\top-d-roylacolor.psd" />
+    <Content Include="Themes\Blue\Images\Home\top-d.psd" />
+    <Content Include="Themes\Blue\Images\Home\top-n.psd" />
+    <Content Include="Tools\MenuTabs.ashx" />
+    <Content Include="Tools\User.ashx" />
+    <Content Include="zui\fonts\zenicon.eot" />
+    <Content Include="zui\fonts\zenicon.ttf" />
+    <Content Include="zui\fonts\zenicon.woff" />
+    <Content Include="zui\lib\kindeditor\plugins.zip" />
+    <Content Include="zui\lib\kindeditor\README.md" />
+    <Content Include="zui\lib\kindeditor\themes\default\default.psd" />
+    <Content Include="zui\lib\uploader\Moxie.xap" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="bin\" />
+    <Folder Include="Exception\" />
+    <Folder Include="ExportFiles\" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DotNet.Business.WangCai\DotNet.Business.WangCai.csproj">
+      <Project>{f44da96b-c03c-4113-b883-9565f11a171a}</Project>
+      <Name>DotNet.Business.WangCai</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <PropertyGroup>
+    <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>
+    <VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>
+  </PropertyGroup>
+  <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
+  <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\TypeScript\Microsoft.TypeScript.targets" Condition="Exists('$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\TypeScript\Microsoft.TypeScript.targets')" />
+  <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$(VSToolsPath)' != ''" />
+  <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" Condition="false" />
+  <ProjectExtensions>
+    <VisualStudio>
+      <FlavorProperties GUID="{349c5851-65df-11da-9384-00065b846f21}">
+        <WebProjectProperties>
+          <UseIIS>True</UseIIS>
+          <AutoAssignPort>True</AutoAssignPort>
+          <DevelopmentServerPort>5349</DevelopmentServerPort>
+          <DevelopmentServerVPath>/</DevelopmentServerVPath>
+          <IISUrl>http://localhost:22188/</IISUrl>
+          <NTLMAuthentication>False</NTLMAuthentication>
+          <UseCustomServer>False</UseCustomServer>
+          <CustomServerUrl>
+          </CustomServerUrl>
+          <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
+        </WebProjectProperties>
+      </FlavorProperties>
+    </VisualStudio>
+  </ProjectExtensions>
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+  </Target>
+</Project>

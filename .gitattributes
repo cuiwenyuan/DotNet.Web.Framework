@@ -1,0 +1,52 @@
+# Normalize line endings for text files
+* text=auto
+
+# Source and configuration files
+*.cs text diff=csharp
+*.csproj text
+*.slnx text
+*.config text
+*.example text
+*.props text
+*.targets text
+*.xml text
+*.sql text
+*.json text
+*.md text
+*.yml text
+*.yaml text
+*.aspx text
+*.ascx text
+*.master text
+*.ashx text
+*.cshtml text
+*.js text
+*.css text
+*.htm text
+*.html text
+*.svg text
+
+# Windows scripts
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.bmp binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary
+*.psd binary
+*.zip binary
+*.xap binary
+*.dat binary
+*.swf binary
+*.db binary
+*.mdf binary
+*.ldf binary

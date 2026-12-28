@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/Project.WangCai/">
+    <Project Path="Project.WangCai/DotNet.Business.WangCai/DotNet.Business.WangCai.csproj" Id="f44da96b-c03c-4113-b883-9565f11a171a" />
+    <Project Path="Project.WangCai/DotNet.WebApi.WangCai/DotNet.WebApi.WangCai.csproj" Id="44bf28f4-7f85-4ba1-8d2a-340e1b797ec8" />
+    <Project Path="Project.WangCai/DotNet.WebApplication.WangCai/DotNet.WebApplication.WangCai.csproj" Id="9622dd2b-9f3f-491b-86e0-3db3d3fcef84" />
+  </Folder>
+</Solution>

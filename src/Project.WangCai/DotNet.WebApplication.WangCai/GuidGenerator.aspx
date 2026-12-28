@@ -1,0 +1,98 @@
+﻿<%@ Page Language="C#" AutoEventWireup="True" Inherits="GuidGenerator" CodeBehind="GuidGenerator.aspx.cs" %>
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GUID生成器</title>
+    <meta name="Coding" content="DotNet">
+    <meta name="Author" content="Troy.Cui">
+    <!-- zui -->
+    <link href="../../../zui/css/zui.min.css" rel="stylesheet">
+    <link href="../../../zui/global.css" rel="stylesheet">
+    <link href="../../../js/jquery.autocomplete.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container-fluid">
+        <ol class="breadcrumb">
+            <li><i class="icon icon-home"></i>&nbsp;首页</li>
+            <li>旺财码首页</li>
+            <li class="active">GUID生成器</li>
+        </ol>
+        <form id="form1" class="form-horizontal" method="post" runat="server">
+
+            <h1>GUID生成器 - 在线生成GUIDs<br >
+                GUID Generator - Create GUIDs online</h1>
+            <h2>这是一个基于微软GUID生成器的Web在线版本。<br >This is a web-based version of Microsoft's GuidGen tool to generate GUIDs.</h2>
+
+            <table class="table table-bordered table-hover">
+                <thead>
+                    <tr>
+                        <th class="col-xs-2 col-sm-2 col-md-2 col-lg-2 text-right">项目</th>
+                        <th class="col-xs-10 col-sm-10 col-md-10 col-lg-10 text-left">内容</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td id="ProjectId" class="text-right">项目编号</td>
+                        <td>
+                            <asp:Label ID="lblProjectId" runat="server"></asp:Label>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td id="GroupName" class="text-right">分组名称</td>
+                        <td>
+                            <asp:Label ID="lblGroupName" runat="server"></asp:Label>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td id="TableName" class="text-right">表名</td>
+                        <td>
+                            <asp:Label ID="lblTableName" runat="server"></asp:Label>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td id="TableDescription" class="text-right">表描述</td>
+                        <td>
+                            <asp:Label ID="lblTableDescription" runat="server"></asp:Label>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td id="Description" class="text-right">备注</td>
+                        <td>
+                            <asp:Label ID="lblDescription" runat="server"></asp:Label>
+                        </td>
+                    </tr>
+
+
+                </tbody>
+                <%--<tfoot>
+                    <tr>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                </tfoot>--%>
+            </table>
+        </form>
+    </div>
+    <!-- jQuery -->
+    <script src="../../../zui/lib/jquery/jquery.js"></script>
+    <!-- ZUI -->
+    <script src="../../../zui/js/zui.min.js"></script>
+    <!--[if lt IE 9]>
+    <script src="../../../zui/lib/ieonly/html5shiv.js"></script>
+    <script src="../../../zui/lib/ieonly/respond.js"></script>
+    <script src="../../../zui/lib/ieonly/excanvas.js"></script>
+    <![endif]-->
+    <script src="../../../js/layer/layer.js"></script>
+    <script src="../../../js/common.js"></script>
+</body>
+</html>
+

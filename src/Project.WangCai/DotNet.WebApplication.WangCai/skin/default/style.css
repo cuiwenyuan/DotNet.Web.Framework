@@ -1,0 +1,621 @@
+﻿@charset "utf-8";
+/* CSS Document */
+/*================管理首页布局.开始===================*/
+.main-top {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 180px;
+    height: 42px;
+    z-index: 11;
+}
+
+.main-left {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 180px;
+    z-index: 10;
+}
+
+.main-container {
+    position: absolute;
+    top: 43px;
+    right: 0;
+    bottom: 0;
+    left: 180px;
+    overflow: hidden;
+}
+
+    .main-container iframe {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+    }
+/*================管理首页布局.结束===================*/
+
+/* =========================管理首页样式.开始======================= */
+* {
+    padding: 0;
+    margin: 0;
+}
+
+html, body, div, span, applet, object, iframe,
+h1, h2, h3, h4, h5, h6, p, blockquote, pre,
+a, abbr, acronym, address, big, cite, code,
+del, dfn, em, img, ins, kbd, q, s, samp,
+small, strike, strong, sub, sup, tt, var,
+b, u, i, center,
+dl, dt, dd, ol, ul, li,
+fieldset, form, label, legend,
+time, mark, audio, video {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: 100%;
+    text-decoration: none;
+}
+
+a img {
+    border: none;
+}
+
+ol, ul {
+    list-style: none;
+}
+
+.ime-disabled {
+    ime-mode: disabled;
+}
+
+.clear {
+    clear: both;
+    font-size: 0px;
+    height: 0px;
+    overflow: hidden;
+}
+
+.left {
+    float: left;
+}
+
+.right {
+    float: right;
+}
+
+.loginbody {
+    background: #2c7cff;
+    text-align: center;
+}
+
+.indexbody {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.mainbody { /*padding:10px 15px;*/
+    margin: 10px 15px;
+    min-width: 285px;
+}
+
+/*顶部样式*/
+.main-top {
+    background: #fafafa;
+    border-bottom: 1px solid #eee;
+}
+
+/*顶部主菜单*/
+.icon-menu {
+    display: block;
+    float: left;
+    width: 42px;
+    height: 42px;
+    background: url(skin_icons.png) 11px -239px no-repeat;
+    border-right: 1px solid #eee;
+    cursor: pointer;
+    text-indent: -9999px;
+    overflow: hidden;
+}
+
+.main-nav {
+    display: block;
+    float: left;
+}
+
+    .main-nav a {
+        display: block;
+        float: left;
+        margin: 0;
+        padding: 0 20px;
+        border-right: 1px solid #eee;
+        height: 42px;
+        line-height: 42px;
+        color: #686f7f;
+        font-size: 14px;
+        cursor: pointer;
+    }
+
+        .main-nav a.selected, .main-nav a:hover {
+            color: #686f7f;
+            text-decoration: none;
+            background: #fff;
+        }
+        
+@media (min-width:800px) {
+    .nav-left {
+        float: left;
+        display: none;
+        width: 360px;
+        height: 42px;
+        background: url(splash.png) no-repeat center #fafafa;
+        border: 1px solid #eee;
+        border-top: 0;
+        border-left: 0;
+        border-right: 0;
+        text-indent: -9999px;
+        overflow: hidden;
+    }     
+}
+@media all {
+    .nav-left img {
+        display: none;
+    }
+}
+/*顶部右边导航*/
+.nav-right {
+    float: right;
+}
+
+    .nav-right .info {
+        float: left;
+        padding-right: 10px;
+        height: 42px;
+        line-height: 42px;
+    }
+
+        .nav-right .info i {
+            display: block;
+            float: left;
+            margin: 6px 10px 0 0;
+            width: 30px;
+            height: 30px;
+            border: 1px solid #eee;
+            border-radius: 30px;
+            background: url(skin_icons.png) no-repeat 0 -330px;
+            overflow: hidden;
+        }
+
+            .nav-right .info i img {
+                width: 30px;
+                height: 30px;
+            }
+
+        .nav-right .info span {
+            display: block;
+            float: left;
+            padding-top: 6px;
+            color: #686f7f;
+            font-size: 12px;
+            line-height: 1.2em;
+        }
+    /*右边导航菜单项*/
+    .nav-right .option {
+        position: relative;
+        cursor: pointer;
+        float: left;
+        padding: 0 11px;
+        border-left: 1px solid #eee;
+    }
+
+        .nav-right .option i {
+            display: block;
+            width: 20px;
+            height: 42px;
+            background: url(skin_icons.png) -40px -239px no-repeat;
+        }
+
+        .nav-right .option:hover {
+            background: #fff;
+        }
+
+            .nav-right .option:hover .drop-wrap {
+                display: block;
+            }
+
+.drop-wrap {
+    display: none;
+    position: absolute;
+    top: 42px;
+    right: 1px;
+}
+
+    .drop-wrap .arrow {
+        position: absolute;
+        display: block;
+        top: 0;
+        right: 11px;
+        width: 21px;
+        height: 11px;
+        text-indent: -9999em;
+        background: url(skin_icons.png) no-repeat 0 -290px;
+    }
+
+    .drop-wrap .item {
+        margin-top: 10px;
+        padding: 10px;
+        border: 1px solid #dbdbdb;
+        background: #fff;
+        box-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.1);
+    }
+
+        .drop-wrap .item li a {
+            display: block;
+            padding: 8px 15px;
+            color: #686f7f;
+            font-size: 12px;
+            line-height: 1em;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+            .drop-wrap .item li a:hover {
+                color: #fff;
+                text-decoration: none;
+                background: #2c7cff;
+            }
+
+/*左边样式*/
+.main-left {
+    background: #2c7cff;
+}
+
+.logo {
+    display: block;
+    height: 42px;
+    background: url(logo.png) no-repeat center #fafafa;
+    border: 1px solid #eee;
+    border-top: 0;
+    border-left: 0;
+    text-indent: -9999px;
+    overflow: hidden;
+}
+
+.sidebar-nav {
+}
+
+    .sidebar-nav .list-group {
+        display: none;
+    }
+
+        .sidebar-nav .list-group .list-wrap {
+            position: absolute;
+            top: 43px;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            padding: 0 5px;
+            width: 180px;
+            overflow: auto;
+        }
+
+        .sidebar-nav .list-group h1 {
+            display: none;
+        }
+
+        .sidebar-nav .list-group h2 {
+            position: relative;
+            display: block;
+            color: #fff;
+            font-size: 13px;
+            font-weight: normal;
+            line-height: 40px;
+            border-bottom: 1px solid #468dbd;
+        }
+
+            .sidebar-nav .list-group h2 i {
+                position: absolute;
+                display: block;
+                top: 10px;
+                right: 0;
+                width: 20px;
+                height: 20px;
+                background: url(skin_icons.png) -109px -165px no-repeat;
+            }
+
+        .sidebar-nav .list-group ul li {
+            padding: 1px 0;
+        }
+
+            .sidebar-nav .list-group ul li a {
+                position: relative;
+                display: block;
+                padding: 6px 20px 6px 5px;
+                color: #fff;
+                font-size: 12px;
+                /*height: 20px;*/
+                line-height: 21px;
+                cursor: pointer;
+                white-space: nowrap;
+                text-overflow: ellipsis;
+                overflow: hidden;
+            }
+
+                .sidebar-nav .list-group ul li a:hover {
+                    text-decoration: none;
+                    background: #4189fd;
+                    border-radius: 3px;
+                }
+
+                .sidebar-nav .list-group ul li a.selected {
+                    text-decoration: none;
+                    background: #0a67ff;
+                    border-radius: 3px;
+                }
+
+                .sidebar-nav .list-group ul li a .menuicon {
+                    display: block;
+                    float: left;
+                    margin: 3px 3px 3px 0;
+                    width: 14px;
+                    height: 14px;
+                    overflow: hidden;
+                    *display: inline-block;
+                    *float: none;
+                    *vertical-align: middle;
+                }
+
+                    .sidebar-nav .list-group ul li a .menuicon.folder {
+                        background: url(skin_icons.png) 0 -168px no-repeat;
+                    }
+
+                    .sidebar-nav .list-group ul li a .menuicon.file {
+                        background: url(skin_icons.png) -28px -168px no-repeat;
+                    }
+
+                    .sidebar-nav .list-group ul li a .menuicon img {
+                        width: 14px;
+                        height: 14px;
+                    }
+
+                .sidebar-nav .list-group ul li a .expandable {
+                    position: absolute;
+                    display: block;
+                    top: 10px;
+                    right: 4px;
+                    width: 12px;
+                    height: 12px;
+                    background: url(skin_icons.png) no-repeat;
+                }
+
+                    .sidebar-nav .list-group ul li a .expandable.open {
+                        background-position: -84px -168px;
+                    }
+
+                    .sidebar-nav .list-group ul li a .expandable.close {
+                        background-position: -56px -168px;
+                    }
+/*迷你界面样式*/
+.lay-mini .main-top {
+    left: 0;
+}
+
+.lay-mini .main-nav {
+    display: none;
+}
+
+.lay-mini .main-container {
+    left: 43px;
+}
+
+.lay-mini .main-left {
+    background: #1a70fe;
+    width: 43px;
+}
+.lay-mini .sidebar-nav .list-group {
+    display: block !important;
+    margin: 0;
+    padding: 0px;
+    padding-top:1px;
+    width: 30px;
+    height: 30px;
+}
+
+    .lay-mini .sidebar-nav .list-group h1 {
+        display: block;
+        margin: 0;
+        padding: 0;
+        width: 43px;
+        height: 30px;
+        cursor: pointer;
+        overflow: hidden;
+    }
+
+    .lay-mini .sidebar-nav .list-group.selected h1 {
+        background: #09F;
+    }
+    .lay-mini .sidebar-nav .list-group:hover h1 {
+        background: #2c7cff;
+    }
+
+    .lay-mini .sidebar-nav .list-group h1 img {
+        width: 14px;
+        height: 14px;
+        margin: 8px 0px 0px 13px;
+    }
+
+    .lay-mini .sidebar-nav .list-group .list-wrap {
+        display: none;
+        position: absolute;
+        top: 43px;
+        left: 43px;
+        bottom: 0;
+        padding: 0 10px;
+        width: 180px;
+        background: #2c7cff;
+    }
+
+    .lay-mini .sidebar-nav .list-group:hover .list-wrap {
+        display: block;
+    }
+
+/*右边框架*/
+.main-container {
+    background: #fff;
+}
+/*快捷导航*/
+.btn-programs {
+    display: block;
+    position: absolute;
+    bottom: 15px;
+    right: 25px;
+    z-index: 12;
+    cursor: pointer;
+    width: 20px;
+    height: 20px;
+    background: url(skin_icons.png) -80px -250px no-repeat;
+}
+
+    .btn-programs:hover {
+        background-position: -120px -250px;
+    }
+
+.pop-menu { /*visibility:hidden;*/
+    display: none;
+    position: absolute;
+    right: 20px;
+    bottom: 40px;
+    z-index: 12;
+    background: #09F;
+}
+
+    .pop-menu .arrow {
+        position: absolute;
+        display: block;
+        right: 5px;
+        bottom: 0;
+        width: 21px;
+        height: 11px;
+        text-indent: -999em;
+        background: url(skin_icons.png) 0 -300px no-repeat;
+    }
+
+    .pop-menu .pop-box {
+        position: absolute;
+        display: block;
+        right: 0;
+        bottom: 10px;
+        padding: 30px 10px 10px 11px;
+        border: 1px solid #dbdbdb;
+        background: #fff;
+        box-shadow: 0 0 5px 0 rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+
+        .pop-menu .pop-box .list-box {
+            display: block;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+        }
+
+            .pop-menu .pop-box .list-box .list-group {
+                display: block;
+                float: left;
+                margin-left: -1px;
+                padding: 0;
+                width: 180px;
+                height: auto;
+                border: 1px solid #f2f2f2;
+                overflow: hidden;
+            }
+
+                .pop-menu .pop-box .list-box .list-group:first-child {
+                    margin-left: 0;
+                }
+
+                .pop-menu .pop-box .list-box .list-group h1 {
+                    display: none;
+                }
+
+                .pop-menu .pop-box .list-box .list-group h2 {
+                    padding: 8px;
+                    font-size: 12px;
+                    color: #555;
+                    font-weight: bold;
+                    line-height: 1.0em;
+                    background: #f9f9f9;
+                }
+
+                .pop-menu .pop-box .list-box .list-group ul {
+                    margin-left: 10px;
+                }
+
+            .pop-menu .pop-box .list-box ul li a {
+                display: block;
+                padding: 8px 10px;
+                font-size: 12px;
+                color: #686f7f;
+                line-height: 1.0em;
+                white-space: nowrap;
+                text-overflow: ellipsis;
+                overflow: hidden;
+            }
+
+                .pop-menu .pop-box .list-box ul li a:hover {
+                    text-decoration: none;
+                }
+
+                .pop-menu .pop-box .list-box ul li a.nolink {
+                    font-weight: bold;
+                    cursor: default;
+                }
+
+                .pop-menu .pop-box .list-box ul li a.link {
+                    cursor: pointer;
+                }
+
+                    .pop-menu .pop-box .list-box ul li a.link:hover {
+                        color: #fff;
+                        background: #55afeb;
+                    }
+
+        .pop-menu .pop-box h1.title {
+            position: absolute;
+            top: 8px;
+            left: 10px;
+            line-height: 14px;
+            font-size: 13px;
+            font-weight: bold;
+            color: #333;
+        }
+
+            .pop-menu .pop-box h1.title i {
+                display: inline-block;
+                margin-right: 2px;
+                width: 14px;
+                height: 16px;
+                background: url(skin_icons.png) -56px -112px no-repeat;
+                vertical-align: middle;
+            }
+
+        .pop-menu .pop-box .close {
+            position: absolute;
+            display: block;
+            top: 5px;
+            right: 5px;
+            width: 14px;
+            height: 14px;
+            text-indent: -999em;
+            background: url(skin_icons.png) -56px -196px no-repeat;
+            cursor: pointer;
+        }
+
+
+/* =========================管理首页样式.结束======================= */
+

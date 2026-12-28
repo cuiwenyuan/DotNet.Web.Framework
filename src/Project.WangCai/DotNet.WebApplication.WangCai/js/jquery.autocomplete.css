@@ -1,0 +1,11 @@
+/* https://www.devbridge.com/sourcery/components/jquery-autocomplete/ */
+.autocomplete-suggestions { border: 1px solid #d9d9d9; background: #fff; overflow: auto; box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+ -webkit-box-shadow: 0 2px 4px rgba(0,0,0,0.2);}
+.autocomplete-suggestion { padding: 5px 5px; white-space: nowrap; overflow: hidden; }
+.autocomplete-suggestion {
+    cursor: pointer;
+}
+.autocomplete-selected { background: #F0F0F0; font-weight:bold; }
+.autocomplete-suggestions strong { font-weight: normal; color: #ff0000; }
+.autocomplete-group { padding: 2px 5px; }
+.autocomplete-group strong { display: block; border-bottom: 1px solid #000; }

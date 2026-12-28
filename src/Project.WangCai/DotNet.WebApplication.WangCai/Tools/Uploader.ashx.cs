@@ -1,0 +1,456 @@
+﻿using System;
+using System.Collections;
+using System.IO;
+using System.Collections.Generic;
+using System.Web.SessionState;
+using System.Web;
+using System.Text.RegularExpressions;
+using DotNet.Model;
+using DotNet.Util;
+using DotNet.Business;
+
+namespace DotNet.WebApplication.Tools
+{
+    /// <summary>
+    /// 文件上传处理页
+    /// </summary>
+    public class Uploader : IHttpHandler, IRequiresSessionState
+    {
+        private string _webpath = "/";
+        private string _filepath = "UploadFiles";
+        //当前用户
+        CurrentUserInfo _currentUserInfo = null;
+        public void ProcessRequest(HttpContext context)
+        {
+            if (!WebUtil.UserIsLogon())
+            {
+                context.Response.Write(new AshxResult().Fail("尚未登录或已登录超时，请先登录！"));
+                return;
+            }
+            //获取当前用户
+            if (HttpContext.Current != null && HttpContext.Current.Session != null)
+            {
+                _currentUserInfo = (CurrentUserInfo)HttpContext.Current.Session["UserInfo"];
+            }
+            //取得处事类型
+            var action = RequestUtil.GetQueryString("action").ToLower();
+            switch (action)
+            {
+                case "editorfile": //编辑器文件
+                    EditorFile(context);
+                    break;
+                case "managerfile": //管理文件
+                    ManagerFile(context);
+                    break;
+                case "base64": //base64图片
+                    Base64UploadFile(context);
+                    break;
+                default: //普通上传
+                    UploadFile(context);
+                    break;
+            }
+
+        }
+
+        #region 上传文件处理===================================
+        private void UploadFile(HttpContext context)
+        {
+            //Model.siteconfig siteConfig = new BLL.siteconfig().loadConfig();
+            var delfile = RequestUtil.GetString("DelFilePath");
+            var upfile = context.Request.Files["Filedata"];
+            var iswater = false; //默认不打水印
+            var isthumbnail = false; //默认不生成缩略图
+
+            if (RequestUtil.GetQueryString("IsWater") == "1")
+                iswater = true;
+            if (RequestUtil.GetQueryString("IsThumbnail") == "1")
+                isthumbnail = true;
+            if (upfile == null)
+            {
+                context.Response.Write(new AshxResult().Fail("请选择要上传文件！"));
+                return;
+            }
+            //子文件夹
+            var subFolder = RequestUtil.GetString("SubFolder");
+            var webUpload = new WebUpload();
+            var msg = webUpload.FileSaveAs(upfile, subFolder, isthumbnail, iswater);
+            //删除已存在的旧文件，旧文件不为空且应是上传文件，防止跨目录删除
+            //if (!_delfile.IsNullOrEmpty() && _delfile.IndexOf("../") == -1
+            //    && _delfile.StartsWith(_webpath + _filepath))
+            //{
+            //    Utils.DeleteUpFile(_delfile);
+            //}
+            //如上传成功，统一保存到上传日志表
+            var dic = JsonUtil.DataRowFromJson(msg);
+            if (dic != null)
+            {
+                var status = dic["status"].ToInt();
+                if (status == 1)
+                {
+                    var entity = new BaseUploadLogEntity
+                    {
+                        FileName = dic["name"].ToString(),
+                        FilePath = dic["path"].ToString(),
+                        FileSize = dic["size"].ToInt(),
+                        FileExtension = dic["ext"].ToString(),
+                        SortCode = 1
+                    };
+                    new BaseUploadLogManager(_currentUserInfo).Add(entity);
+                }
+            }
+            //返回成功信息
+            context.Response.Write(msg);
+            context.Response.End();
+        }
+        #endregion
+
+        #region Base64文件处理===================================
+        private void Base64UploadFile(HttpContext context)
+        {
+            //子目录
+            var subFolder = RequestUtil.GetString("SubFolder");
+            //Base64
+            var fileString = RequestUtil.GetString("FileString");
+            //文件大小
+            var size = RequestUtil.GetInt("size", 0);
+
+            //传递fileName过来
+            var itemCode = RequestUtil.GetString("ItemCode");
+            if (itemCode.IsNullOrEmpty())
+            {
+                itemCode = "ItemCode";
+                //context.Response.Write(new AshxResult().Fail("请先输入商品编码！"));
+                //context.Response.End();
+            }
+            var jsonDict = new Dictionary<string, object>();
+            if (fileString.IsNullOrEmpty())
+            {
+                //context.Response.Write(new AshxResult().Fail("未选择文件！"));
+                jsonDict.Add("status", 0);
+                jsonDict.Add("message", "未选择文件！");
+                jsonDict.Add("msg", "未选择文件！");
+                context.Response.Write(JsonUtil.ObjectToJson(jsonDict));
+                context.Response.End();
+                return;
+            }
+            else if (fileString.Length != size)
+            {
+                //context.Response.Write(new AshxResult().Fail("未选择文件！"));
+                jsonDict.Add("status", 0);
+                jsonDict.Add("message", "文件传输失败，请重试！");
+                jsonDict.Add("msg", "文件传输失败，请重试！");
+                context.Response.Write(JsonUtil.ObjectToJson(jsonDict));
+                context.Response.End();
+                return;
+            }
+
+            var isThumbnail = false; //默认不生成缩略图
+
+            if (RequestUtil.GetQueryString("IsThumbnail") == "1")
+            {
+                isThumbnail = true;
+            }
+
+            var webUpload = new WebUpload();
+            var uploadedFileName = string.Empty;
+            var msg = string.Empty;
+
+            fileString = fileString.Substring(fileString.IndexOf("base64,", StringComparison.OrdinalIgnoreCase) + 7);
+            msg = webUpload.Base64SaveAs(fileString, out uploadedFileName, subFolder, isThumbnail);
+
+            ////删除已存在的旧文件，旧文件不为空且应是上传文件，防止跨目录删除
+            //if (!_delfile.IsNullOrEmpty() && _delfile.IndexOf("../") == -1
+            //    && _delfile.ToLower().StartsWith(_webpath.ToLower() + _filepath.ToLower()))
+            //{
+            //    Utils.DeleteUpFile(_delfile);
+            //}
+            //如上传成功，统一保存到上传日志表
+            var dic = JsonUtil.DataRowFromJson(msg);
+            if (dic != null)
+            {
+                var status = dic["status"].ToInt();
+                if (status == 1)
+                {
+                    var entity = new BaseUploadLogEntity
+                    {
+                        FileName = dic["name"].ToString(),
+                        FilePath = dic["path"].ToString(),
+                        FileSize = dic["size"].ToInt(),
+                        FileExtension = dic["ext"].ToString(),
+                        SortCode = 1
+                    };
+                    new BaseUploadLogManager(_currentUserInfo).Add(entity);
+                }
+            }
+            //返回成功信息
+            context.Response.Write(msg);
+            context.Response.End();
+        }
+        #endregion
+
+        #region 编辑器上传处理===================================
+        private void EditorFile(HttpContext context)
+        {
+            var iswater = false; //默认不打水印
+            if (context.Request.QueryString["IsWater"] == "1")
+                iswater = true;
+            var imgFile = context.Request.Files["imgFile"];
+            if (imgFile == null)
+            {
+                ShowError(context, "请选择要上传文件！");
+                return;
+            }
+            //子文件夹
+            var subFolder = RequestUtil.GetString("SubFolder");
+            var webUpload = new WebUpload();
+            var remsg = webUpload.FileSaveAs(imgFile, subFolder, false, iswater);
+            var dic = JsonUtil.DataRowFromJson(remsg);
+            var status = dic["status"].ToString();
+            var msg = dic["message"].ToString();
+            if (status == "0")
+            {
+                ShowError(context, msg);
+                return;
+            }
+            //如上传成功，统一保存到上传日志表
+            if (status.ToInt() == 1)
+            {
+                if (dic != null)
+                {
+                    var entity = new BaseUploadLogEntity
+                    {
+                        FileName = dic["name"].ToString(),
+                        FilePath = dic["path"].ToString(),
+                        FileSize = dic["size"].ToInt(),
+                        FileExtension = dic["ext"].ToString(),
+                        SortCode = 1
+                    };
+                    new BaseUploadLogManager(_currentUserInfo).Add(entity);
+                }
+            }
+            var filePath = dic["path"].ToString(); //取得上传后的路径
+            var hash = new Hashtable();
+            hash["error"] = 0;
+            hash["url"] = filePath;
+            context.Response.AddHeader("Content-Type", "text/html; charset=UTF-8");
+            context.Response.Write(JsonUtil.ObjectToJson(hash));
+            context.Response.End();
+        }
+        //显示错误
+        private void ShowError(HttpContext context, string message)
+        {
+            var hash = new Hashtable();
+            hash["error"] = 1;
+            hash["message"] = message;
+            hash["msg"] = message;
+            context.Response.AddHeader("Content-Type", "text/html; charset=UTF-8");
+            context.Response.Write(JsonUtil.ObjectToJson(hash));
+            context.Response.End();
+        }
+        #endregion
+
+        #region 浏览文件处理=====================================
+        private void ManagerFile(HttpContext context)
+        {
+            //Model.siteconfig siteConfig = new BLL.siteconfig().loadConfig();
+
+            //根目录路径，相对路径
+            var rootPath = _webpath + _filepath + "/"; //站点目录+上传目录
+            //根目录URL，可以指定绝对路径，比如 http://www.yoursite.com/attached/
+            var rootUrl = _webpath + _filepath + "/";
+
+            //子文件夹
+            var subFolder = RequestUtil.GetString("SubFolder");
+            if (!subFolder.IsNullOrEmpty())
+            {
+                rootPath = _webpath + _filepath + "/" + subFolder + "/";
+                rootUrl = _webpath + _filepath + "/" + subFolder + "/";
+            }
+            //图片扩展名
+            var fileTypes = "gif,jpg,jpeg,png,bmp";
+
+            var currentPath = "";
+            var currentUrl = "";
+            var currentDirPath = "";
+            var moveupDirPath = "";
+
+            var dirPath = Utils.GetMapPath(rootPath);
+            var dirName = context.Request.QueryString["dir"];
+
+
+
+            //根据path参数，设置各路径和URL
+            var path = context.Request.QueryString["path"];
+            path = path.IsNullOrEmpty() ? "" : path;
+            if (path == "")
+            {
+                currentPath = dirPath;
+                currentUrl = rootUrl;
+                currentDirPath = "";
+                moveupDirPath = "";
+            }
+            else
+            {
+                currentPath = dirPath + path;
+                currentUrl = rootUrl + path;
+                currentDirPath = path;
+                moveupDirPath = Regex.Replace(currentDirPath, @"(.*?)[^\/]+\/$", "$1");
+            }
+
+            //排序形式，name or size or type
+            var order = context.Request.QueryString["order"];
+            order = order.IsNullOrEmpty() ? "" : order.ToLower();
+
+            //不允许使用..移动到上一级目录
+            if (Regex.IsMatch(path, @"\.\."))
+            {
+                context.Response.Write("Access is not allowed.");
+                context.Response.End();
+            }
+            //最后一个字符不是/
+            if (path != "" && !path.EndsWith("/"))
+            {
+                context.Response.Write("Parameter is not valid.");
+                context.Response.End();
+            }
+            //目录不存在或不是目录
+            if (!Directory.Exists(currentPath))
+            {
+                context.Response.Write("Directory does not exist.");
+                context.Response.End();
+            }
+
+            //遍历目录取得文件信息
+            var dirList = Directory.GetDirectories(currentPath);
+            var fileList = Directory.GetFiles(currentPath);
+
+            switch (order)
+            {
+                case "size":
+                    Array.Sort(dirList, new NameSorter());
+                    Array.Sort(fileList, new SizeSorter());
+                    break;
+                case "type":
+                    Array.Sort(dirList, new NameSorter());
+                    Array.Sort(fileList, new TypeSorter());
+                    break;
+                case "name":
+                default:
+                    Array.Sort(dirList, new NameSorter());
+                    Array.Sort(fileList, new NameSorter());
+                    break;
+            }
+
+            var result = new Hashtable();
+            result["moveup_dir_path"] = moveupDirPath;
+            result["current_dir_path"] = currentDirPath;
+            result["current_url"] = currentUrl;
+            result["total_count"] = dirList.Length + fileList.Length;
+            var dirFileList = new List<Hashtable>();
+            result["file_list"] = dirFileList;
+            for (var i = 0; i < dirList.Length; i++)
+            {
+                var dir = new DirectoryInfo(dirList[i]);
+                var hash = new Hashtable();
+                hash["is_dir"] = true;
+                hash["has_file"] = dir.GetFileSystemInfos().Length > 0;
+                hash["filesize"] = 0;
+                hash["is_photo"] = false;
+                hash["filetype"] = "";
+                hash["filename"] = dir.Name;
+                hash["datetime"] = dir.LastWriteTime.ToString("yyyy-MM-dd HH:mm:ss");
+                dirFileList.Add(hash);
+            }
+            for (var i = 0; i < fileList.Length; i++)
+            {
+                var file = new FileInfo(fileList[i]);
+                var hash = new Hashtable();
+                hash["is_dir"] = false;
+                hash["has_file"] = false;
+                hash["filesize"] = file.Length;
+                hash["is_photo"] = Array.IndexOf(fileTypes.Split(','), file.Extension.Substring(1).ToLower()) >= 0;
+                hash["filetype"] = file.Extension.Substring(1);
+                hash["filename"] = file.Name;
+                hash["datetime"] = file.LastWriteTime.ToString("yyyy-MM-dd HH:mm:ss");
+                dirFileList.Add(hash);
+            }
+            context.Response.AddHeader("Content-Type", "application/json; charset=UTF-8");
+            context.Response.Write(JsonUtil.ObjectToJson(result));
+            context.Response.End();
+        }
+
+        #region Helper
+        public class NameSorter : IComparer
+        {
+            public int Compare(object x, object y)
+            {
+                if (x == null && y == null)
+                {
+                    return 0;
+                }
+                if (x == null)
+                {
+                    return -1;
+                }
+                if (y == null)
+                {
+                    return 1;
+                }
+                var xInfo = new FileInfo(x.ToString());
+                var yInfo = new FileInfo(y.ToString());
+
+                return xInfo.FullName.CompareTo(yInfo.FullName);
+            }
+        }
+
+        public class SizeSorter : IComparer
+        {
+            public int Compare(object x, object y)
+            {
+                if (x == null && y == null)
+                {
+                    return 0;
+                }
+                if (x == null)
+                {
+                    return -1;
+                }
+                if (y == null)
+                {
+                    return 1;
+                }
+                var xInfo = new FileInfo(x.ToString());
+                var yInfo = new FileInfo(y.ToString());
+
+                return xInfo.Length.CompareTo(yInfo.Length);
+            }
+        }
+
+        public class TypeSorter : IComparer
+        {
+            public int Compare(object x, object y)
+            {
+                if (x == null && y == null)
+                {
+                    return 0;
+                }
+                if (x == null)
+                {
+                    return -1;
+                }
+                if (y == null)
+                {
+                    return 1;
+                }
+                var xInfo = new FileInfo(x.ToString());
+                var yInfo = new FileInfo(y.ToString());
+
+                return xInfo.Extension.CompareTo(yInfo.Extension);
+            }
+        }
+        #endregion
+        #endregion
+
+        public bool IsReusable => false;
+    }
+}

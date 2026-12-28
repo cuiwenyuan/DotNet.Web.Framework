@@ -1,0 +1,141 @@
+# DotNet.Web.Framework
+
+[![MIT | .NET Framework 4.6.2 | VS 2022+](https://img.shields.io/badge/Stack-MIT%20%7C%20.NET%204.6.2%20%7C%20VS%202022%2B-blue)](LICENSE) · [简体中文](README.md)
+
+> **This repository is a .NET Framework Web and Web API sample project built to accompany the `Wangcaisoft.*` NuGet packages.**
+>
+> The underlying libraries are also open source under MIT: [github.com/cuiwenyuan/DotNet.Util](https://github.com/cuiwenyuan/DotNet.Util) · Public NuGet feed: [nuget.org/packages?q=wangcaisoft](https://www.nuget.org/packages?q=wangcaisoft)
+
+Targeting .NET Framework 4.6.2, it provides a WebForms admin application, an ASP.NET Web API service, and business-layer examples demonstrating how to compose the `Wangcaisoft.DotNet.*` NuGet packages into an enterprise information management backend.
+
+## Highlights
+
+- **Complete three-layer sample**: `DotNet.Business.WangCai` (business logic), `DotNet.WebApi.WangCai` (Web API service), `DotNet.WebApplication.WangCai` (WebForms admin UI)
+- **8 companion open-source `Wangcaisoft.*` packages**: core utilities, SQL Server data access, in-memory/Redis caching, entity models, business managers, web business layer, extended helpers, and WebForms base page
+- **Authentication & API docs**: JWT token issuance/validation, CORS configuration, ASP.NET Web API 2 + Swagger HelpPage
+- **Admin building blocks**: users, roles, permissions, menus, organizations, dictionaries, logon/operation logs, slow-request and SQL monitoring, Excel import/export, file upload/download
+- **External service integrations**: Alibaba Cloud OSS, Alibaba Cloud SMS, KDniao, WeChat Mini Program, SMTP, Redis, MQTT, FTP
+- **Localized messages**: built-in zh-CN (default) and en language packs in the base libraries
+
+## Architecture
+
+```mermaid
+flowchart TB
+    subgraph Clients["Clients"]
+        Browser["Browser / WebForms admin UI"]
+        ApiClient["Web API clients / Swagger"]
+    end
+
+    subgraph Web["Sample Web Layer"]
+        WebApp["DotNet.WebApplication.WangCai<br/>WebForms + BasePage"]
+        WebApi["DotNet.WebApi.WangCai<br/>Web API 2 + JWT + Swagger"]
+    end
+
+    subgraph Packages["Wangcaisoft.* Open-Source NuGet Packages (MIT)"]
+        BusinessWeb["DotNet.Business.Web / Web.UI.BasePage"]
+        Business["DotNet.Business / DotNet.Model"]
+        Util["DotNet.Util / Util.Db / Util.Cache / Util.Plus"]
+    end
+
+    subgraph Infra["Infrastructure & External Services"]
+        DB[("SQL Server")]
+        Cache[("Redis / In-memory cache")]
+        Ext["OSS / SMS / WeChat Mini Program / KDniao / SMTP / MQTT / FTP"]
+    end
+
+    Browser --> WebApp
+    ApiClient --> WebApi
+    WebApp --> BusinessWeb
+    WebApi --> BusinessWeb
+    BusinessWeb --> Business
+    Business --> Util
+    Util --> DB
+    Util --> Cache
+    Util --> Ext
+```
+
+## Companion NuGet Packages (Wangcaisoft.*)
+
+The underlying libraries are not included as source here. They are published on [NuGet.org](https://www.nuget.org/packages?q=wangcaisoft) with source on [DotNet.Util](https://github.com/cuiwenyuan/DotNet.Util) (MIT). All packages are currently at version `1.2.2026.1202`, targeting `net462`, referenced via each project's `packages.config` and restored into `src/packages/`:
+
+| NuGet Package | Description | Used By |
+| --- | --- | --- |
+| [`Wangcaisoft.DotNet.Util`](https://www.nuget.org/packages/Wangcaisoft.DotNet.Util) | Core utilities: type conversion, dates, cryptography, IO, HTTP, IP database, CAPTCHA, file upload, global configuration | All 3 projects |
+| [`Wangcaisoft.DotNet.Util.Db`](https://www.nuget.org/packages/Wangcaisoft.DotNet.Util.Db) | SQL Server / MSSQL data access: `DbHelper`, `DbUtil`, `SqlBuilder`, transaction management | All 3 projects |
+| [`Wangcaisoft.DotNet.Util.Cache`](https://www.nuget.org/packages/Wangcaisoft.DotNet.Util.Cache) | Unified caching over in-memory cache and NewLife.Redis, sharing one `CacheUtil` API | All 3 projects |
+| [`Wangcaisoft.DotNet.Model`](https://www.nuget.org/packages/Wangcaisoft.DotNet.Model) | Domain entity models: User, Role, Menu, Permission, Organization, Dictionary, Log, etc. | All 3 projects |
+| [`Wangcaisoft.DotNet.Business`](https://www.nuget.org/packages/Wangcaisoft.DotNet.Business) | Core business layer: manager classes for users, roles, permissions, menus, organizations, sequences, logs, dictionaries, etc. | All 3 projects |
+| [`Wangcaisoft.DotNet.Business.Web`](https://www.nuget.org/packages/Wangcaisoft.DotNet.Business.Web) | Web business layer: `WebUtil`, JWT token issuance/validation, and web-scenario helpers | WebApplication |
+| [`Wangcaisoft.DotNet.Util.Plus`](https://www.nuget.org/packages/Wangcaisoft.DotNet.Util.Plus) | Extended helpers: NPOI Excel import/export, WeChat Mini Program, Baidu OCR, QQWry IP database, compression, directory services, cryptography extensions | WebApplication |
+| [`Wangcaisoft.DotNet.Web.UI.BasePage`](https://www.nuget.org/packages/Wangcaisoft.DotNet.Web.UI.BasePage) | WebForms `BasePage` class: login-state validation, permission checks, menus, cache clearing (.NET Framework only) | WebApplication |
+
+> `Wangcaisoft.DotNet.Util.Db` ships with SQL Server (MSSQL) support only. For other databases, install the matching extension package such as `Wangcaisoft.DotNet.Util.Db.MySql`, `.Oracle`, `.PostgreSql`, `.SQLite`, or `.OleDb`.
+
+## Repository Layout
+
+```text
+.
+├── LICENSE                                  # MIT License
+├── README.md                                # Chinese README (default)
+├── README.en.md                             # English README
+├── CONTRIBUTING.md                          # Contribution guide
+├── SECURITY.md                              # Security policy
+├── CHANGELOG.md                             # Changelog
+├── docs/
+│   ├── Business_WangCai.sql                 # Business_WangCai schema script
+│   └── DATABASE.md                          # Database setup guide (Chinese)
+├── .github/                                 # Issue / PR templates and CI
+└── src/
+    ├── DotNet.WangCai.slnx                  # Solution file
+    └── Project.WangCai/
+        ├── DotNet.Business.WangCai/         # Business logic layer sample (metadata, data access)
+        ├── DotNet.WebApi.WangCai/           # Web API, authentication, Swagger, integrations
+        │   ├── Web.config.example           # Sanitized configuration template
+        │   └── xmlconfig/                   # Third-party service configs (sanitized)
+        └── DotNet.WebApplication.WangCai/   # WebForms admin UI and static assets
+            ├── web.config.example           # Sanitized configuration template
+            └── XmlConfig/                   # Global runtime settings
+```
+
+## Tech Stack
+
+- **Target framework**: .NET Framework 4.6.2 (all three projects)
+- **Web layer**: ASP.NET WebForms (WebApplication), ASP.NET Web API 2 + MVC 5 / Razor 3 (WebApi)
+- **Key dependencies**: `Wangcaisoft.DotNet.*` packages, NewLife.Core, NewLife.Redis, JWT, Newtonsoft.Json, NPOI, Swashbuckle (Swagger), FluentScheduler, Portable.BouncyCastle, SharpZipLib
+- **Frontend assets**: jQuery, zUI, layer, WebUploader, My97DatePicker, G2 / ECharts, Lodop printing, etc. (the WebApi template also includes Bootstrap and Modernizr)
+- **External integrations**: Alibaba Cloud OSS, Alibaba Cloud SMS, KDniao, WeChat Mini Program, SMTP, Redis, MQTT, FTP
+
+## Getting Started
+
+1. **Prerequisites**: Visual Studio 2022 17.13+ / 2026 (with `.slnx` support), .NET Framework 4.6.2 Developer Pack, IIS / IIS Express, and SQL Server.
+2. **Restore NuGet packages**: open `src/DotNet.WangCai.slnx` in Visual Studio for automatic restore of the public packages declared in `packages.config`, or run `nuget restore src/DotNet.WangCai.slnx`.
+3. **Create local configuration**: copy the sanitized templates and fill in your own connection strings and keys:
+
+   ```bat
+   copy src\Project.WangCai\DotNet.WebApi.WangCai\Web.config.example src\Project.WangCai\DotNet.WebApi.WangCai\Web.config
+   copy src\Project.WangCai\DotNet.WebApplication.WangCai\web.config.example src\Project.WangCai\DotNet.WebApplication.WangCai\web.config
+   ```
+
+4. **Prepare the database**: the `Business_WangCai` schema script is bundled at [docs/Business_WangCai.sql](docs/Business_WangCai.sql) (20 business tables, schema only, no seed data). The `UserCenter5_WangCai` script (users/roles/menus) is still to be provided by the maintainer; see [Database Setup](docs/DATABASE.md) (Chinese) for import steps and data-file path notes.
+5. **Build and run**: set `DotNet.WebApplication.WangCai` as the startup project; `DotNet.WebApi.WangCai` hosts the Web API and Swagger help pages.
+
+### Configuration & Security
+
+- Real `Web.config` / `web.config` files are excluded by `.gitignore`. **Never commit database passwords, API keys, mail accounts, or internal hostnames to a public repository** — only the sanitized `.config.example` templates are versioned.
+- `.gitignore` also excludes Visual Studio / VS Code temporary files, build outputs, NuGet `packages/`, and runtime-generated directories including `Log/`, `Exception/`, `UploadFiles/`, and `ExportFiles/` (with `UploadFiles/nophoto.png` whitelisted).
+
+## FAQ
+
+- **NuGet restore fails / `Wangcaisoft.*` packages not found?** All packages are public on [NuGet.org](https://www.nuget.org/packages?q=wangcaisoft). Check access to nuget.org and restore via Visual Studio's NuGet Package Manager.
+- **Missing `Web.config` error?** For security, real configs are not committed. Follow step 3 above to copy from `.config.example` and fill in local values.
+- **Where are the database schema scripts?** `Business_WangCai` is bundled at `docs/Business_WangCai.sql` (schema only); the `UserCenter5_WangCai` user/permission schema script will be provided by the maintainer later. See [docs/DATABASE.md](docs/DATABASE.md) (Chinese) for details.
+- **Can VS Code build and publish this?** This is a legacy .NET Framework WebApplication; Visual Studio is recommended for building, debugging, and publishing. VS Code requires custom MSBuild tasks and has no web publish wizard.
+- **HTTP 500 or HTTPS redirect issues after Release publish?** `Web.Release.config` inserts a forced HTTPS rewrite rule that requires the IIS URL Rewrite module. Remove the `<rewrite>` node if you do not use it.
+
+## Contributing
+
+Issues, PRs, sample modules, and documentation improvements are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). For base-library issues, use the upstream [DotNet.Util](https://github.com/cuiwenyuan/DotNet.Util) repository. Star the repo if it helps you.
+
+## License
+
+Licensed under the [MIT License](LICENSE). The companion base libraries in [DotNet.Util](https://github.com/cuiwenyuan/DotNet.Util) are also MIT licensed.

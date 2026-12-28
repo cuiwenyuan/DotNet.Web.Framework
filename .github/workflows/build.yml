@@ -1,0 +1,40 @@
+name: Build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Setup NuGet
+        uses: NuGet/setup-nuget@v2
+
+      - name: Prepare local web configs from sanitized templates
+        shell: pwsh
+        run: |
+          Copy-Item "src/Project.WangCai/DotNet.WebApi.WangCai/Web.config.example" "src/Project.WangCai/DotNet.WebApi.WangCai/Web.config"
+          Copy-Item "src/Project.WangCai/DotNet.WebApplication.WangCai/web.config.example" "src/Project.WangCai/DotNet.WebApplication.WangCai/web.config"
+
+      - name: Restore NuGet packages
+        shell: pwsh
+        run: |
+          nuget restore "src/Project.WangCai/DotNet.Business.WangCai/packages.config" -PackagesDirectory "src/packages"
+          nuget restore "src/Project.WangCai/DotNet.WebApi.WangCai/packages.config" -PackagesDirectory "src/packages"
+          nuget restore "src/Project.WangCai/DotNet.WebApplication.WangCai/packages.config" -PackagesDirectory "src/packages"
+
+      - name: Build Debug
+        run: msbuild "src/DotNet.WangCai.slnx" /p:Configuration=Debug /p:Platform="Any CPU" /m /nologo
+
+      - name: Build Release
+        run: msbuild "src/DotNet.WangCai.slnx" /p:Configuration=Release /p:Platform="Any CPU" /m /nologo

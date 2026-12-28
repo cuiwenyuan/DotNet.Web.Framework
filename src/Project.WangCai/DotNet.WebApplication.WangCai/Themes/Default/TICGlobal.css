@@ -1,0 +1,309 @@
+/*----------------------------------------------------------
+Comment Here！！！
+----------------------------------------------------------*/
+body {
+   margin:0; padding:0; font-size:12px; text-align: left !important;text-align: center;
+}
+html, body, div, dl, dt, dd, ul, ol, li, h1, h2, h3, h4, h5, h6, pre, form, fieldset, input, p, blockquote, th, td,img,button {
+    margin: 0;
+    padding: 0;
+}
+th{ font-weight:normal; font-size:12px}
+img{
+    border: 0 none;
+}
+table
+{
+	border-collapse: collapse;
+}
+tr,td{  height:25px;line-height:25px;}
+ol li, ul li 
+{
+    list-style:none none none
+}
+h1, h2, h3, h4, h5, h6 {
+    font-size: 100%;
+}
+A:link 
+{
+	COLOR: #000000;TEXT-DECORATION: none;
+}
+A:active 
+{
+	COLOR: #000000;TEXT-DECORATION: none
+}
+A:visited 
+{
+	COLOR: #000000;TEXT-DECORATION: none
+}
+A:hover 
+{
+	COLOR: #ff0000;TEXT-DECORATION: none
+}
+/* function
+----------------------------------------------------------*/
+
+.noborder{ border:0}
+.nobackground{ background:none}
+.clear{ clear:both}
+.left{ float:left}
+.right{ float:right}
+.center{ margin:0 auto;}
+.top{ vertical-align:top}
+.middle{ vertical-align:middle}
+.bottom{ vertical-align:bottom}
+.fontcenter{ text-align:center; }
+.fontleft{text-align:left;}
+.fontright{text-align:right;}
+.letterspace{ letter-spacing:2px;}
+
+.mr5{ margin-right:5px;}
+.mr10{ margin-right:10px;}
+.mr20{ margin-right:20px}
+.mt10{ margin-top:10px;}
+.ml10{ margin-left:10px}
+.mt5{ margin-top:5px}
+.ml20{ margin-left:20px}
+.mt20{ margin-top:20px}
+.maxwidth{ width:1000px;}
+
+.pt10{ padding-top:10px;}
+.pt5{ padding-top:5px;}
+.pt20{ padding-top:20px;}
+.pb10{ padding-bottom:10px;}
+.pl10{ padding-left:10px;}
+.pr10{ padding-right:10px;}
+
+.font12{ font-size:12px;}
+.font14{ font-size:14.7px}
+.fontred{ color:#be1800;}
+
+.more{margin:15px 10px 0 0;float:right; font-size:12px;}
+.nowposition{width:96%;height:30px;margin:5px auto 0px auto;border-bottom:1px solid #D9E1EE;text-align:left;text-indent:20px;line-height:30px;color:#373737;background:url(../images/mt_pic_12.jpg) no-repeat 3px 11px;}
+.div5px{ height:5px;}
+.minhight500{ min-height:500px}
+.height30{ height:30px;}
+.width150{ width:150px;}
+.borderbt{border-bottom: #c0c0c0 dashed 1px;}
+.blod{ font-weight:bold}
+.indent{ text-indent:2em}
+
+.autowh{ width:99%; height:100%; margin:0 auto;}
+.autoheight{ height:100%; overflow:hidden}
+.autowidth{width:99%; overflow:hidden}
+
+.lineheight20{ line-height:20px;}
+
+.indent{ text-indent:2em}
+.top{ z-index:100}
+
+.space{ height:10px; line-height:10px;}
+.space20{ height:20px;}
+.space5{ height:5px; line-height:5px;}
+.justy{text-align:justify;}
+.hidden{ display:none}
+.show{ display:block;}
+ .leftBlank{ padding-left:5px;}
+ .rightBlank{ padding-right:5px;}
+ .blank{ padding-left:5px; padding-right:5px;}
+
+/*input
+-----------------------------------------------*/
+input{ height:20px; line-height:20px; margin-bottom:2px;}
+.ColorFocus
+{
+    border: 1px gold double;
+    background-color: white;
+    padding-left:2px;
+}
+.ColorBlur 
+{
+    border: 1px #CCCCCC double;
+    background-color: white;
+    padding-left:2px;
+ }
+ .ColorBlur:hover
+ {
+     border: 1px gold double;
+     background-color: white;
+ }
+ 
+ /*select
+-------------------------------------------------*/
+select{height:20px; line-height:20px; border:1px solid #ccc; }
+/*---button
+----------------------------------------------------------------*/
+.button
+{
+	border-style: none;
+    border-color: inherit;
+    border-width: 0;
+    background-image: url('images/Button.gif');
+	background-color: white;
+	cursor: hand;
+	width: 79px;
+	line-height:22px;
+	height:22px;
+	}
+.button:hover
+{
+	background-image: url('images/Buttonm.gif');
+}
+.buttonsmall
+{
+	background-image: url('images/ButtonSmall.gif');
+	background-color: white;
+	cursor: hand;
+	border: none;
+	width: 50px;
+	height: 22px;
+	line-height:22px;
+}
+.buttonsmall:hover
+{
+    background-image: url('images/ButtonSmallm.gif');
+    }
+.buttonlarge
+{
+	background-image: url('images/ButtonLarge.gif');
+	background-color: white;
+	cursor: hand;
+	border-style: none;
+	width: 106px;
+	height: 22px;
+	line-height:22px;
+}
+.buttonlarge:hover
+{
+    background-image: url('images/ButtonLargem.gif')
+    }
+/*table
+-------------------------------------------*/
+/*普通表格菜单列*/
+.table
+{
+	border-left-width: 1px;
+	border-top-width: 1px;
+	border-left-style: solid;
+	border-top-style: solid;
+	border-left-color: #94bbd1;
+	border-top-color: #94bbd1;
+}
+
+.caption
+{
+    background: #EEEEEE;
+    border-bottom: 1px solid #CCCCCC;
+    font-family: Verdana;
+    font-size: 10pt;
+    font-weight:bold
+}
+.caption b{ margin-left:10px;}
+.tr-foot
+{
+    border:1px solid #ccc;
+    background-color:#Efefef;
+    }
+	
+.td-title
+{
+    padding: 2px 4px 0px 2px;
+    border:1px solid #94bbd1;
+	background-color: #edf8fc;
+	font-size: 12px;
+	font-weight: bold;
+	text-align:right;
+	}
+.td-content
+{
+    padding: 3px 2px 0px 4px;
+    empty-cells:show;
+	border:1px solid #94bbd1;
+	text-align:left;
+	font-size: 12px;
+}
+.tr-header
+{
+    background-color:#EFEFEF;
+    text-align:center;
+    vertical-align:middle;
+    font-size:12px;
+    }
+.tr-content
+{
+    background-color:#fff;
+    text-align:center;
+    vertical-align:middle;
+    font-size:12px;
+    }
+.tr-content:hover{ background-color:LemonChiffon;}
+.tr-toggle
+{
+    background-color:#EFEFEF;
+    text-align:center;
+    vertical-align:middle;
+    font-size:12px;
+    }
+.tr-toggle:hover{ background-color:LemonChiffon;}
+
+/*searchArea
+--------------------------------------------------------------*/
+#searchArea{ width:97%; border:1px solid #ccc; margin:10px auto; padding:5px;  text-align:center; }
+
+/*sortArea
+---------------------------------------------------------------*/
+#sortArea{ width:100px; height:100%; float:left; text-align:center; }
+
+/*pageArea
+---------------------------------------------------------------*/
+#pageArea{float:left; margin-left:10px;}
+#pageArea .customInfo{height:100%; vertical-align:bottom; padding-top:5px}
+#pageArea .txtPageSize{ height:15px; line-height:15px; padding:0}
+#pageArea .linkPageSize{ height:15px; line-height:15px; width:40px; text-decoration:underline}
+/*网易风格分页*/
+.anpager .cpb {background:#1F3A87 none repeat scroll 0 0;border:1px solid #CCCCCC;color:#FFFFFF;font-weight:bold;margin:5px 4px 0 0;padding:4px 5px 0;}
+.anpager a {background:#FFFFFF none repeat scroll 0 0;border:1px solid #CCCCCC;color:#1F3A87;margin:5px 4px 0 0;padding:4px 5px 0;text-decoration:none}
+.anpager a:hover{background:#1F3A87 none repeat scroll 0 0;border:1px solid #1F3A87;color:#FFFFFF;}
+
+.footer{width:100%;height:30px;background-color:#3A74C4;line-height:30px;text-align:center;color:#fff;}
+
+
+/* 引用样式
+-----------------------*/
+blockquote {
+background:#f9f9f9;
+border-left:10px solid #ccc;
+margin:1.5em 10px;
+padding:.5em 10px;
+quotes:"\201C""\201D""\2018""\2019";
+}
+blockquote:before {
+color:#ccc;
+content:open-quote;
+font-size:4em;
+line-height:.1em;
+margin-right:.25em;
+vertical-align:-.4em;
+}
+blockquote p {
+display:inline;
+}
+
+
+fieldset {
+display: block;
+-webkit-margin-start: 2px;
+-webkit-margin-end: 2px;
+-webkit-padding-before: 0.35em;
+-webkit-padding-start: 0.75em;
+-webkit-padding-end: 0.75em;
+-webkit-padding-after: 0.625em;
+border: 2px groove threedface;
+border-image: initial;
+}
+.comment_quote {
+padding: 5px 5px 5px 5px;
+border: 1px solid #CCC;
+margin-bottom: 5px;
+border-image: initial;
+}

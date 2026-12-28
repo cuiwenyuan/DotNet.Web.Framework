@@ -1,0 +1,511 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Collections.Specialized;
+using System.Configuration;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Runtime.Remoting.Messaging;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Web;
+using System.Web.Caching;
+using System.Web.SessionState;
+using DotNet.Business;
+using DotNet.Model;
+using DotNet.Util;
+
+namespace DotNet.WebApi
+{
+    /// <summary>
+    /// ApiContext
+    /// </summary>
+    public class ApiContext
+    {
+        /// <summary>
+        /// 获取当前 操作上下文 (为每个处理浏览器请求的服务器线程 单独创建 操作上下文)
+        /// </summary>
+        public static ApiContext Current
+        {
+            get
+            {
+                var oContext = CallContext.GetData(typeof(ApiContext).Name) as ApiContext;
+                if (oContext == null)
+                {
+                    oContext = new ApiContext();
+                    CallContext.SetData(typeof(ApiContext).Name, oContext);
+                }
+                return oContext;
+            }
+        }
+
+        #region Http上下文 及 相关属性
+        /// <summary>
+        /// Http上下文
+        /// </summary>
+        public HttpContext ContextHttp => HttpContext.Current;
+
+        /// <summary>
+        /// 输出对象
+        /// </summary>
+        public HttpResponse Response => ContextHttp.Response;
+
+        /// <summary>
+        /// 请求对象
+        /// </summary>
+        public HttpRequest Request => ContextHttp.Request;
+
+        /// <summary>
+        /// Session对象
+        /// </summary>
+        HttpSessionState Session => ContextHttp.Session;
+
+        /// <summary>
+        /// Cookie对象
+        /// </summary>
+        HttpCookieCollection Cookie => ContextHttp.Request.Cookies;
+
+        #endregion
+
+        /// <summary>
+        /// 获取全部请求参数，get和post的 简化版
+        /// </summary>
+        /// <param name="includeParameters">包含参数</param>
+        /// <returns></returns>
+        public static string GetRequestParameters(bool includeParameters = true)
+        {
+            var result = string.Empty;
+
+            var query = HttpContext.Current.Request.Url.Query;
+            NameValueCollection nvc;
+            string baseUrl;
+            ParseUrl(query, out baseUrl, out nvc);
+            var list = new List<string>();
+            foreach (var key in nvc.AllKeys)
+            {
+                list.Add(key + "=" + nvc[key]);
+            }
+
+            var form = HttpContext.Current.Request.Form;
+            foreach (var key in form.AllKeys)
+            {
+                list.Add(key + "=" + form[key]);
+            }
+
+            result = HttpContext.Current.Request.Url.AbsoluteUri;
+
+            if (!includeParameters)
+            {
+                result = HttpContext.Current.Request.Url.AbsoluteUri.Replace(query, "");
+            }
+            else if (!HttpContext.Current.Request.Url.AbsoluteUri.Contains("?") && includeParameters)
+            {
+                result += "?" + string.Join("&", list);
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// 分析 url 字符串中的参数信息
+        /// 针对get请求的
+        /// </summary>
+        /// <param name="url">输入的 URL</param>
+        /// <param name="baseUrl">输出 URL 的基础部分</param>
+        /// <param name="nvc">输出分析后得到的 (参数名,参数值) 的集合</param>
+        public static void ParseUrl(string url, out string baseUrl, out NameValueCollection nvc)
+        {
+            if (url == null)
+            {
+                throw new ArgumentNullException("url");
+            }
+            nvc = new NameValueCollection();
+            baseUrl = "";
+            if (url == "")
+            {
+                return;
+            }
+            var questionMarkIndex = url.IndexOf('?');
+            if (questionMarkIndex == -1)
+            {
+                baseUrl = url;
+                return;
+            }
+            baseUrl = url.Substring(0, questionMarkIndex);
+            if (questionMarkIndex == url.Length - 1)
+            {
+                return;
+            }
+            var ps = url.Substring(questionMarkIndex + 1);
+            // 开始分析参数对  
+            var re = new Regex(@"(^|&)?(\w+)=([^&]+)(&|$)?", RegexOptions.Compiled);
+            var mc = re.Matches(ps);
+            foreach (Match m in mc)
+            {
+                nvc.Add(m.Result("$2").ToLower(), m.Result("$3"));
+            }
+        }
+
+        /// <summary>
+        /// 系统编号
+        /// </summary>
+        public string SystemCode => Request.Headers["systemCode"] ?? Request["systemCode"] ?? BaseSystemInfo.SystemCode;
+
+        /// <summary>
+        /// 权限编号
+        /// </summary>
+        public string PermissionCode => Request.Headers["permissionCode"] ?? Request["permissionCode"];
+
+        /// <summary>
+        /// 访问接口的用户编号UserId
+        /// </summary>
+        public string UserId
+        {
+            get
+            {
+                var userId = string.Empty;
+                if (BaseSystemInfo.JwtEnabled)
+                {
+                    // 验证JWT
+                    var jwtValided = WebUtil.DecodeJwt(Token, out string json, out int tokenUserId, out string tokenOpenId);
+                    if (jwtValided)
+                    {
+                        userId = tokenUserId.ToString();
+                    }
+                }
+                else
+                {
+                    userId = Request.Headers["userId"] ?? Request["userId"];
+                }
+
+                return userId;
+            }
+        }
+
+        /// <summary>
+        /// 访问接口的应用传来AppId
+        /// </summary>
+        public string OpenId
+        {
+            get
+            {
+                var openId = string.Empty;
+                if (BaseSystemInfo.JwtEnabled)
+                {
+                    // 验证JWT
+                    var jwtValided = WebUtil.DecodeJwt(Token, out string json, out int tokenUserId, out string tokenOpenId);
+                    if (jwtValided)
+                    {
+                        openId = tokenOpenId;
+                    }
+                }
+                else
+                {
+                    openId = Request.Headers["openId"] ?? Request["openId"];
+                }
+                return openId;
+            }
+        }
+
+        /// <summary>
+        /// 访问接口的应用传来的Header中的Authorization
+        /// </summary>
+        public string Authorization => Request.Headers["Authorization"] ?? string.Empty;
+
+        /// <summary>
+        /// 访问接口的应用传来的Header中Authorization的Jwt
+        /// </summary>
+        public string Token
+        {
+            get
+            {
+                var token = string.Empty;
+                if (!Authorization.IsNullOrEmpty() && Authorization.Length > 7)
+                {
+                    token = Authorization?.Substring("Bearer ".Length).Trim();
+                }
+                return token;
+            }
+
+        }
+
+        /// <summary>
+        /// 访问接口的应用传来AppId
+        /// </summary>
+        public string AppId => Request.Headers["appId"] ?? Request["appId"];
+
+        /// <summary>
+        /// 访问接口的应用传来AppKey
+        /// </summary>
+        public string AppKey => Request.Headers["appKey"] ?? Request["appKey"];
+
+        /// <summary>
+        /// 访问接口的应用传来AppSecret
+        /// </summary>
+        public string AppSecret => Request.Headers["appSecret"] ?? Request["appSecret"];
+
+        ///// <summary>
+        ///// 获取当前调接口的用户
+        ///// 通过接口AppKey和AppSecret获取的用户
+        ///// </summary>
+        ///// <returns></returns>
+        //public BaseUserInfo ApiUserInfo
+        //{
+        //    get
+        //    {
+        //        BaseUserInfo userInfo = null;
+        //        var userEntity = BaseUserManager.GetEntityByCodeByCache(AppKey);
+        //        if (userEntity != null)
+        //        {
+        //            if (BaseServicesLicenseManager.CheckServiceByCache(userEntity.Id, AppSecret))
+        //            {
+        //                userInfo = new BaseUserInfo();
+        //                userInfo.Id = userEntity.Id;
+        //                userInfo.RealName = userEntity.RealName;
+        //                userInfo.UserName = userEntity.UserName;
+        //                userInfo.IpAddress = Business.WebUtil.GetIpAddress(true);
+        //            }
+        //        }
+        //        return userInfo;
+        //    }
+        //}
+
+        /// <summary>
+        /// 获取userInfo参数传来的的用户
+        /// </summary>
+        /// <returns></returns>
+        //Header不支持中文，请求端如果是C#的Header里先做一个HttpUtility.UrlEncode,js客户端用encodeURI()
+        public string UserInfo => Request.Headers["userInfo"] != null ? HttpUtility.UrlDecode(Request.Headers["userInfo"]) : Request["userInfo"];
+
+        /// <summary>
+        /// 获取登录用户信息（根据UserId和OpenId）
+        /// </summary>
+        /// <returns></returns>
+        public static BaseUserInfo GetUserInfo()
+        {
+            //BaseUserInfo userInfo = null;
+            var userInfo = new BaseUserInfo();
+            //优先从UserId和OpenId获取
+            if (ValidateUtil.IsInt(Current.UserId) && !Current.OpenId.IsNullOrEmpty())
+            {
+                //先看一下当前登录的用户
+                if (!BaseSystemInfo.JwtEnabled && WebUtil.UserIsLogon() && WebUtil.GetUserInfo().Id.Equals(Current.UserId, StringComparison.OrdinalIgnoreCase) && WebUtil.GetUserInfo().OpenId.Equals(Current.OpenId, StringComparison.OrdinalIgnoreCase))
+                {
+                    userInfo = WebUtil.GetUserInfo();
+                }
+                else
+                {
+                    var userManager = new BaseUserManager();
+
+                    if (!BaseSystemInfo.JwtEnabled)
+                    {
+                        // 老版本程序，要根据OpenId进行登录一下
+                        //userInfo = userManager.LogonByOpenId(Current.OpenId, Current.SystemCode).UserInfo;
+                        var entityUser = userManager.GetEntityByOpenId(Current.OpenId);
+                        if (entityUser != null)
+                        {
+                            var entityUserLogon = new BaseUserLogonManager().GetEntityByUserId(Current.UserId);
+                            if (entityUserLogon != null && entityUserLogon.OpenId.Equals(Current.OpenId, StringComparison.OrdinalIgnoreCase))
+                            {
+                                userInfo = userManager.ConvertToUserInfo(entityUser, entityUserLogon);
+                            }
+                            else
+                            {
+                                userInfo = new BaseUserInfo();
+                            }
+                        }
+                    }
+                    else
+                    {
+                        // 使用JWT认证方式，从数据库中读取
+                        //TODO 此处如果量大的时候，需要从Redis里获取
+                        var entityUser = userManager.GetEntity(Current.UserId);
+                        if (entityUser != null)
+                        {
+                            var entityUserLogon = new BaseUserLogonManager().GetEntityByUserId(Current.UserId);
+                            if (entityUserLogon != null && entityUserLogon.OpenId.Equals(Current.OpenId, StringComparison.OrdinalIgnoreCase))
+                            {
+                                userInfo = userManager.ConvertToUserInfo(entityUser, entityUserLogon);
+                            }
+                            else
+                            {
+                                userInfo = new BaseUserInfo();
+                            }
+                        }
+                    }
+
+                    //判断用户Id
+                    if (userInfo != null && !Current.UserId.Equals(userInfo.Id))
+                    {
+                        userInfo = new BaseUserInfo();
+                    }
+                }
+
+            }
+            //再从UserInfo字符串尝试转换过来，只有当UserId和OpenId都为空的时候，兼容一些老得程序
+            if (!BaseSystemInfo.JwtEnabled && userInfo != null && userInfo.Id.IsNullOrEmpty() && !Current.UserInfo.IsNullOrEmpty() && Current.UserId.IsNullOrEmpty() && Current.OpenId.IsNullOrEmpty())
+            {
+                userInfo = BaseUserInfo.Deserialize(Current.UserInfo);
+            }
+            //最后从服务器的Session和本地Cookie读取，只有当UserId和OpenId及UserInfo都为空的时候，兼容一些老得程序
+            if (!BaseSystemInfo.JwtEnabled && userInfo != null && userInfo.Id.IsNullOrEmpty() && Current.UserInfo.IsNullOrEmpty() && Current.UserId.IsNullOrEmpty() && Current.OpenId.IsNullOrEmpty())
+            {
+                userInfo = WebUtil.GetUserInfo();
+            }
+            return userInfo;
+        }
+
+        #region 业务库连接
+        /// <summary>
+        /// 业务库连接
+        /// </summary>
+        public static IDbHelper BusinessDbHelper => DbHelperFactory.Create(BaseSystemInfo.BusinessDbType, BaseSystemInfo.BusinessDbConnection);
+
+        #endregion
+
+        #region 用户中心库连接
+        /// <summary>
+        /// 用户中心库连接
+        /// </summary>
+        public static IDbHelper UserCenterDbHelper => DbHelperFactory.Create(BaseSystemInfo.UserCenterDbType, BaseSystemInfo.UserCenterDbConnection);
+
+        #endregion
+
+        #region 用户权限判断
+
+        #region 用户是否拥有某个角色（按编码）
+        /// <summary>
+        /// 用户是否拥有某个角色（按编码）
+        /// </summary>
+        /// <param name="roleCode">角色编码</param>
+        /// <returns>是否拥有指定角色</returns>
+        public static bool IsUserInRole(string roleCode)
+        {
+            var result = false;
+            var userInfo = GetUserInfo();
+            if (userInfo != null)
+            {
+                result = new BaseUserManager(userInfo).IsInRoleByCode(userInfo.Id, roleCode);
+            }
+            return result;
+        }
+        #endregion
+
+        #region 用户是否拥有包含指定关键字的角色编码
+        /// <summary>
+        /// 用户是否拥有包含指定关键字的角色编码
+        /// </summary>
+        /// <param name="searchKey">关键字</param>
+        /// <returns>是否拥有指定关键字的角色</returns>
+        public static bool IsUserHasRoleContains(string searchKey)
+        {
+            var result = false;
+            var userInfo = GetUserInfo();
+            if (userInfo != null)
+            {
+                result = new BaseUserManager(userInfo).IsHasRoleCodeContains(userInfo.Id, searchKey);
+            }
+            return result;
+        }
+        #endregion
+
+        #region 用户是否拥有以指定关键字开始的角色编码
+        /// <summary>
+        /// 用户是否拥有以指定关键字开始的角色编码
+        /// </summary>
+        /// <param name="searchKey">关键字</param>
+        /// <returns>是否拥有指定关键字的角色</returns>
+        public static bool IsUserHasRoleStartWith(string searchKey)
+        {
+            var result = false;
+            var userInfo = GetUserInfo();
+            if (userInfo != null)
+            {
+                result = new BaseUserManager(userInfo).IsHasRoleCodeStartWith(userInfo.Id, searchKey);
+            }
+            return result;
+        }
+        #endregion
+
+        #region 是否有相应的权限
+
+        /// <summary>
+        /// 是否有相应的权限
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <param name="permissionCode"></param>
+        /// <returns></returns>
+        public static bool IsAuthorized(string userId, string permissionCode)
+        {
+            var userInfo = GetUserInfo();
+            var result = false;
+            //是超级管理员,就不用继续判断权限了
+            if (userInfo.IsAdministrator)
+            {
+                return true;
+            }
+            if (!result)
+            {
+                result = WebUtil.GetUserPermissionList(userInfo, userId, BaseSystemInfo.SystemCode)?.Count(entity => !entity.Code.IsNullOrEmpty() && entity.Code.Equals(permissionCode, StringComparison.OrdinalIgnoreCase)) > 0;
+            }
+            return result;
+        }
+
+        #endregion
+
+        #region 是否有相应的模块权限
+
+        /// <summary>
+        /// 是否有相应的模块权限
+        /// </summary>
+        /// <param name="moduleUrl"></param>
+        /// <param name="userId"></param>
+        /// <returns>是否有权限</returns>
+        public static bool IsUrlAuthorized(string moduleUrl, string userId = null)
+        {
+            var result = false;
+            var userInfo = GetUserInfo();
+            if (userInfo.IsAdministrator)
+            {
+                return true;
+            }
+            if (userId.IsNullOrEmpty())
+            {
+                userId = userInfo.Id;
+            }
+
+            result = WebUtil.GetUserPermissionList(userInfo, userId, BaseSystemInfo.SystemCode)?.Count(entity => !entity.NavigateUrl.IsNullOrEmpty() && (entity.NavigateUrl.Equals(moduleUrl, StringComparison.OrdinalIgnoreCase) || moduleUrl.StartsWith(entity.NavigateUrl))) > 0;
+            return result;
+        }
+        #endregion
+
+        #region 是否有相应的模块权限
+        /// <summary>
+        /// 是否有相应的模块权限
+        /// </summary>
+        /// <param name="moduleCode">模块编号</param>
+        /// <param name="userId">判断谁的权限</param>
+        /// <returns>是否有权限</returns>
+        public static bool IsModuleAuthorized(string moduleCode, string userId = null)
+        {
+            var result = false;
+            var userInfo = GetUserInfo();
+            // 默认就当是判断本用户的权限吧，否则这个程序太复杂了
+            if (userInfo.IsAdministrator)
+            {
+                return true;
+            }
+            if (userId.IsNullOrEmpty())
+            {
+                userId = userInfo.Id;
+            }
+            result = WebUtil.GetUserPermissionList(userInfo, userId, BaseSystemInfo.SystemCode)?.Count(entity => !entity.Code.IsNullOrEmpty() && entity.Code.Equals(moduleCode, StringComparison.OrdinalIgnoreCase)) > 0;
+
+            return result;
+        }
+        #endregion
+
+        #endregion
+    }
+}

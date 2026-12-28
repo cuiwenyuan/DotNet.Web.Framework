@@ -1,0 +1,181 @@
+name: Release
+
+# 发布流程对齐上游 cuiwenyuan/DotNet.Util/.github/workflows/publish-nuget.yml：
+# - 触发：push tags: ['v*'] + workflow_dispatch
+# - 版本：4.6.yyyy.Mdd 日期制（VersionPrefix=4.6，对应 .NET Framework 4.6.2，加发版当天 yyyy.MMdd 去前导零）
+#   手动触发默认取当天日期（如 2026-12-28 -> 4.6.2026.1228）；tag 触发时取 tag 中的版本。
+#   注意：packages.config 中的 Wangcaisoft.* 版本是「所引用基础库」的依赖版本，不是本项目的发布版本。
+# - 流程：Restore -> Build -> Pack -> List artifacts -> Publish，不引入长期密钥
+# - 差异：本仓库无可发布的 NuGet 库，发布目标为 GitHub Release（内置 GITHUB_TOKEN）
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Setup NuGet
+        uses: NuGet/setup-nuget@v2
+
+      - name: Resolve version
+        shell: pwsh
+        id: ver
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if ($env:REF_TYPE -eq 'tag') {
+            $tagName = $env:REF_NAME
+            if (-not $tagName.StartsWith('v')) { throw "Tag must start with 'v': $tagName" }
+            $version = $tagName.Substring(1)
+          } else {
+            # 前缀 4.6 对应 .NET Framework 4.6.2，日期规则与上游 DotNet.Util.csproj 一致
+            $version = "4.6." + (Get-Date).ToString('yyyy.Mdd')
+          }
+          if ($version -notmatch '^4\.6\.(\d{4})\.(\d{1,2})(\d{2})$') {
+            throw "Invalid version '$version'. Expected 4.6.yyyy.Mdd (e.g. 4.6.2026.1228)."
+          }
+          $null = [datetime]::new([int]$Matches[1], [int]$Matches[2], [int]$Matches[3])
+          # 顺带记录所引用基础库的依赖版本（仅用于发布说明，不作发布版本号）
+          [xml]$pkg = Get-Content 'src/Project.WangCai/DotNet.Business.WangCai/packages.config' -Raw -Encoding utf8
+          $depVersions = @($pkg.SelectNodes("//package[@id='Wangcaisoft.DotNet.Util']") | ForEach-Object { $_.version })
+          $depVersion = if ($depVersions.Count -gt 0) { $depVersions[0] } else { '' }
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "tag=v$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "depVersion=$depVersion" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "Resolved release version: $version (tag v$version), dependency Wangcaisoft.* version: $depVersion"
+
+      - name: Extract changelog section
+        shell: pwsh
+        id: notes
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          $lines = @(Get-Content 'CHANGELOG.md' -Encoding utf8)
+          $start = -1
+          for ($i = 0; $i -lt $lines.Count; $i++) {
+            if ($lines[$i].StartsWith("## [$env:VERSION]")) { $start = $i; break }
+          }
+          if ($start -lt 0) {
+            # 未预建版本段时回退读取 [Unreleased]
+            for ($i = 0; $i -lt $lines.Count; $i++) {
+              if ($lines[$i] -eq '## [Unreleased]') { $start = $i; break }
+            }
+          }
+          if ($start -lt 0) {
+            $notes = "Release $env:VERSION"
+          } else {
+            $end = $lines.Count
+            for ($i = $start + 1; $i -lt $lines.Count; $i++) {
+              if ($lines[$i] -match '^## \[.+\]') { $end = $i; break }
+            }
+            $notes = ($lines[($start + 1)..($end - 1)] -join "`n").Trim()
+            if ([string]::IsNullOrWhiteSpace($notes)) { $notes = "Release $env:VERSION" }
+          }
+          $delim = "NOTES_$([guid]::NewGuid().ToString('N'))"
+          "notes<<$delim" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          $notes | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          $delim | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Prepare local web configs from sanitized templates
+        shell: pwsh
+        run: |
+          Copy-Item "src/Project.WangCai/DotNet.WebApi.WangCai/Web.config.example" "src/Project.WangCai/DotNet.WebApi.WangCai/Web.config"
+          Copy-Item "src/Project.WangCai/DotNet.WebApplication.WangCai/web.config.example" "src/Project.WangCai/DotNet.WebApplication.WangCai/web.config"
+
+      - name: Restore NuGet packages
+        shell: pwsh
+        run: |
+          nuget restore "src/Project.WangCai/DotNet.Business.WangCai/packages.config" -PackagesDirectory "src/packages"
+          nuget restore "src/Project.WangCai/DotNet.WebApi.WangCai/packages.config" -PackagesDirectory "src/packages"
+          nuget restore "src/Project.WangCai/DotNet.WebApplication.WangCai/packages.config" -PackagesDirectory "src/packages"
+
+      # 先独立 build，再打包产物，避免打包到空目录却只报笼统错误
+      - name: Build Debug
+        run: msbuild "src/DotNet.WangCai.slnx" /p:Configuration=Debug /p:Platform="Any CPU" /m /nologo
+
+      - name: Build Release
+        run: msbuild "src/DotNet.WangCai.slnx" /p:Configuration=Release /p:Platform="Any CPU" /m /nologo
+
+      - name: Publish WebApi and WebApplication packages
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          $packages = @(
+            @{
+              Name = 'DotNet.WebApi.WangCai'
+              Proj = 'src/Project.WangCai/DotNet.WebApi.WangCai/DotNet.WebApi.WangCai.csproj'
+            },
+            @{
+              Name = 'DotNet.WebApplication.WangCai'
+              Proj = 'src/Project.WangCai/DotNet.WebApplication.WangCai/DotNet.WebApplication.WangCai.csproj'
+            }
+          )
+          New-Item -ItemType Directory -Path ./publish, ./artifacts -Force | Out-Null
+          foreach ($pkg in $packages) {
+            # 使用正斜杠路径并保留末尾斜杠，避免 PowerShell 传参时末尾 \" 转义引号
+            $pubDir = (Join-Path $PWD ("publish/" + $pkg.Name)).Replace('\', '/') + '/'
+            Write-Host "Publishing $($pkg.Name) -> $pubDir"
+            msbuild $pkg.Proj /t:Build /p:Configuration=Release /p:DeployOnBuild=true /p:PublishProvider=FileSystem /p:PublishDir=$pubDir /p:WebPublishMethod=FileSystem /p:DeleteExistingFiles=true /v:minimal /nologo
+            if ($LASTEXITCODE -ne 0) {
+              Write-Host "::error::MSBuild 发布失败：$($pkg.Name)"
+              exit 1
+            }
+            if (-not (Test-Path (Join-Path $pubDir 'bin')) -or -not (Test-Path (Join-Path $pubDir 'Web.config'))) {
+              Write-Host "::error::发布目录缺少 bin 或 Web.config：$pubDir"
+              exit 1
+            }
+            $zipPath = "./artifacts/$($pkg.Name)-$env:VERSION.zip"
+            # 压缩站点目录内容（而非外层文件夹），解压即为 IIS 站点根目录
+            Compress-Archive -Path (Join-Path $pubDir '*') -DestinationPath $zipPath -Force
+            Write-Host "Created package: $zipPath"
+          }
+
+      - name: List artifacts
+        shell: pwsh
+        run: |
+          $files = @(Get-ChildItem -Path ./artifacts -File -ErrorAction SilentlyContinue)
+          if ($files.Count -eq 0) {
+            Write-Host "::error::./artifacts 为空 —— Pack 步骤没有产出，请检查上一步日志"
+            exit 1
+          }
+          Write-Host "artifacts 目录共 $($files.Count) 个文件："
+          $files | ForEach-Object { Write-Host (" {0} ({1:N0} bytes)" -f $_.Name, $_.Length) }
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: ${{ steps.ver.outputs.version }}
+          body: |
+            ${{ steps.notes.outputs.notes }}
+
+            ---
+
+            ### 发布包说明
+            - **`DotNet.WebApi.WangCai-${{ steps.ver.outputs.version }}.zip`**：Web API 站点发布包（ASP.NET Web API）
+            - **`DotNet.WebApplication.WangCai-${{ steps.ver.outputs.version }}.zip`**：WebForms 管理后台站点发布包
+
+            两个压缩包均已直接包含站点根目录文件（`bin/`、`Web.config`、页面与静态资源），解压到 IIS 站点物理目录即可部署。
+            包内 `Web.config` 由脱敏模板 `.example` 生成，**首次部署前请务必修改其中的数据库连接串（`UserCenterDbConnection` / `BusinessDbConnection`）及其他密钥配置**。数据库脚本见仓库 `docs/`（`UserCenter5_WangCai` 脚本待补充）。
+
+            所依赖基础库 `Wangcaisoft.*` NuGet 包版本：`${{ steps.ver.outputs.depVersion }}` · 版本规则见 [CHANGELOG.md](CHANGELOG.md)
+          files: ./artifacts/*.zip

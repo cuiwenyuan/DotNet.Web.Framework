@@ -1,0 +1,650 @@
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Data;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Threading.Tasks;
+using System.Web;
+using System.Web.Http;
+using DotNet.Business;
+using DotNet.Util;
+using Newtonsoft.Json.Linq;
+using Swashbuckle.Swagger.Annotations;
+
+namespace DotNet.WebApi.Controllers
+{
+    /// <summary>
+    /// 文件上传API
+    /// </summary>
+    public class FileController : ApiController
+    {
+        #region 通用视频上传（客户端发起一个 POST 请求，其中 content-type 为 multipart/form-data）
+
+        /// <summary>
+        /// 通用视频上传（客户端发起一个 POST 请求，其中 content-type 为 multipart/form-data，支持uniapp单视频上传）
+        /// </summary>
+        /// <param name="subFolder">子目录</param>
+        /// <returns></returns>
+        [HttpPost]
+        [SwaggerResponse(HttpStatusCode.OK, Type = typeof(JsonResult<PhotoInfo>))]
+        public HttpResponseMessage UploadVideo(string subFolder = "Video")
+        {
+            var baseResult = new BaseResult();
+            var fileInfo = new PhotoInfo();
+
+            var isValid = true;
+
+            var userInfo = ApiContext.GetUserInfo();
+            if (userInfo.Id.IsNullOrEmpty())
+            {
+                isValid = false;
+                baseResult.StatusCode = Status.UserNotLogin.ToString();
+                baseResult.StatusMessage = Status.UserNotLogin.ToDescription();
+            }
+            //Get Parameter
+
+            if (!Request.Content.IsMimeMultipartContent())
+            {
+                isValid = false;
+                baseResult.StatusCode = "非法调用";
+                baseResult.StatusMessage = "请提供正确的ContentType";
+            }
+
+            var files = HttpContext.Current.Request.Files;
+            // 如果集合的数量大于0
+            if (files.Count > 0)
+            {
+                foreach (string str in files)
+                {
+                    // 用key获取单个文件对象HttpPostedFile
+                    HttpPostedFile fileSave = files[str];
+
+                    if (fileSave != null) LogUtil.WriteLog("文件名：" + fileSave.FileName);
+                }
+            }
+
+            var file = ApiContext.Current.Request.Files["name"];
+
+            if (file == null && files.Count > 0)
+            {
+                file = files[0];
+            }
+
+            if (file == null)
+            {
+                isValid = false;
+                baseResult.StatusCode = "非法参数：视频";
+                baseResult.StatusMessage = "请提供要上传的视频";
+            }
+            if (subFolder.IsNullOrEmpty())
+            {
+                isValid = false;
+                baseResult.StatusCode = "非法参数：subFolder";
+                baseResult.StatusMessage = "请提供子目录";
+            }
+
+            if (file == null)
+            {
+                isValid = false;
+                baseResult.StatusCode = "非法参数：file";
+                baseResult.StatusMessage = "请选择要上传的视频";
+            }
+
+            if (isValid)
+            {
+                var msg = string.Empty;
+
+
+                var fileExt = Utils.GetFileExt(file.FileName); //文件扩展名，不含“.”
+                var fileSize = file.ContentLength; //获得文件大小，以字节为单位
+                var fileName = file.FileName.Substring(file.FileName.LastIndexOf(@"\", StringComparison.Ordinal) + 1); //取得原文件名
+                var newFileName = Utils.GetRamCode() + "." + fileExt; //随机生成新的文件名
+                var upLoadPath = GetUpLoadPath(subFolder); //上传目录相对路径
+                var fullUpLoadPath = Utils.GetMapPath(upLoadPath); //上传目录的物理路径
+                var newFilePath = upLoadPath + newFileName; //上传后的路径
+
+                //检查文件扩展名是否合法
+                if (!CheckFileExt(fileExt))
+                {
+                    baseResult.Status = false;
+                    baseResult.StatusCode = Status.Error.ToString();
+                    baseResult.StatusMessage = "不允许上传" + fileExt + "类型的文件！";
+                }
+                //检查文件大小是否合法
+                else if (!CheckFileSize(fileExt, fileSize))
+                {
+                    baseResult.Status = false;
+                    baseResult.StatusCode = Status.Error.ToString();
+                    baseResult.StatusMessage = "文件超过限制的大小！！";
+                }
+                else
+                {
+                    try
+                    {
+                        //检查上传的物理路径是否存在，不存在则创建
+                        if (!Directory.Exists(fullUpLoadPath))
+                        {
+                            Directory.CreateDirectory(fullUpLoadPath);
+                        }
+
+                        //保存文件
+                        file.SaveAs(fullUpLoadPath + newFileName);
+
+                        var host = "http://" + ApiContext.Current.Request.Url.Authority;
+
+                        fileInfo.FileName = fileName;
+                        fileInfo.FilePath = newFilePath;
+                        fileInfo.FileSize = fileSize;
+                        fileInfo.FileExtension = fileExt;
+
+                        baseResult.RecordCount = 1;
+                        baseResult.Status = true;
+                        baseResult.StatusCode = Status.Ok.ToString();
+                        baseResult.StatusMessage = Status.Ok.ToDescription();
+                    }
+                    catch (Exception ex)
+                    {
+                        LogUtil.WriteException(ex);
+
+                        baseResult.Status = false;
+                        baseResult.StatusCode = Status.Error.ToString();
+                        baseResult.StatusMessage = Status.Error.ToDescription();
+                    }
+                }
+            }
+
+            var jsonResult = new JsonResult<PhotoInfo>
+            {
+                Result = baseResult.Result,
+                RecordCount = baseResult.RecordCount,
+                Status = baseResult.Status,
+                StatusCode = baseResult.StatusCode,
+                StatusMessage = baseResult.StatusMessage,
+                Data = fileInfo
+            };
+
+            return Request.CreateResponse(HttpStatusCode.OK, jsonResult);
+        }
+
+        #region 私有方法
+
+        private string _webpath = "/";
+        private string _filepath = "UploadFiles";
+        private int _filesave = 1;
+        private string _fileextension = "doc,docx,xls,xlsx,ppt,pptx,txt,csv,pdf,gif,jpg,jpeg,png,bmp,rar,7z,zip,wma,mp4";
+        private string _videoextension = "flv,mp4,avi,mov";
+        private int _attachsize = 0;
+        private int _videosize = 0;
+        private int _imgsize = 0;
+        /// <summary>
+        /// 返回上传目录相对路径
+        /// </summary>
+        /// <param name="subFolder">子目录名称</param>
+        private string GetUpLoadPath(string subFolder = null)
+        {
+            var path = _webpath + _filepath + "/"; //站点目录+上传目录
+            if (!subFolder.IsNullOrEmpty())
+            {
+                path += subFolder + "/";
+            }
+            switch (_filesave)
+            {
+                case 1: //按年月日每天一个文件夹
+                    path += DateTime.Now.ToString("yyyyMMdd");
+                    break;
+                default: //按年月/日存入不同的文件夹
+                    path += DateTime.Now.ToString("yyyyMM") + "/" + DateTime.Now.ToString("dd");
+                    break;
+            }
+            return path + "/";
+        }
+
+        /// <summary>
+        /// 是否为图片文件
+        /// </summary>
+        /// <param name="fileExt">文件扩展名，不含“.”</param>
+        private bool IsImage(string fileExt)
+        {
+            var al = new ArrayList();
+            al.Add("bmp");
+            al.Add("jpeg");
+            al.Add("jpg");
+            al.Add("gif");
+            al.Add("png");
+            if (al.Contains(fileExt.ToLower()))
+            {
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// 是否为图片文件
+        /// </summary>
+        /// <param name="fileExt">文件扩展名，不含“.”</param>
+        private bool IsVideo(string fileExt)
+        {
+            var al = new ArrayList();
+            al.Add("flv");
+            al.Add("mp4");
+            al.Add("avi");
+            al.Add("mov");
+            if (al.Contains(fileExt.ToLower()))
+            {
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// 检查是否为合法的上传文件
+        /// </summary>
+        private bool CheckFileExt(string fileExt)
+        {
+            //if (fileExt.IsNullOrEmpty())
+            //{
+            //    return true;
+            //}
+            //检查危险文件
+            string[] excExt = { "asp", "aspx", "ashx", "asa", "asmx", "asax", "php", "jsp", "htm", "html" };
+            for (var i = 0; i < excExt.Length; i++)
+            {
+                if (excExt[i].ToLower() == fileExt.ToLower())
+                {
+                    return false;
+                }
+            }
+
+            //检查合法文件
+            var allowExt = (_fileextension + "," + _videoextension).Split(',');
+            for (var i = 0; i < allowExt.Length; i++)
+            {
+                if (allowExt[i].ToLower() == fileExt.ToLower())
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// 检查文件大小是否合法
+        /// </summary>
+        /// <param name="fileExt">文件扩展名，不含“.”</param>
+        /// <param name="fileSize">文件大小(B)</param>
+        private bool CheckFileSize(string fileExt, int fileSize)
+        {
+            //将视频扩展名转换成ArrayList
+            var lsVideoExt = new ArrayList(_videoextension.ToLower().Split(','));
+            //判断是否为图片文件
+            if (IsImage(fileExt))
+            {
+                if (_imgsize > 0 && fileSize > _imgsize * 1024)
+                {
+                    return false;
+                }
+            }
+            else if (lsVideoExt.Contains(fileExt.ToLower()))
+            {
+                if (_videosize > 0 && fileSize > _videosize * 1024)
+                {
+                    return false;
+                }
+            }
+            else
+            {
+                if (_attachsize > 0 && fileSize > _attachsize * 1024)
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+        #endregion
+
+        #endregion
+
+        #region 通用图片上传（客户端发起一个 POST 请求，其中 content-type 为 multipart/form-data）
+
+        /// <summary>
+        /// 通用图片上传（客户端发起一个 POST 请求，其中 content-type 为 multipart/form-data，支持uniapp单图上传）
+        /// </summary>
+        /// <param name="subFolder">子目录</param>
+        /// <param name="isWatermark">默认不打水印</param>
+        /// <param name="isThumbnail">默认不生成缩略图</param>
+        /// <returns></returns>
+        /// <remarks>图片文件的前缀和尺寸：original_原始尺寸, icon_图标96x96, thumbnail_缩略图180x180, small_小图200x200, middle_中图350x350, large_大图700x700</remarks>
+        [HttpPost]
+        [SwaggerResponse(HttpStatusCode.OK, Type = typeof(JsonResult<PhotoInfo>))]
+        public HttpResponseMessage UploadPhoto(string subFolder = "Photo", bool isWatermark = false, bool isThumbnail = true)
+        {
+            var baseResult = new BaseResult();
+            var fileInfo = new PhotoInfo();
+
+            var isValid = true;
+
+            var userInfo = ApiContext.GetUserInfo();
+            if (userInfo.Id.IsNullOrEmpty())
+            {
+                isValid = false;
+                baseResult.StatusCode = Status.UserNotLogin.ToString();
+                baseResult.StatusMessage = Status.UserNotLogin.ToDescription();
+            }
+            //Get Parameter
+
+            if (!Request.Content.IsMimeMultipartContent())
+            {
+                isValid = false;
+                baseResult.StatusCode = "非法调用";
+                baseResult.StatusMessage = "请提供正确的ContentType";
+            }
+
+            var files = HttpContext.Current.Request.Files;
+
+            //if (files.Count > 0)          //如果集合的数量大于0
+            //{
+            //    foreach (string str in files)
+            //    {
+            //        HttpPostedFile fileSave = files[str];  //用key获取单个文件对象HttpPostedFile
+
+            //        if (fileSave != null) LogUtil.WriteLog("文件名：" + fileSave.FileName);
+            //    }
+            //}
+
+            var file = ApiContext.Current.Request.Files["name"];
+
+            if (file == null && files.Count > 0)
+            {
+                file = files[0];
+            }
+
+            if (file == null)
+            {
+                isValid = false;
+                baseResult.StatusCode = "非法参数：file";
+                baseResult.StatusMessage = "请提供要上传的文件";
+            }
+            if (subFolder.IsNullOrEmpty())
+            {
+                isValid = false;
+                baseResult.StatusCode = "非法参数：subFolder";
+                baseResult.StatusMessage = "请提供子目录";
+            }
+
+            if (file == null)
+            {
+                isValid = false;
+                baseResult.StatusCode = "非法参数：file";
+                baseResult.StatusMessage = "请选择要上传的文件";
+            }
+
+            if (isValid)
+            {
+                var webUpload = new WebUpload();
+                var msg = string.Empty;
+
+                msg = webUpload.FileSaveAs(file, subFolder, isThumbnail, isWatermark);
+                var dic = JsonUtil.DataRowFromJson(msg);
+                var status = dic["status"].ToInt();
+                if (dic != null)
+                {
+                    if (status == 1)
+                    {
+                        var host = "http://" + ApiContext.Current.Request.Url.Authority;
+
+                        fileInfo.FileName = dic["name"].ToString();
+                        fileInfo.FilePath = dic["path"].ToString();
+                        fileInfo.FileSize = int.Parse(dic["size"].ToString());
+                        fileInfo.FileExtension = dic["ext"].ToString();
+
+                        baseResult.RecordCount = 1;
+                        baseResult.Status = true;
+                        baseResult.StatusCode = Status.Ok.ToString();
+                        baseResult.StatusMessage = Status.Ok.ToDescription();
+                    }
+                    else
+                    {
+                        baseResult.Status = false;
+                        baseResult.StatusCode = Status.Error.ToString();
+                        baseResult.StatusMessage = Status.Error.ToDescription();
+                    }
+                }
+            }
+
+            var jsonResult = new JsonResult<PhotoInfo>
+            {
+                Result = baseResult.Result,
+                RecordCount = baseResult.RecordCount,
+                Status = baseResult.Status,
+                StatusCode = baseResult.StatusCode,
+                StatusMessage = baseResult.StatusMessage,
+                Data = fileInfo
+            };
+
+            return Request.CreateResponse(HttpStatusCode.OK, jsonResult);
+        }
+
+        #endregion
+
+        #region 删除
+
+        /// <summary>
+        /// 删除
+        /// </summary>
+        /// <param name="filePath">文件路径</param>
+        /// <returns></returns>
+        [HttpPost]
+        [SwaggerResponse(HttpStatusCode.OK, Type = typeof(JsonResult<PhotoInfo>))]
+        public HttpResponseMessage Delete(string filePath)
+        {
+            var baseResult = new BaseResult();
+            var fileInfo = new PhotoInfo();
+
+            var isValid = true;
+
+            var userInfo = ApiContext.GetUserInfo();
+            if (userInfo.Id.IsNullOrEmpty())
+            {
+                isValid = false;
+                baseResult.StatusCode = Status.UserNotLogin.ToString();
+                baseResult.StatusMessage = Status.UserNotLogin.ToDescription();
+            }
+            //Get Parameter
+
+            if (filePath.IsNullOrEmpty())
+            {
+                isValid = false;
+                baseResult.StatusCode = "非法参数：subFolder";
+                baseResult.StatusMessage = "请提供子目录";
+            }
+
+            if (isValid)
+            {
+                var msg = string.Empty;
+
+
+                var fileExt = Utils.GetFileExt(filePath); //文件扩展名，不含“.”
+
+                //检查文件扩展名是否合法
+                if (!CheckFileExt(fileExt))
+                {
+                    baseResult.Status = false;
+                    baseResult.StatusCode = Status.Error.ToString();
+                    baseResult.StatusMessage = "不允许删除" + fileExt + "类型的文件！";
+                }
+                //检查是否是图片
+                else if (!IsImage(fileExt))
+                {
+                    baseResult.Status = false;
+                    baseResult.StatusCode = Status.Error.ToString();
+                    baseResult.StatusMessage = "文件超过限制的大小！！";
+                }
+                else
+                {
+                    try
+                    {
+                        Utils.DeleteUpFile(filePath);
+
+                        baseResult.RecordCount = 1;
+                        baseResult.Status = true;
+                        baseResult.StatusCode = Status.Ok.ToString();
+                        baseResult.StatusMessage = Status.Ok.ToDescription();
+                    }
+                    catch (Exception ex)
+                    {
+                        LogUtil.WriteException(ex);
+
+                        baseResult.Status = false;
+                        baseResult.StatusCode = Status.Error.ToString();
+                        baseResult.StatusMessage = Status.Error.ToDescription();
+                    }
+                }
+            }
+
+            var jsonResult = new JsonResult<PhotoInfo>
+            {
+                Result = baseResult.Result,
+                RecordCount = baseResult.RecordCount,
+                Status = baseResult.Status,
+                StatusCode = baseResult.StatusCode,
+                StatusMessage = baseResult.StatusMessage,
+                Data = fileInfo
+            };
+
+            return Request.CreateResponse(HttpStatusCode.OK, jsonResult);
+        }
+
+        #endregion
+
+        #region Base64上传照片
+
+        /// <summary>
+        /// Base64上传照片
+        /// </summary>
+        /// <param name="subFolder">子目录</param>
+        /// <param name="base64Object">图片Base64字符串、长度、文件名：{base64String:"",base64Length:"",fileName:""}</param>
+        /// <param name="isWatermark">默认不打水印</param>
+        /// <param name="isThumbnail">默认不生成缩略图</param>
+        /// <remarks>利用HTML5的特性，进行Base64图片上传</remarks>
+        /// <returns>文件信息</returns>
+        [HttpPost]
+        [SwaggerResponse(HttpStatusCode.OK, Type = typeof(JsonResult<PhotoInfo>))]
+        public HttpResponseMessage Base64UploadPhoto([FromBody] JObject base64Object, string subFolder = "Photo", bool isWatermark = false, bool isThumbnail = false)
+        {
+            var baseResult = new BaseResult();
+            var fileInfo = new PhotoInfo();
+
+            var isValid = true;
+
+            var userInfo = ApiContext.GetUserInfo();
+            if (userInfo.Id.IsNullOrEmpty())
+            {
+                isValid = false;
+                baseResult.StatusCode = Status.UserNotLogin.ToString();
+                baseResult.StatusMessage = Status.UserNotLogin.ToDescription();
+            }
+            //Get Parameter
+            if (subFolder.IsNullOrEmpty())
+            {
+                isValid = false;
+                baseResult.StatusCode = "非法参数：subFolder";
+                baseResult.StatusMessage = "请提供子目录";
+            }
+
+            var base64String = base64Object["base64String"].ToObject<string>();
+            var base64Length = base64Object["base64Length"].ToObject<int>();
+            var fileName = base64Object["fileName"].ToObject<string>();
+
+            if (base64String.IsNullOrEmpty())
+            {
+                isValid = false;
+                baseResult.StatusCode = "非法参数：base64";
+                baseResult.StatusMessage = "请选择要上传的图片";
+            }
+            else if (base64String.Length != base64Length)
+            {
+                isValid = false;
+                baseResult.StatusCode = "非法参数：base64";
+                baseResult.StatusMessage = "文件传输失败，请重试！";
+            }
+
+            if (isValid)
+            {
+                var webUpload = new WebUpload();
+                var uploadedFileName = string.Empty;
+                var msg = string.Empty;
+
+                base64String = base64String.Substring(base64String.IndexOf("base64,", StringComparison.OrdinalIgnoreCase) + 7);
+                msg = webUpload.Base64SaveAs(base64String, out uploadedFileName, subFolder, isThumbnail);
+                var dic = JsonUtil.DataRowFromJson(msg);
+                var status = dic["status"].ToInt();
+                if (dic != null)
+                {
+                    if (status == 1)
+                    {
+                        var host = "http://" + ApiContext.Current.Request.Url.Authority;
+
+                        fileInfo.FileName = dic["name"].ToString();
+                        fileInfo.FilePath = dic["path"].ToString();
+                        fileInfo.FileSize = int.Parse(dic["size"].ToString());
+                        fileInfo.FileExtension = dic["ext"].ToString();
+
+                        baseResult.RecordCount = 1;
+                        baseResult.Status = true;
+                        baseResult.StatusCode = Status.Ok.ToString();
+                        baseResult.StatusMessage = Status.Ok.ToDescription();
+                    }
+                    else
+                    {
+                        baseResult.Status = false;
+                        baseResult.StatusCode = Status.Error.ToString();
+                        baseResult.StatusMessage = Status.Error.ToDescription();
+                    }
+                }
+            }
+
+            var jsonResult = new JsonResult<PhotoInfo>
+            {
+                Result = baseResult.Result,
+                RecordCount = baseResult.RecordCount,
+                Status = baseResult.Status,
+                StatusCode = baseResult.StatusCode,
+                StatusMessage = baseResult.StatusMessage,
+                Data = fileInfo
+            };
+
+            return Request.CreateResponse(HttpStatusCode.OK, jsonResult);
+        }
+        #endregion
+
+        #region 文件信息
+        /// <summary>
+        /// 文件信息
+        /// </summary>
+        public class PhotoInfo
+        {
+            /// <summary>
+            /// 文件名
+            /// </summary>
+            public string FileName { get; set; }
+            /// <summary>
+            /// 文件路径
+            /// </summary>
+            public string FilePath { get; set; }
+            /// <summary>
+            /// 文件大小（k）
+            /// </summary>
+            public int FileSize { get; set; }
+            /// <summary>
+            /// 文件扩展名
+            /// </summary>
+            public string FileExtension { get; set; }
+        }
+        #endregion
+    }
+}
+

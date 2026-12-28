@@ -1,0 +1,26 @@
+# 更新日志
+
+本文件记录本示例项目的变更，格式基于 [Keep a Changelog](https://keepachangelog.com/)。基础库 `Wangcaisoft.*` 的版本与变更请见上游 [DotNet.Util](https://github.com/cuiwenyuan/DotNet.Util) 的 `CHANGELOG.md`。
+
+## 版本与发布规则（与上游 `DotNet.Util` 一致）
+
+- **版本号**：`4.6.yyyy.Mdd` 日期制（`VersionPrefix=4.6` 对应本示例项目基于的 .NET Framework 4.6.2，后段与上游 `DotNet.Util` 一致取发版当天日期 `yyyy.MMdd` 并去掉前导零）。例如 **2026-12-28 当天发版 → `4.6.2026.1228`**（对应标签 `v4.6.2026.1228`）。
+- **与依赖包版本区分**：`packages.config` 中的 `Wangcaisoft.*` 版本（如 `1.2.2026.1202`）是所引用基础库的**依赖版本**，不是本项目的发布版本。发布工作流会把该依赖版本记录在 Release 说明中，但发布版本始终由发版日期决定。
+- **变更日志**：开发期间在 `[Unreleased]` 下记录；发布时将条目移入新版本段（标题为 `## [<版本号>] - YYYY-MM-DD`）并补上日期，发布说明从该版本段自动提取。
+- **发布触发**：推送 `v<版本号>` 标签（如 `v4.6.2026.1228`）或在 Actions 中手动触发 `Release` 工作流（手动触发默认取当天日期）。流程对齐上游 `publish-nuget.yml`：Restore → Build Debug/Release → Publish/Pack → List artifacts → Publish，先完成构建检查与产物校验，再创建 GitHub Release 并附上 **WebApi（`DotNet.WebApi.WangCai`）与 WebApplication（`DotNet.WebApplication.WangCai`）两个独立的站点发布 zip 包**（由 MSBuild 文件系统发布生成，解压即为 IIS 站点根目录，内含 `.example` 脱敏模板生成的 `Web.config`）。
+
+## [Unreleased]
+
+## [4.6.2026.1228] - 2026-12-28
+
+- 补充中英文 README、配套 NuGet 依赖说明、架构图与 FAQ
+- 提供脱敏配置模板 `Web.config.example` / `web.config.example`，真实配置加入 `.gitignore`
+- 清理配置文件中的过时 `bindingRedirect`、重复 MIME 映射与悬空项目条目
+- 新增数据库准备说明、贡献指南、安全策略与 GitHub Actions 构建检查
+- 新增 `Business_WangCai` 业务库表结构脚本 `docs/Business_WangCai.sql`（20 张表与分页存储过程）及导入说明
+- 发布工作流与版本号规则对齐上游 [DotNet.Util](https://github.com/cuiwenyuan/DotNet.Util)
+
+## [4.6.2026.1202] - 2026-12-02
+
+- 配套 `Wangcaisoft.*` `1.2.2026.1202` 系列 NuGet 包的初始示例项目
+- 包含 WebForms 管理后台（`DotNet.WebApplication.WangCai`）、ASP.NET Web API 服务（`DotNet.WebApi.WangCai`）与业务逻辑层示例（`DotNet.Business.WangCai`）

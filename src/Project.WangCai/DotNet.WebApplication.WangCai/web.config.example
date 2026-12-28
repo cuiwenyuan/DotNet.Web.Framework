@@ -1,0 +1,220 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <appSettings>
+    <add key="aspnet:MaxHttpCollectionKeys" value="5000" />
+    <add key="UserCenterDbConnection" value="Data Source=127.0.0.1;Initial Catalog=UserCenter5_WangCai;User Id =sa; Password=YOUR_DB_PASSWORD;Connect Timeout=30" />
+    <add key="BusinessDbConnection" value="Data Source=127.0.0.1;Initial Catalog=Business_WangCai;User Id =sa; Password=YOUR_DB_PASSWORD;Connect Timeout=30" />
+    <add key="CookieName" value="DotNet" />
+    <add key="CookieDomain" value=".your-domain.example" />
+    <add key="SystemCode" value="Business" />
+    <add key="RootMenuCode" value="DotNet.Base" />
+    <add key="SoftName" value="旺财" />
+    <add key="SoftFullName" value="旺财" />
+    <add key="CompanyName" value="旺财软件" />
+    <add key="CompanyWebsite" value="https://your-domain.example" />
+    <add key="CustomerCompanyId" value="" />
+    <add key="CustomerCompanyName" value="Your Company" />
+    <add key="CustomerCompanyWebsite" value="https://your-domain.example" />
+    <add key="SmsEnabled" value="true" />
+    <!--允许用户自行注册-->
+    <add key="AllowUserRegister" value="true" />
+    <add key="CheckOnline" value="false" />
+    <add key="ServiceUserName" value="YOUR_SERVICE_USER" />
+    <add key="ServicePassword" value="YOUR_SERVICE_PASSWORD" />
+    <add key="WebHost" value="127.0.0.1" />
+    <add key="RedisEnabled" value="false" />
+    <!--记录登录日志-->
+    <add key="RecordLogonLog" value="true" />
+    <add key="OnlineTimeout" value="4800" />
+    <add key="CheckPasswordStrength" value="false" />
+    <add key="PasswordErrorLockLimit" value="5" />
+    <add key="PasswordErrorLockCycle" value="3" />
+    <!--记录服务调用日志-->
+    <add key="RecordLog" value="true" />
+    <!--记录服务调用日志-->
+    <add key="LogException" value="true" />
+    <!--跟踪记录SQL-->
+    <add key="LogSql" value="true" />
+    <!--记录Cache日志-->
+    <add key="LogCache" value="true" />
+    <!--是否登记到 Windows 系统异常中-->
+    <add key="EventLog" value="false" />
+    <add key="ChartImageHandler" value="storage=file;timeout=20;" />
+    <add key="MailServer" value="smtpdm.aliyun.com" />
+    <add key="MailServerPort" value="25" />
+    <add key="MailServerSslEnabled" value="false" />
+    <add key="MailUserName" value="noreply@your-domain.example" />
+    <add key="MailPassword" value="YOUR_MAIL_PASSWORD" />
+    <add key="MailFrom" value="noreply@your-domain.example" />
+    <add key="MailBCC" value="admin@your-domain.example" />
+    <add key="LDAPPath" value="LDAP://DC=YOUR_DOMAIN,DC=example" />
+    <add key="LDAPDomain" value="your-domain" />
+    <!--MainTabs或Main-->
+    <add key="MainPage" value="MainTabs.aspx" />
+    <add key="IsProduction" value="True" />
+    <add key="UserRolePrefix" value="WangCaiMa" />
+  </appSettings>
+  <!--
+    For a description of web.config changes see http://go.microsoft.com/fwlink/?LinkId=235367.
+
+    The following attributes can be set on the <httpRuntime> tag.
+      <system.Web>
+        <httpRuntime targetFramework="4.6.2" />
+      </system.Web>
+  -->
+  <system.web>
+    <!--全局级别ValidateRequest-->
+    <pages validateRequest="false" controlRenderingCompatibilityVersion="4.0" />
+    <sessionState mode="InProc" cookieless="UseCookies" timeout="480" />
+    <httpRuntime maxRequestLength="521000" requestValidationMode="2.0" useFullyQualifiedRedirectUrl="true" executionTimeout="36000" />
+    <!--executionTimeout="36000" 最长1小时-->
+    <customErrors mode="Off" />
+    <compilation debug="true" targetFramework="4.6.2">
+      <assemblies>
+        <add assembly="System.Transactions, Version=4.0.0.0, Culture=neutral, PublicKeyToken=B77A5C561934E089" />
+        <add assembly="System.Web.DataVisualization, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31BF3856AD364E35" />
+        <add assembly="System.Design, Version=4.0.0.0, Culture=neutral, PublicKeyToken=B03F5F7F11D50A3A" />
+        <add assembly="System.Data.Linq, Version=4.0.0.0, Culture=neutral, PublicKeyToken=B77A5C561934E089" />
+        <add assembly="System.Runtime, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" />
+      </assemblies>
+    </compilation>
+    <globalization fileEncoding="utf-8" />
+  </system.web>
+  <system.webServer>
+    <security>
+      <requestFiltering>
+        <requestLimits maxAllowedContentLength="1048576000" />
+      </requestFiltering>
+    </security>
+    <directoryBrowse enabled="false" showFlags="Date, Time, Size, Extension, LongDate" />
+    <defaultDocument>
+      <files>
+        <clear />
+        <add value="default.aspx" />
+        <add value="Default.htm" />
+        <add value="Default.asp" />
+        <add value="index.htm" />
+        <add value="index.html" />
+        <add value="iisstart.htm" />
+      </files>
+    </defaultDocument>
+    <urlCompression doStaticCompression="false" doDynamicCompression="false" />
+    <validation validateIntegratedModeConfiguration="false" />
+    <staticContent>
+      <remove fileExtension=".woff" />
+      <mimeMap fileExtension=".woff" mimeType="font/x-font-woff" />
+      <remove fileExtension=".msg" />
+      <mimeMap fileExtension=".msg" mimeType="application/octet-stream" />
+      <remove fileExtension=".apk" />
+      <mimeMap fileExtension=".apk" mimeType="application/vnd.android-package-archive" />
+      <remove fileExtension=".mp4" />
+      <mimeMap fileExtension=".mp4" mimeType="application/octet-stream" />
+      <remove fileExtension=".ipa" />
+      <mimeMap fileExtension=".ipa" mimeType="application/iphone" />
+    </staticContent>
+  </system.webServer>
+  <runtime>
+    <assemblyBinding xmlns="urn:schemas-microsoft-com:asm.v1">
+      <dependentAssembly>
+        <assemblyIdentity name="BouncyCastle.Crypto" publicKeyToken="0e99375e54769942" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-1.9.0.0" newVersion="1.9.0.0" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="Newtonsoft.Json" publicKeyToken="30ad4fe6b2a6aeed" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-13.0.0.0" newVersion="13.0.0.0" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="System.Runtime.CompilerServices.Unsafe" publicKeyToken="b03f5f7f11d50a3a" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-6.0.3.0" newVersion="6.0.3.0" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="System.Buffers" publicKeyToken="cc7b13ffcd2ddd51" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-4.0.5.0" newVersion="4.0.5.0" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="ICSharpCode.SharpZipLib" publicKeyToken="1b03e6acf1164f73" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-1.4.2.13" newVersion="1.4.2.13" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="System.Memory" publicKeyToken="cc7b13ffcd2ddd51" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-4.0.5.0" newVersion="4.0.5.0" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="Google.Protobuf" publicKeyToken="a7d26565bac4d604" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-3.24.3.0" newVersion="3.24.3.0" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="K4os.Compression.LZ4" publicKeyToken="2186fa9121ef231d" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-1.2.16.0" newVersion="1.2.16.0" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="K4os.Compression.LZ4.Streams" publicKeyToken="2186fa9121ef231d" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-1.2.16.0" newVersion="1.2.16.0" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="NewLife.Core" publicKeyToken="8343210f0b524456" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-12.1.2026.1201" newVersion="12.1.2026.1201" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="System.Net.Http" publicKeyToken="b03f5f7f11d50a3a" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-4.2.0.0" newVersion="4.2.0.0" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="System.ValueTuple" publicKeyToken="cc7b13ffcd2ddd51" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-4.0.5.0" newVersion="4.0.5.0" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="System.Numerics.Vectors" publicKeyToken="b03f5f7f11d50a3a" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-4.1.6.0" newVersion="4.1.6.0" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="System.Threading.Tasks.Extensions" publicKeyToken="cc7b13ffcd2ddd51" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-4.2.4.0" newVersion="4.2.4.0" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="Microsoft.Bcl.AsyncInterfaces" publicKeyToken="cc7b13ffcd2ddd51" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-11.0.0.1" newVersion="11.0.0.1" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="System.Security.Cryptography.Xml" publicKeyToken="cc7b13ffcd2ddd51" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-10.0.0.8" newVersion="10.0.0.8" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="System.Text.Encoding.CodePages" publicKeyToken="b03f5f7f11d50a3a" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-10.0.0.8" newVersion="10.0.0.8" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="ExtendedNumerics.BigDecimal" publicKeyToken="65f1315a45ad8949" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-3003.0.0.346" newVersion="3003.0.0.346" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="Microsoft.IO.RecyclableMemoryStream" publicKeyToken="31bf3856ad364e35" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-3.0.1.0" newVersion="3.0.1.0" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="Enums.NET" publicKeyToken="7ea1c1650d506225" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-5.0.0.0" newVersion="5.0.0.0" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="MathNet.Numerics" publicKeyToken="cd8b63ad3d691a37" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-5.0.0.0" newVersion="5.0.0.0" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="System.IO.Pipelines" publicKeyToken="cc7b13ffcd2ddd51" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-11.0.0.1" newVersion="11.0.0.1" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="System.Text.Encodings.Web" publicKeyToken="cc7b13ffcd2ddd51" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-11.0.0.1" newVersion="11.0.0.1" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="System.Text.Json" publicKeyToken="cc7b13ffcd2ddd51" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-11.0.0.1" newVersion="11.0.0.1" />
+      </dependentAssembly>
+      <dependentAssembly>
+        <assemblyIdentity name="JWT" publicKeyToken="6f98bca0f40f2ecf" culture="neutral" />
+        <bindingRedirect oldVersion="0.0.0.0-13.0.0.0" newVersion="13.0.0.0" />
+      </dependentAssembly>
+    </assemblyBinding>
+  </runtime>
+</configuration>

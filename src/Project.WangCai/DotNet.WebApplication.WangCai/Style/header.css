@@ -1,0 +1,44 @@
+﻿.menuclass {
+	color: #5c6d71;
+}
+
+.menuover {
+	color: #ffffff;
+	background-color:#007ac7;
+}
+.menuover a {
+	color: #ffffff;
+}
+.menuover a:hover
+{
+	color: #ffffff;	 
+}
+.menuclick{
+	color: #ffffff;
+	background-color:#007ac7;
+	font-weight: bold;
+}
+.menuclick a {
+	color: #ffffff;
+	background-color:#007ac7;
+}
+.navtop ul{list-style:none; clear:both; margin-top:-10px;}
+.navtop li{float:left;width:100px;margin-left:3px;line-height:28px;background:#fff;}
+.current{color:#fff;background:#0072c6;font-weight:bold;}
+.navtop a{display:block;text-align:center;height:28px;background:#0072c6;}
+.navtop a:link{color:#fff;text-decoration:none;background:#0072c6;}
+.navtop a:visited{color:#fff;text-decoration:none;background:#0072c6;}
+.navtop a:hover{color:#fff;text-decoration:none;font-weight:bold;background:#0072c6;}
+.topnavbg{background:#faf9ff;}
+#toptable
+{
+	font-size: 13px;
+	color: #282828;
+	text-decoration: none;
+}
+#toptable a
+{
+	font-size: 13px;
+	color: #282828;
+	text-decoration: none;
+}

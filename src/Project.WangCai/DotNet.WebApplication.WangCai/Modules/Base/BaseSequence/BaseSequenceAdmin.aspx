@@ -1,0 +1,217 @@
+﻿<%@ Import Namespace="DotNet.Util" %>
+
+<%@ Page Language="C#" AutoEventWireup="True" Inherits="BaseSequenceAdmin" CodeBehind="BaseSequenceAdmin.aspx.cs" %>
+
+<%@ Register Src="../../Common/ControlsNavigator/ControlsNavigator.ascx" TagName="Navigator"
+    TagPrefix="ControlsNavigator" %>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="renderer" content="webkit">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>序列</title>
+    <meta name="Coding" content="DotNet">
+    <meta name="Author" content="Troy.Cui">
+    <!-- zui -->
+    <link href="../../../zui/css/zui.min.css" rel="stylesheet">
+    <link href="../../../zui/global.css" rel="stylesheet">
+    <link href="../../../js/jquery.autocomplete.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container-fluid">
+        <ol class="breadcrumb">
+            <li><i class="icon icon-home"></i>&nbsp;<a href="../../../">首页</a></li>
+            <li><a href="../">权限管理首页</a></li>
+            <li class="active">序列</li>
+        </ol>
+        <form id="form1" method="post" runat="server">
+            <div class="form-horizontal">
+
+                <div class="form-group">
+                    <div class="col-xs-12 col-sm-3 col-md-3 col-lg-3">
+                        <div class="input-group">
+                            <span class='input-group-addon'>创建日期</span>
+                            <asp:TextBox ID="txtStartTime" runat="server" placeholder="开始日期" MaxLength="10" CssClass="form-control Wdate" onFocus="WdatePicker({dateFmt:'yyyy-MM-dd',isShowClear:true,readOnly:true})"></asp:TextBox>
+                            <span class="input-group-addon fix-border fix-padding">至</span>
+                            <asp:TextBox ID="txtEndTime" runat="server" placeholder="结束日期" MaxLength="10" CssClass="form-control Wdate" onFocus="WdatePicker({dateFmt:'yyyy-MM-dd',isShowClear:true,readOnly:true})"></asp:TextBox>
+                        </div>
+                    </div>
+                    <div class="col-xs-12 col-sm-3 col-md-3 col-lg-3">
+                        <div class="input-group">
+                            <span class='input-group-addon'>关键字</span>
+                            <asp:TextBox ID="txtSearch" runat="server" EnableTheming="True" MaxLength="50"
+                                TabIndex="1" CssClass="form-control" placeholder="请输入模糊查询关键字"></asp:TextBox>
+                        </div>
+                    </div>
+                    <div class="col-xs-12 col-sm-6 col-md-6 col-lg-6">
+                        <div class="btn-group">
+                            <asp:Button ID="btnSearch" runat="server" Text="查询" CssClass="btn btn-primary" TabIndex="2"
+                                OnClick="btnSearch_Click" />
+                            <asp:Button ID="btnExport" runat="server" Text="导出当前" CssClass="btn" TabIndex="3"
+                                AccessKey="E" OnClick="btnExport_Click" />
+                            <asp:Button ID="btnExportAll" runat="server" Text="导出全部" CssClass="btn" TabIndex="4"
+                                OnClick="btnExportAll_Click" />
+                            <asp:Button ID="btnCheckAll" runat="server" CssClass="btn" Text="全选" TabIndex="5"
+                                OnClientClick="return ButtonCheckAll('gvList_CheckAll');" />
+                            <input id="btnAdd" runat="server" type="button" value="新增" class="btn" visible="true" />
+                            <input id="btnDelete" runat="server" type="button" value="删除" class="btn" visible="true" />
+                            <input id="btnUndoDelete" runat="server" type="button" value="撤销删除" class="btn" visible="false" />
+                            <input id="btnEnable" runat="server" type="button" value="启用" class="btn" visible="false" />
+                            <input id="btnDisable" runat="server" type="button" value="禁用" class="btn" visible="false" />
+                            <input id="btnCancel" runat="server" type="button" value="取消" class="btn" visible="false" />
+                            <input id="btnUndoCancel" runat="server" type="button" value="撤销取消" class="btn" visible="false" />
+                            <input id="btnAudit" runat="server" type="button" value="审核" class="btn" visible="false" />
+                            <input id="btnUndoAudit" runat="server" type="button" value="撤销审核" class="btn" visible="false" />
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <asp:GridView ID="gvList" runat="server" AllowPaging="True" AutoGenerateColumns="False"
+                CssClass="table table-striped table-hover table-bordered table-condensed table-gridview" AllowSorting="True"
+                DataKeyNames="Id" OnRowDataBound="gvList_ItemDataBound" OnSorting="gvList_Sorting" OnPreRender="gvList_PreRender">
+                <HeaderStyle Font-Bold="False" Wrap="False"></HeaderStyle>
+                <AlternatingRowStyle />
+                <PagerSettings Visible="False" />
+                <Columns>
+                    <asp:TemplateField HeaderText="No." InsertVisible="False">
+                        <HeaderStyle Font-Bold="False" Wrap="false" />
+                        <ItemStyle HorizontalAlign="Center" Width="30px" />
+                        <ItemTemplate>
+                            <asp:Label ID="lblNo" runat="server" Text='<%# gvList.PageIndex * gvList.PageSize + gvList.Rows.Count + 1%>' />
+                        </ItemTemplate>
+                    </asp:TemplateField>
+                    <asp:TemplateField>
+                        <HeaderStyle Font-Bold="False" />
+                        <ItemStyle HorizontalAlign="Center" Width="25px" />
+                        <HeaderTemplate>
+                            <asp:CheckBox ID="CheckAll" runat="server" onClick="CheckAll(id);" ToolTip="全选" />
+                        </HeaderTemplate>
+                        <ItemTemplate>
+                            <asp:CheckBox ID="chkSelected" onClick="CheckItem('gvList_CheckAll');" runat="server" />
+                            <input type="hidden" name="hfCheckId" value="<%#Eval("Id")%>" />
+                        </ItemTemplate>
+                    </asp:TemplateField>
+                    <asp:TemplateField HeaderText="详情">
+                        <HeaderStyle Font-Bold="False" />
+                        <ItemStyle HorizontalAlign="Center" Width="30px" />
+                        <ItemTemplate>
+                            <a href="javascript:;" onclick="show(<%#Eval("Id")%>)"><i class="icon icon-file-text-o"></i></a>
+                        </ItemTemplate>
+                    </asp:TemplateField>
+                    <asp:TemplateField HeaderText="编辑">
+                        <HeaderStyle Font-Bold="False" />
+                        <ItemStyle HorizontalAlign="Center" Width="30px" />
+                        <ItemTemplate>
+                            <a href="javascript:;" onclick="edit(<%#Eval("Id")%>)"><i class="icon icon-edit"></i></a>
+                        </ItemTemplate>
+                    </asp:TemplateField>
+                    <asp:TemplateField HeaderText="删除">
+                        <HeaderStyle Font-Bold="False" />
+                        <ItemStyle HorizontalAlign="Center" Width="30px" />
+                        <ItemTemplate>
+                            <a href="javascript:;" onclick="del(this,<%# Eval("Id") %>)"><i class="icon icon-trash"></i></a>
+                        </ItemTemplate>
+                    </asp:TemplateField>
+                    <%--<asp:TemplateField HeaderText="单号">
+                        <ItemTemplate>
+                            <asp:HyperLink ID="hlkId" runat="server" NavigateUrl='<%# "BaseSequenceShow.aspx?Id="+ Eval("Id") %>' Text='<%# Eval("Id") %>'></asp:HyperLink>
+                        </ItemTemplate>
+                    </asp:TemplateField>--%>
+
+                    <asp:BoundField DataField="Name" HeaderText="名称" HtmlEncode="False" SortExpression="Name">
+                        <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
+                        <ItemStyle Wrap="False" />
+                    </asp:BoundField>
+
+                    <asp:BoundField DataField="Prefix" HeaderText="前缀" HtmlEncode="False" SortExpression="Prefix">
+                        <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
+                        <ItemStyle Wrap="False" />
+                    </asp:BoundField>
+
+                    <asp:BoundField DataField="Delimiter" HeaderText="分隔符" HtmlEncode="False" SortExpression="Delimiter">
+                        <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
+                        <ItemStyle Wrap="False" />
+                    </asp:BoundField>
+
+                    <asp:BoundField DataField="Sequence" HeaderText="升序序列" HtmlEncode="False" SortExpression="Sequence">
+                        <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
+                        <ItemStyle Wrap="False" />
+                    </asp:BoundField>
+
+                    <asp:BoundField DataField="Reduction" HeaderText="倒序序列" HtmlEncode="False" SortExpression="Reduction">
+                        <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
+                        <ItemStyle Wrap="False" />
+                    </asp:BoundField>
+
+                    <asp:BoundField DataField="Step" HeaderText="步长" HtmlEncode="False" SortExpression="Step">
+                        <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
+                        <ItemStyle Wrap="False" />
+                    </asp:BoundField>
+
+                    <asp:TemplateField HeaderText="是否显示" SortExpression="IsVisible">
+                        <ItemTemplate>
+                            <%# DataBinder.Eval(Container, "DataItem.IsVisible").ToString().Equals("1") ? " <i class=\"icon icon-check text-green\"></i>" : "<i class=\"icon icon-times text-gray\"></i>"%>
+                        </ItemTemplate>
+                        <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
+                        <ItemStyle Wrap="False" />
+                    </asp:TemplateField>
+
+                    <asp:BoundField DataField="Description" HeaderText="描述" HtmlEncode="False" SortExpression="Description">
+                        <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
+                        <ItemStyle Wrap="False" />
+                    </asp:BoundField>
+
+                    <asp:BoundField DataField="CreateBy" HeaderText="创建人" HtmlEncode="False" SortExpression="CreateBy">
+                        <HeaderStyle Font-Bold="False" />
+                        <ItemStyle Wrap="False" />
+                    </asp:BoundField>
+
+                    <asp:BoundField DataField="CreateTime" HeaderText="创建时间" HtmlEncode="False" SortExpression="CreateTime" DataFormatString="{0:yyyy-MM-dd HH:mm:ss}">
+                        <HeaderStyle Width="120px" Font-Bold="False" />
+                        <ItemStyle Wrap="False" />
+                    </asp:BoundField>
+
+                    <asp:BoundField DataField="UpdateBy" HeaderText="修改人" HtmlEncode="False" SortExpression="UpdateBy">
+                        <HeaderStyle Font-Bold="False" />
+                        <ItemStyle Wrap="False" />
+                    </asp:BoundField>
+
+                    <asp:BoundField DataField="UpdateTime" HeaderText="修改时间" HtmlEncode="False" SortExpression="UpdateTime" DataFormatString="{0:yyyy-MM-dd HH:mm:ss}">
+                        <HeaderStyle Width="120px" Font-Bold="False" />
+                        <ItemStyle Wrap="False" />
+                    </asp:BoundField>
+                </Columns>
+            </asp:GridView>
+            <table>
+                <tr>
+                    <td>
+                        <ControlsNavigator:Navigator ID="myNavigator" runat="server" PageChange="myNavigator_PageChange"
+                            OnPageChange="myNavigator_PageChange"></ControlsNavigator:Navigator>
+                    </td>
+                </tr>
+            </table>
+
+        </form>
+    </div>
+    <!-- jQuery -->
+    <script src="../../../zui/lib/jquery/jquery.js"></script>
+    <!-- ZUI -->
+    <script src="../../../zui/js/zui.min.js"></script>
+    <!--[if lt IE 9]>
+    <script src="../../../zui/lib/ieonly/html5shiv.js"></script>
+    <script src="../../../zui/lib/ieonly/respond.js"></script>
+    <script src="../../../zui/lib/ieonly/excanvas.js"></script>
+    <![endif]-->
+    <script src="../../../js/layer/layer.js"></script>
+    <script src="../../../js/jquery.stickytableheaders.min.js"></script>
+    <script src="../../../zui/gridview.js"></script>
+    <script src='../../../js/default.js'></script>
+    <script src="../../../js/My97DatePicker/WdatePicker.js"></script>
+    <script src="../../../js/common.js"></script>
+    <script src="../js/BaseSequence.js"></script>
+</body>
+</html>
+

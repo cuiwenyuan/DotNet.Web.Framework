@@ -1,0 +1,13 @@
+.Wdate{
+    /*Troy.Cui 20160626 for ZUI
+	border:#999 1px solid;
+	height:20px;
+	background:#fff url(datePicker.gif) no-repeat right;*/
+    background: url(datePicker.gif) no-repeat right;
+}
+.Wdate::-ms-clear{display:none;}
+
+.WdateFmtErr{
+	font-weight:bold;
+	color:red;
+}

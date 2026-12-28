@@ -1,0 +1,813 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Web.Http;
+using DotNet.Business;
+using DotNet.Model;
+using DotNet.Util;
+using Swashbuckle.Swagger.Annotations;
+
+namespace DotNet.WebApi.Controllers
+{
+    /// <summary>
+    /// 微信小程序API
+    /// </summary>
+    public class WeChatMiniProgramController : ApiController
+    {
+        #region SnsInfo根据登录凭证code获取Sns信息（openid、session_key、unionid）
+
+        /// <summary>
+        /// GetSnsInfo根据登录凭证code获取Sns信息（openid、session_key、unionid）
+        /// </summary>
+        /// <param name="code">在登录的时候js调用wx.login()，拿到返回的code</param>
+        /// <param name="appid">appid</param>
+        /// <param name="secret">secret</param>
+        /// <param name="miniProgram">小程序唯一值（ScanCount,ScanCounter,ScanCollection等，读取配置文件用）</param>
+        /// <remarks>返回结果</remarks>
+        /// <returns></returns>
+        [HttpGet]
+        [AllowAnonymous]
+        [SwaggerResponse(HttpStatusCode.OK, Type = typeof(JsonResult<WeChatMiniProgramOAuthUtil.SnsInfo>))]
+        public HttpResponseMessage SnsInfo(string code, string appid = null, string secret = null, string miniProgram = null)
+        {
+            WeChatMiniProgramOAuthUtil.SnsInfo entity = null;
+            var baseResult = new BaseResult();
+            var isValid = true;
+
+            var userInfo = ApiContext.GetUserInfo();
+            if (!userInfo.Id.IsNullOrEmpty())
+            {
+                isValid = false;
+                baseResult.StatusCode = Status.UserOnline.ToString();
+                baseResult.StatusMessage = Status.UserOnline.ToDescription();
+            }
+
+            //Get Parameter
+            //code
+            if (isValid && string.IsNullOrWhiteSpace(code))
+            {
+                isValid = false;
+                baseResult.StatusCode = "参数错误：code";
+                baseResult.StatusMessage = "请先获取js_code！";
+            }
+
+            if (isValid)
+            {
+
+                entity = WeChatMiniProgramOAuthUtil.GetSnsInfo(code, appid, secret, miniProgram);
+                if (entity != null)
+                {
+                    baseResult.RecordCount = 1;
+                    baseResult.Status = true;
+                    baseResult.StatusCode = Status.Ok.ToString();
+                    baseResult.StatusMessage = "连接微信" + Status.Ok.ToDescription();
+
+                    //记录一下Session Key
+                    var cacheTime = TimeSpan.FromMilliseconds(86400000);
+                    CacheUtil.Cache<string>("wechatminiprogram" + entity.OpenId, () => entity.SessionKey, true, true, cacheTime);
+
+                }
+                else
+                {
+                    baseResult.StatusCode = Status.Error.ToString(); ;
+                    baseResult.StatusMessage = Status.Error.ToDescription();
+                }
+            }
+
+            var jsonResult = new JsonResult<WeChatMiniProgramOAuthUtil.SnsInfo>
+            {
+                RecordCount = baseResult.RecordCount,
+                Status = baseResult.Status,
+                StatusCode = baseResult.StatusCode,
+                StatusMessage = baseResult.StatusMessage,
+                Data = entity
+            };
+
+            return Request.CreateResponse(HttpStatusCode.OK, jsonResult);
+        }
+        #endregion
+
+        #region PhoneNumber根据获取手机号码
+
+        /// <summary>
+        /// PhoneNumber根据获取手机号码
+        /// </summary>
+        /// <param name="oAuthOpenId">微信小程序OpenId</param>
+        /// <param name="encryptedData">加密数据</param>
+        /// <param name="iv">向量值</param>
+        /// <remarks>返回结果</remarks>
+        /// <returns></returns>
+        [HttpGet]
+        [SwaggerResponse(HttpStatusCode.OK, Type = typeof(JsonResult<WeChatMiniProgramOAuthUtil.PhoneNumberEntity>))]
+        [AllowAnonymous]
+        public HttpResponseMessage PhoneNumber(string oAuthOpenId, string encryptedData, string iv)
+        {
+            WeChatMiniProgramOAuthUtil.PhoneNumberEntity entity = null;
+            var baseResult = new BaseResult();
+            var isValid = true;
+
+            var userInfo = ApiContext.GetUserInfo();
+            if (!userInfo.Id.IsNullOrEmpty())
+            {
+                isValid = false;
+                baseResult.StatusCode = Status.UserOnline.ToString();
+                baseResult.StatusMessage = Status.UserOnline.ToDescription();
+            }
+
+            //Get Parameter
+            if (isValid && string.IsNullOrWhiteSpace(oAuthOpenId))
+            {
+                isValid = false;
+                baseResult.StatusCode = "参数错误：oAuthOpenId";
+                baseResult.StatusMessage = "请先提交oAuthOpenId！";
+            }
+            if (isValid && string.IsNullOrWhiteSpace(encryptedData))
+            {
+                isValid = false;
+                baseResult.StatusCode = "参数错误：encryptedData";
+                baseResult.StatusMessage = "请先提交encryptedData！";
+            }
+            if (isValid && string.IsNullOrWhiteSpace(iv))
+            {
+                isValid = false;
+                baseResult.StatusCode = "参数错误：iv";
+                baseResult.StatusMessage = "请先提交iv！";
+            }
+            //获取一下Session Key
+            var cacheTime = TimeSpan.FromMilliseconds(86400000);
+            var sessionKey = CacheUtil.Cache<string>("wechatminiprogram" + oAuthOpenId, () => null, true, false, cacheTime);
+
+            if (isValid && string.IsNullOrWhiteSpace(sessionKey))
+            {
+                isValid = false;
+                baseResult.StatusCode = "参数错误：oAuthOpenId";
+                baseResult.StatusMessage = "请先提交oAuthOpenId！";
+            }
+
+            if (isValid)
+            {
+
+                entity = WeChatMiniProgramOAuthUtil.GetPhoneNumber(encryptedData, iv, sessionKey);
+                if (entity != null)
+                {
+                    baseResult.RecordCount = 1;
+                    baseResult.Status = true;
+                    baseResult.StatusCode = Status.Ok.ToString();
+                    baseResult.StatusMessage = Status.Ok.ToDescription();
+                }
+                else
+                {
+                    baseResult.StatusCode = Status.Error.ToString(); ;
+                    baseResult.StatusMessage = Status.Error.ToDescription();
+                }
+            }
+
+            var jsonResult = new JsonResult<WeChatMiniProgramOAuthUtil.PhoneNumberEntity>
+            {
+                RecordCount = baseResult.RecordCount,
+                Status = baseResult.Status,
+                StatusCode = baseResult.StatusCode,
+                StatusMessage = baseResult.StatusMessage,
+                Data = entity
+            };
+
+            return Request.CreateResponse(HttpStatusCode.OK, jsonResult);
+        }
+        #endregion
+
+        #region Register注册用户
+
+        /// <summary>
+        /// Register注册用户
+        /// </summary>
+        /// <param name="oAuthOpenId">微信小程序OpenId</param>
+        /// <param name="mobile">手机号码即用户名</param>
+        /// <param name="nickName">微信昵称</param>
+        /// <param name="avatarUrl">头像网址(会失效)</param>
+        /// <param name="gender">性别（0,1,2）</param>
+        /// <param name="country">国家</param>
+        /// <param name="province">省份</param>
+        /// <param name="city">城市</param>
+        /// <param name="oAuthUnionId">微信小程序UnionId</param>
+        /// <param name="description">描述</param>
+        /// <param name="miniProgram">小程序</param>
+        /// <remarks>返回结果</remarks>
+        /// <returns></returns>
+        [HttpPost]
+        [SwaggerResponse(HttpStatusCode.OK, Type = typeof(JsonResult<WeChatUserInfo>))]
+        [AllowAnonymous]
+        public HttpResponseMessage Register(string oAuthOpenId, string mobile, string nickName, string gender, string avatarUrl = null, string country = null, string province = null, string city = null, string oAuthUnionId = null, string description = null, string miniProgram = null)
+        {
+            var weChatUserInfo = new WeChatUserInfo();
+            var baseResult = new BaseResult();
+            var isValid = true;
+
+            var userInfo = ApiContext.GetUserInfo();
+            //if (!(userInfo.Id).IsNullOrEmpty())
+            //{
+            //    isValid = false;
+            //    baseResult.StatusCode = Status.UserOnline.ToString();
+            //    baseResult.StatusMessage = Status.UserOnline.ToDescription();
+            //}
+            if (!BaseSystemInfo.AllowUserRegister)
+            {
+                isValid = false;
+                baseResult.StatusCode = "参数错误：未开放";
+                baseResult.StatusMessage = "系统未开放新用户注册！";
+            }
+
+            //Get Parameter
+            //OpenId
+            if (isValid && string.IsNullOrWhiteSpace(oAuthOpenId))
+            {
+                isValid = false;
+                baseResult.StatusCode = "参数错误：oAuthOpenId";
+                baseResult.StatusMessage = "请提供oAuthOpenId！";
+            }
+            //UnionId
+            //if (isValid && string.IsNullOrWhiteSpace(oAuthUnionId))
+            //{
+            //    isValid = false;
+            //    baseResult.StatusCode = "参数错误：OAuthUnionId";
+            //    baseResult.StatusMessage = "请提供OAuthUnionId！";
+            //}
+            //手机即用户名
+            if (isValid && string.IsNullOrWhiteSpace(mobile))
+            {
+                isValid = false;
+                baseResult.StatusCode = "参数错误：手机";
+                baseResult.StatusMessage = "请提供手机号码！";
+            }
+            if (isValid && !ValidateUtil.IsMobile(mobile))
+            {
+                isValid = false;
+                baseResult.StatusCode = "参数错误：手机";
+                baseResult.StatusMessage = "请提供正确的手机号码！";
+            }
+            //昵称
+            if (isValid && string.IsNullOrWhiteSpace(nickName))
+            {
+                isValid = false;
+                baseResult.StatusCode = "参数错误：昵称";
+                baseResult.StatusMessage = "请提供昵称！";
+            }
+            //头像
+            //if (isValid && string.IsNullOrWhiteSpace(avatarUrl))
+            //{
+            //    isValid = false;
+            //    baseResult.StatusCode = "参数错误：头像";
+            //    baseResult.StatusMessage = "请提供头像！";
+            //}
+
+            //性别
+            if (isValid && !ValidateUtil.IsInt(gender))
+            {
+                isValid = false;
+                baseResult.StatusCode = "参数错误：性别";
+                baseResult.StatusMessage = "请提供性别！";
+            }
+            else
+            {
+                if (gender.Equals("1"))
+                {
+                    gender = "男";
+                }
+                else if (gender.Equals("1"))
+                {
+                    gender = "女";
+                }
+
+            }
+
+            if (isValid && !avatarUrl.IsNullOrEmpty())
+            {
+                if (HttpUtil.DownloadPicture(avatarUrl, out var filePath, fileName: mobile))
+                {
+                    //上传到阿里云OSS
+                    OssUtil.UploadImage(filePath, out var fileUrl, folder: "wechat");
+                    avatarUrl = fileUrl;
+                }
+            }
+
+            if (isValid)
+            {
+                //判断手机是否被注册过
+                var entity = new BaseUserManager(BaseSystemInfo.UserInfo).GetEntityByUserName(mobile);
+                if (entity != null)
+                {
+                    entity.NickName = nickName;
+                    entity.AvatarUrl = avatarUrl;
+                    entity.Country = country;
+                    //省份
+                    entity.Province = province;
+                    //城市
+                    entity.City = city;
+                    entity.Gender = gender;
+                    //备注与描述
+                    entity.Description = description;
+
+                    new BaseUserManager(userInfo).UpdateEntity(entity);
+
+                    var entityUserOAuth = new BaseUserOAuthManager(BaseSystemInfo.UserInfo).GetEntity("WeChatMiniProgram", oAuthOpenId, oAuthUnionId, systemCode: BaseSystemInfo.SystemCode);
+                    if (entityUserOAuth == null)
+                    {
+                        //不存在就自动关联到当前用户
+                        entityUserOAuth = new BaseUserOAuthEntity
+                        {
+                            SystemCode = BaseSystemInfo.SystemCode,
+                            UserId = entity.Id,
+                            Name = "WeChatMiniProgram",
+                            OpenId = oAuthOpenId,
+                            UnionId = oAuthUnionId.IsNullOrEmpty() ? "" : oAuthUnionId,
+                            AccessToken = "",
+                            Description = miniProgram
+                        };
+                        new BaseUserOAuthManager(BaseSystemInfo.UserInfo).Add(entityUserOAuth);
+                    }
+                    else
+                    {
+                        //存在的话，就重新关联一下到新用户
+                        entityUserOAuth.UserId = entity.Id;
+                        entityUserOAuth.OpenId = oAuthOpenId;
+                        entityUserOAuth.UnionId = oAuthUnionId.IsNullOrEmpty() ? "" : oAuthUnionId;
+                        entityUserOAuth.Description = miniProgram;
+
+                        new BaseUserOAuthManager(BaseSystemInfo.UserInfo).Update(entityUserOAuth);
+                    }
+
+                    var entityLogon = new BaseUserLogonManager(BaseSystemInfo.UserInfo).GetEntityByUserId(entity.Id);
+                    if (entityLogon != null)
+                    {
+                        weChatUserInfo.UserInfo = new BaseUserManager(userInfo).GetViewEntity(entityLogon.UserId.ToString());
+                        weChatUserInfo.Token = WebUtil.GenerateJwt(entityLogon.UserId, entityLogon.OpenId, hours: 168);
+                    }
+                    baseResult.Status = true;
+                    baseResult.StatusCode = Status.Ok.ToString();
+                    baseResult.StatusMessage = Status.Ok.ToDescription();
+                }
+                else
+                {
+                    var userEntity = new BaseUserEntity
+                    {
+                        UserFrom = miniProgram.IsNullOrEmpty() ? "微信小程序" : "微信小程序." + miniProgram,
+                        //用户名
+                        UserName = mobile,
+                        NickName = nickName,
+                        //真实姓名
+                        RealName = nickName,
+                        AvatarUrl = avatarUrl,
+                        //公司编号
+                        CompanyId = BaseSystemInfo.CustomerCompanyId.ToInt(),
+                        //公司名称
+                        CompanyName = BaseSystemInfo.CompanyName,
+                        //子公司编号
+                        SubCompanyId = BaseSystemInfo.CustomerCompanyId.ToInt(),
+                        //子公司编号
+                        SubCompanyName = BaseSystemInfo.CompanyName,
+                        Country = country,
+                        //省份
+                        Province = province,
+                        //城市
+                        City = city,
+                        Gender = gender,
+                        //备注与描述
+                        Description = description
+
+                    };
+                    var userLogonEntity = new BaseUserLogonEntity
+                    {
+                        //用户密码
+                        UserPassword = mobile,
+                        AllowStartTime = DateTime.Now,
+                        AllowEndTime = DateTime.Now.AddDays(3650),
+                        //可以并发
+                        ConcurrentUser = 1
+                    };
+                    var userContactEntity = new BaseUserContactEntity
+                    {
+                        Mobile = mobile
+                    };
+
+                    var status = Status.Ok;
+                    var statusMessage = string.Empty;
+                    var userManager = new BaseUserManager(BaseSystemInfo.UserInfo);
+                    var userId = userManager.AddUser(userEntity, userLogonEntity);
+                    status = userManager.Status;
+                    statusMessage = userManager.GetStateMessage();
+                    if (!userId.IsNullOrEmpty() && status == Status.OkAdd)
+                    {
+                        userContactEntity.UserId = userId.ToInt();
+                        userContactEntity.CompanyId = BaseSystemInfo.CustomerCompanyId.ToInt();
+                        new BaseUserContactManager(BaseSystemInfo.UserInfo).Add(userContactEntity);
+
+                        var entityUserOAuth = new BaseUserOAuthManager(BaseSystemInfo.UserInfo).GetEntity("WeChatMiniProgram", oAuthOpenId, oAuthUnionId, systemCode: BaseSystemInfo.SystemCode);
+                        if (entityUserOAuth == null)
+                        {
+                            //不存在就自动关联到当前用户
+                            entityUserOAuth = new BaseUserOAuthEntity
+                            {
+                                SystemCode = BaseSystemInfo.SystemCode,
+                                UserId = userId.ToInt(),
+                                Name = "WeChatMiniProgram",
+                                OpenId = oAuthOpenId,
+                                UnionId = oAuthUnionId.IsNullOrEmpty() ? "" : oAuthUnionId,
+                                AccessToken = "",
+                                Description = miniProgram
+                            };
+                            new BaseUserOAuthManager(BaseSystemInfo.UserInfo).Add(entityUserOAuth);
+                        }
+                        else
+                        {
+                            //存在的话，就重新关联一下到新用户
+                            entityUserOAuth.UserId = userId.ToInt();
+                            entityUserOAuth.OpenId = oAuthOpenId;
+                            entityUserOAuth.UnionId = oAuthUnionId.IsNullOrEmpty() ? "" : oAuthUnionId;
+                            entityUserOAuth.Description = miniProgram;
+                            new BaseUserOAuthManager(BaseSystemInfo.UserInfo).Update(entityUserOAuth);
+                        }
+
+                        var entityLogon = new BaseUserLogonManager(BaseSystemInfo.UserInfo).GetEntityByUserId(userId);
+                        if (entityLogon != null)
+                        {
+                            weChatUserInfo.UserInfo = new BaseUserManager(userInfo).GetViewEntity(entityLogon.UserId.ToString());
+                            weChatUserInfo.Token = WebUtil.GenerateJwt(entityLogon.UserId, entityLogon.OpenId, hours: 168);
+                        }
+                    }
+
+                    if (status == Status.OkAdd)
+                    {
+                        //发送邮件，写入数据库
+                        var messageQueueEntity = new BaseMessageQueueEntity
+                        {
+                            Source = BaseSystemInfo.ApplicationId,
+                            Recipient = BaseSystemInfo.MailBcc,
+                            Subject = BaseSystemInfo.SoftFullName + "有小程序注册用户：" + nickName,
+                            Body = "微信小程序注冊新用户请及时联系：" + nickName + " " + Environment.NewLine
+                                   + "<br/> " + Environment.NewLine + BaseSystemInfo.SoftFullName,
+                            SortCode = 1
+                        };
+                        new BaseMessageQueueManager(BaseSystemInfo.UserInfo).Add(messageQueueEntity);
+
+                        //增加日志
+                        var logEntity = new BaseLogEntity
+                        {
+                            UserId = userId.ToInt(),
+                            RealName = userEntity.RealName,
+                            Service = "Register",
+                            Description = "用户注册"
+                        };
+                        var logManager = new BaseLogManager(BaseSystemInfo.UserInfo);
+                        logManager.Add(logEntity);
+
+                        baseResult.Status = true;
+                        baseResult.StatusCode = Status.Ok.ToString();
+                        baseResult.StatusMessage = Status.Ok.ToDescription();
+                    }
+                    else
+                    {
+                        baseResult.StatusCode = status.ToString();
+                        baseResult.StatusMessage = statusMessage;
+                    }
+                }
+            }
+
+            var jsonResult = new JsonResult<WeChatUserInfo>
+            {
+                Result = baseResult.Result,
+                RecordCount = baseResult.RecordCount,
+                Status = baseResult.Status,
+                StatusCode = baseResult.StatusCode,
+                StatusMessage = baseResult.StatusMessage,
+                Data = weChatUserInfo
+            };
+
+            return Request.CreateResponse(HttpStatusCode.OK, jsonResult);
+        }
+        #endregion
+
+        #region GetToken 获取Token
+
+        /// <summary>
+        /// 获取Token，使用用户名和密码登录
+        /// </summary>
+        /// <param name="userName">用户名</param>
+        /// <param name="password">密码</param>
+        /// <param name="systemCode">系统编码(默认为Base，非必填)</param>
+        /// <remarks>返回登录结果和JWT</remarks>
+        /// <returns>Token</returns>
+        [HttpPost]
+        [HttpGet]
+        [AllowAnonymous]
+        [MonitorContentIgnored]
+        [SwaggerResponse(HttpStatusCode.OK, Type = typeof(JsonResult<WeChatUserInfo>))]
+        public HttpResponseMessage GetToken(string userName, string password, string systemCode = "Base")
+        {
+            var weChatUserInfo = new WeChatUserInfo();
+            var baseResult = new BaseResult();
+            var isValid = true;
+
+            //先退出一下当前的登录，万一同一个域下部署，本地Cookie会有问题
+            WebUtil.Logout(false);
+
+            if (WebUtil.UserIsLogon())
+            {
+                //先退出一下当前的登录，万一同一个域下部署，本地Cookie会有问题
+                WebUtil.Logout(false);
+
+                //isValid = false;
+                //baseResult.Status = true;
+                //baseResult.StatusCode = Status.UserOnline.ToString();
+                //baseResult.StatusMessage = Status.UserOnline.ToDescription();
+            }
+
+            var userInfo = ApiContext.GetUserInfo();
+
+            //Get Parameter
+            if (isValid && string.IsNullOrWhiteSpace(systemCode))
+            {
+                systemCode = "Base";
+            }
+            if (isValid && string.IsNullOrWhiteSpace(userName))
+            {
+                isValid = false;
+                baseResult.StatusCode = "参数错误：userName";
+                baseResult.StatusMessage = "请提供用户名";
+            }
+            if (isValid && string.IsNullOrWhiteSpace(password))
+            {
+                isValid = false;
+                baseResult.StatusCode = "参数错误：password";
+                baseResult.StatusMessage = "请提供登录密码";
+            }
+
+            if (isValid)
+            {
+                //有什么权限的人才可以登录到系统
+                var permissionCode = string.Empty;
+                userInfo = WebUtil.Logon(userName, password, string.Empty, permissionCode, Utils.GetIp(), BaseSystemInfo.SystemCode, true, false, true, out var statusCode, out var statusMessage);
+                if (userInfo != null)
+                {
+                    weChatUserInfo.UserInfo = new BaseUserManager(userInfo).GetViewEntity(userInfo.Id);
+                    weChatUserInfo.Token = WebUtil.GenerateJwt(userInfo.UserId, userInfo.OpenId, 168);
+                    baseResult.Status = true;
+                }
+                baseResult.StatusCode = statusCode.ToString();
+                baseResult.StatusMessage = statusMessage;
+            }
+
+            var jsonResult = new JsonResult<WeChatUserInfo>
+            {
+                Result = userName,
+                RecordCount = baseResult.RecordCount,
+                Status = baseResult.Status,
+                StatusCode = baseResult.StatusCode,
+                StatusMessage = baseResult.StatusMessage,
+                Data = weChatUserInfo
+            };
+
+            return Request.CreateResponse(HttpStatusCode.OK, jsonResult);
+        }
+        #endregion
+
+        #region Login登录
+
+        /// <summary>
+        /// 使用微信小程序OpenId登录
+        /// </summary>
+        /// <param name="oAuthOpenId">微信小程序OpenId</param>
+        /// <param name="oAuthUnionId">微信小程序UnionId</param>
+        /// <param name="systemCode">系统编码</param>
+        /// <remarks>返回登录结果</remarks>
+        /// <returns></returns>
+        [HttpPost]
+        //[ApiExplorerSettings(IgnoreApi = true)]
+        [SwaggerResponse(HttpStatusCode.OK, Type = typeof(JsonResult<WeChatUserInfo>))]
+        [AllowAnonymous]
+        public HttpResponseMessage Login(string oAuthOpenId, string oAuthUnionId = "", string systemCode = "Base")
+        {
+            var weChatUserInfo = new WeChatUserInfo();
+            var baseResult = new BaseResult();
+            var isValid = true;
+
+            var userInfo = ApiContext.GetUserInfo();
+            //if (!(userInfo.Id).IsNullOrEmpty())
+            //{
+            //    isValid = false;
+            //    baseResult.Status = true;
+            //    baseResult.StatusCode = Status.UserOnline.ToString();
+            //    baseResult.StatusMessage = Status.UserOnline.ToDescription();
+            //}
+            //Get Parameter
+            if (isValid && string.IsNullOrWhiteSpace(systemCode))
+            {
+                systemCode = BaseSystemInfo.SystemCode;
+            }
+            if (isValid && string.IsNullOrWhiteSpace(oAuthOpenId))
+            {
+                isValid = false;
+                baseResult.StatusCode = "参数错误：openId";
+                baseResult.StatusMessage = "请提供微信小程序openId";
+            }
+
+            if (isValid)
+            {
+                //BaseUserInfo userInfo = null;
+                //userLogonResult = new BaseUserManager(userInfo).LogonByUserName(userName, password, string.Empty, false, systemCode, null, null, null, true, false);
+
+                var status = Status.Ok;
+                var statusMessage = string.Empty;
+                //有什么权限的人才可以登录到系统
+                var permissionCode = string.Empty;
+                //登录验证
+                userInfo = Business.WebUtil.OAuthLogin(systemCode, "WeChatMiniProgram", oAuthOpenId, oAuthUnionId, permissionCode, true, false, out status, out statusMessage);
+                if (userInfo != null)
+                {
+                    weChatUserInfo.UserInfo = new BaseUserManager(userInfo).GetViewEntity(userInfo.Id);
+                    weChatUserInfo.Token = WebUtil.GenerateJwt(userInfo.UserId, userInfo.OpenId, hours: 168);
+                    baseResult.Status = true;
+                    baseResult.Result = userInfo.UserName;
+                    baseResult.StatusCode = status.ToString();
+                    baseResult.StatusMessage = statusMessage;
+                }
+                else
+                {
+                    baseResult.StatusCode = status.ToString();
+                    baseResult.StatusMessage = "请先绑定微信";
+                }
+            }
+
+            var jsonResult = new JsonResult<WeChatUserInfo>
+            {
+                Result = baseResult.Result,
+                RecordCount = baseResult.RecordCount,
+                Status = baseResult.Status,
+                StatusCode = baseResult.StatusCode,
+                StatusMessage = baseResult.StatusMessage,
+                Data = weChatUserInfo
+            };
+
+            return Request.CreateResponse(HttpStatusCode.OK, jsonResult);
+        }
+        #endregion
+
+        #region UpdateUserInfo更新用户信息
+
+        /// <summary>
+        /// UpdateUserInfo更新用户信息
+        /// </summary>
+        /// <param name="mobile">手机号码即用户名</param>
+        /// <param name="nickName">微信昵称</param>
+        /// <param name="avatarUrl">头像网址(会失效)</param>
+        /// <param name="gender">性别（0,1,2）</param>
+        /// <param name="country">国家</param>
+        /// <param name="province">省份</param>
+        /// <param name="city">城市</param>
+        /// <param name="description">描述</param>
+        /// <param name="miniProgram">小程序</param>
+        /// <remarks>返回结果</remarks>
+        /// <returns></returns>
+        [HttpPost]
+        [SwaggerResponse(HttpStatusCode.OK, Type = typeof(JsonResult<WeChatUserInfo>))]
+        //[AllowAnonymous]
+        public HttpResponseMessage UpdateUserInfo(string mobile, string nickName, string gender, string avatarUrl = null, string country = null, string province = null, string city = null, string description = null, string miniProgram = null)
+        {
+            var weChatUserInfo = new WeChatUserInfo();
+            var result = 0;
+            var baseResult = new BaseResult();
+            var isValid = true;
+
+            //判断是否登录
+            var userInfo = ApiContext.GetUserInfo();
+            if (userInfo.Id.IsNullOrEmpty())
+            {
+                isValid = false;
+                baseResult.StatusCode = Status.UserNotLogin.ToString();
+                baseResult.StatusMessage = Status.UserNotLogin.ToDescription();
+            }
+            //Get Parameter
+            //手机即用户名
+            if (isValid && string.IsNullOrWhiteSpace(mobile))
+            {
+                isValid = false;
+                baseResult.StatusCode = "参数错误：手机";
+                baseResult.StatusMessage = "请提供手机号码！";
+            }
+            if (isValid && !ValidateUtil.IsMobile(mobile))
+            {
+                isValid = false;
+                baseResult.StatusCode = "参数错误：手机";
+                baseResult.StatusMessage = "请提供正确的手机号码！";
+            }
+            //昵称
+            if (isValid && string.IsNullOrWhiteSpace(nickName))
+            {
+                isValid = false;
+                baseResult.StatusCode = "参数错误：昵称";
+                baseResult.StatusMessage = "请提供昵称！";
+            }
+            //头像
+            //if (isValid && string.IsNullOrWhiteSpace(avatarUrl))
+            //{
+            //    isValid = false;
+            //    baseResult.StatusCode = "参数错误：头像";
+            //    baseResult.StatusMessage = "请提供头像！";
+            //}
+
+            //性别
+            if (isValid && !ValidateUtil.IsInt(gender))
+            {
+                isValid = false;
+                baseResult.StatusCode = "参数错误：性别";
+                baseResult.StatusMessage = "请提供性别！";
+            }
+            else
+            {
+                if (gender.Equals("1"))
+                {
+                    gender = "男";
+                }
+                else if (gender.Equals("1"))
+                {
+                    gender = "女";
+                }
+
+            }
+
+            if (isValid && !avatarUrl.IsNullOrEmpty())
+            {
+                if (HttpUtil.DownloadPicture(avatarUrl, out var filePath, fileName: mobile))
+                {
+                    //上传到阿里云OSS
+                    OssUtil.UploadImage(filePath, out var fileUrl, folder: "wechat");
+                    avatarUrl = fileUrl;
+                }
+            }
+
+            if (isValid)
+            {
+                //判断手机是否被注册过
+                var entity = new BaseUserManager(userInfo).GetEntityByUserName(mobile);
+                if (entity != null)
+                {
+                    entity.NickName = nickName;
+                    entity.AvatarUrl = avatarUrl;
+                    entity.Country = country;
+                    //省份
+                    entity.Province = province;
+                    //城市
+                    entity.City = city;
+                    entity.Gender = gender;
+                    //备注与描述
+                    entity.Description = description;
+
+                    result = new BaseUserManager(userInfo).UpdateEntity(entity);
+                    if (result > 0)
+                    {
+                        weChatUserInfo.UserInfo = new BaseUserManager(userInfo).GetViewEntity(userInfo.Id);
+                        weChatUserInfo.Token = WebUtil.GenerateJwt(userInfo.UserId, userInfo.OpenId, hours: 168);
+                    }
+
+                    baseResult.Status = true;
+                    baseResult.StatusCode = Status.Ok.ToString();
+                    baseResult.StatusMessage = Status.Ok.ToDescription();
+                }
+            }
+
+            var jsonResult = new JsonResult<WeChatUserInfo>
+            {
+                Result = baseResult.Result,
+                RecordCount = baseResult.RecordCount,
+                Status = baseResult.Status,
+                StatusCode = baseResult.StatusCode,
+                StatusMessage = baseResult.StatusMessage,
+                Data = weChatUserInfo
+            };
+
+            return Request.CreateResponse(HttpStatusCode.OK, jsonResult);
+        }
+        #endregion
+
+        #region WeChatUserInfo
+
+        /// <summary>
+        /// 微信用户信息
+        /// </summary>
+        public class WeChatUserInfo
+        {
+            /// <summary>
+            /// WeChatUserInfo
+            /// </summary>
+            public ViewBaseUserEntity UserInfo { get; set; } = new ViewBaseUserEntity();
+
+            /// <summary>
+            /// Token
+            /// </summary>
+            public string Token { get; set; } = string.Empty;
+        }
+
+        #endregion
+    }
+}
+
