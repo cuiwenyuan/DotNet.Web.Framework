@@ -1129,6 +1129,148 @@ CREATE NONCLUSTERED INDEX [UpdateUserId] ON [dbo].[ITAMS_IssueCategory]
 	[UpdateUserId] ASC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
 GO
+-- 列表查询通用复合索引：覆盖 Deleted/Enabled 软删与启用过滤，并按 CreateTime DESC 排序
+-- 避免深分页排序全表扫描，替代多个低选择性的单列索引
+CREATE NONCLUSTERED INDEX [IX_BaseSequence_Deleted_Enabled_CreateTime] ON [dbo].[BaseSequence]
+(
+	[Deleted] ASC,
+	[Enabled] ASC,
+	[CreateTime] DESC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_ITAMS_ApplicationAsset_Deleted_Enabled_CreateTime] ON [dbo].[ITAMS_ApplicationAsset]
+(
+	[Deleted] ASC,
+	[Enabled] ASC,
+	[CreateTime] DESC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_ITAMS_DailyWorkLog_Deleted_Enabled_CreateTime] ON [dbo].[ITAMS_DailyWorkLog]
+(
+	[Deleted] ASC,
+	[Enabled] ASC,
+	[CreateTime] DESC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_ITAMS_DailyWorkLogChangeLog_Deleted_Enabled_CreateTime] ON [dbo].[ITAMS_DailyWorkLogChangeLog]
+(
+	[Deleted] ASC,
+	[Enabled] ASC,
+	[CreateTime] DESC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_ITAMS_DatabaseAsset_Deleted_Enabled_CreateTime] ON [dbo].[ITAMS_DatabaseAsset]
+(
+	[Deleted] ASC,
+	[Enabled] ASC,
+	[CreateTime] DESC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_ITAMS_DomainAsset_Deleted_Enabled_CreateTime] ON [dbo].[ITAMS_DomainAsset]
+(
+	[Deleted] ASC,
+	[Enabled] ASC,
+	[CreateTime] DESC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_ITAMS_GtdProject_Deleted_Enabled_CreateTime] ON [dbo].[ITAMS_GtdProject]
+(
+	[Deleted] ASC,
+	[Enabled] ASC,
+	[CreateTime] DESC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_ITAMS_GtdProjectChangeLog_Deleted_Enabled_CreateTime] ON [dbo].[ITAMS_GtdProjectChangeLog]
+(
+	[Deleted] ASC,
+	[Enabled] ASC,
+	[CreateTime] DESC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_ITAMS_GtdTask_Deleted_Enabled_CreateTime] ON [dbo].[ITAMS_GtdTask]
+(
+	[Deleted] ASC,
+	[Enabled] ASC,
+	[CreateTime] DESC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_ITAMS_GtdTaskChangeLog_Deleted_Enabled_CreateTime] ON [dbo].[ITAMS_GtdTaskChangeLog]
+(
+	[Deleted] ASC,
+	[Enabled] ASC,
+	[CreateTime] DESC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_ITAMS_HardwareAsset_Deleted_Enabled_CreateTime] ON [dbo].[ITAMS_HardwareAsset]
+(
+	[Deleted] ASC,
+	[Enabled] ASC,
+	[CreateTime] DESC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_ITAMS_HardwareAssetChangeLog_Deleted_Enabled_CreateTime] ON [dbo].[ITAMS_HardwareAssetChangeLog]
+(
+	[Deleted] ASC,
+	[Enabled] ASC,
+	[CreateTime] DESC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_ITAMS_HardwareAssetMaintenance_Deleted_Enabled_CreateTime] ON [dbo].[ITAMS_HardwareAssetMaintenance]
+(
+	[Deleted] ASC,
+	[Enabled] ASC,
+	[CreateTime] DESC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_ITAMS_HardwareAssetType_Deleted_Enabled_CreateTime] ON [dbo].[ITAMS_HardwareAssetType]
+(
+	[Deleted] ASC,
+	[Enabled] ASC,
+	[CreateTime] DESC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_ITAMS_Issue_Deleted_Enabled_CreateTime] ON [dbo].[ITAMS_Issue]
+(
+	[Deleted] ASC,
+	[Enabled] ASC,
+	[CreateTime] DESC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_ITAMS_IssueCategory_Deleted_Enabled_CreateTime] ON [dbo].[ITAMS_IssueCategory]
+(
+	[Deleted] ASC,
+	[Enabled] ASC,
+	[CreateTime] DESC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_ITAMS_ServerAsset_Deleted_Enabled_CreateTime] ON [dbo].[ITAMS_ServerAsset]
+(
+	[Deleted] ASC,
+	[Enabled] ASC,
+	[CreateTime] DESC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_WangCaiMa_MetadataColumn_Deleted_Enabled_CreateTime] ON [dbo].[WangCaiMa_MetadataColumn]
+(
+	[Deleted] ASC,
+	[Enabled] ASC,
+	[CreateTime] DESC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_WangCaiMa_MetadataProject_Deleted_Enabled_CreateTime] ON [dbo].[WangCaiMa_MetadataProject]
+(
+	[Deleted] ASC,
+	[Enabled] ASC,
+	[CreateTime] DESC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_WangCaiMa_MetadataTable_Deleted_Enabled_CreateTime] ON [dbo].[WangCaiMa_MetadataTable]
+(
+	[Deleted] ASC,
+	[Enabled] ASC,
+	[CreateTime] DESC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+GO
 ALTER TABLE [dbo].[BaseSequence] ADD  CONSTRAINT [DF_Base_Sequence_Sequence]  DEFAULT ((10000000)) FOR [Sequence]
 GO
 ALTER TABLE [dbo].[BaseSequence] ADD  CONSTRAINT [DF_Base_Sequence_Degression]  DEFAULT ((9999999)) FOR [Reduction]
@@ -1483,96 +1625,142 @@ GO
 -- Description:	分页存储过程
 -- =============================================
 CREATE PROCEDURE [dbo].[GetRecordByPage] 
-	@TableName          NVARCHAR(MAX),           -- 表名
+    @TableName          NVARCHAR(MAX),           -- 表名（支持 Table 或 dbo.Table）
     @SelectField        NVARCHAR(MAX) = '*',     -- 要显示的字段名(注意：不要加SELECT)
     @WhereConditional   NVARCHAR(MAX),           -- 查询条件(注意: 不要加WHERE)
-    @SortExpression     NVARCHAR(MAX) = 'Id',    -- 排序索引字段名（注意：仅支持一个，多个时用Id DESC, Name格式）
+    @SortExpression     NVARCHAR(MAX) = 'Id',    -- 排序索引字段名（支持逗号分隔多列，如 'Id DESC, Name'）
     @PageSize           INT = 20,                -- 页大小
-    @PageNo             INT = 1,                 -- 页码
+    @PageNo             INT = 1,                 -- 页码（从 1 开始）
     @RecordCount        INT OUTPUT,              -- 返回记录总数
-    @SortDirection      NVARCHAR(MAX) = 'DESC'   -- 设置排序类型（注意：仅支持ASC或DESC）
+    @SortDirection      NVARCHAR(MAX) = 'DESC'   -- 设置排序类型（仅支持ASC或DESC）
 AS
 BEGIN
+    SET NOCOUNT ON;
 
-	DECLARE @CommandText NVARCHAR(MAX)      -- 主语句
-	DECLARE @PageCount INT 				    -- 总共会是几页
-	DECLARE @SQLRowCount NVARCHAR(MAX)     -- 用于查询记录总数的语句
-	DECLARE @BeginRow INT					-- 开始记录
-	DECLARE @EndRow INT						-- 结束记录
-	DECLARE @TempLimit VARCHAR(MAX)			-- 结果范围
+    DECLARE @SafeTable NVARCHAR(258);
+    DECLARE @SafeSelect NVARCHAR(MAX);
+    DECLARE @SafeOrderBy NVARCHAR(MAX);
+    DECLARE @WhereClause NVARCHAR(MAX) = N'';
+    DECLARE @CountSql NVARCHAR(MAX);
+    DECLARE @PageSql NVARCHAR(MAX);
+    DECLARE @Offset INT;
+    DECLARE @PageCount INT;
+    DECLARE @Item NVARCHAR(MAX);
+    DECLARE @Part NVARCHAR(MAX);
+    DECLARE @Pos INT;
+    DECLARE @Direction NVARCHAR(4);
 
-	SET @SortExpression = LTRIM(RTRIM(@SortExpression))
-	SET @SortDirection = UPPER(LTRIM(RTRIM(@SortDirection)))
-	
-	--DECLARE @TimeDiff datetime
-	--不返回计数（表示受Transact-SQL 语句影响的行数）
-	SET NOCOUNT ON
-	--SELECT @TimeDiff=getdate() --记录时间
-	
-	-- 这里是计算整体记录行数
-	IF @WhereConditional != ''
-	BEGIN
-	  SET @SQLRowCount = 'SELECT @RecordCount=COUNT(*) FROM ' + @TableName + ' WHERE ' + @WhereConditional
-	END
-	ELSE
-	BEGIN
-	  SET @SQLRowCount = 'SELECT @RecordCount=COUNT(*) FROM ' + @TableName
-	END
+    -- 防止 @PageSize = 0 除零及负数分页
+    IF @PageSize IS NULL OR @PageSize <= 0
+    BEGIN
+        RAISERROR(N'GetRecordByPage: @PageSize must be greater than 0.', 16, 1);
+        RETURN;
+    END
+    IF @PageNo IS NULL OR @PageNo < 1
+        SET @PageNo = 1;
 
-	--输出参数为总记录数
-	EXEC sp_executesql @SQLRowCount, N'@RecordCount INT OUT', @RecordCount OUT
-	
-	-- 这里是控制页数最多少
-	SET @PageCount = @RecordCount / @PageSize + 1
-	
-	-- 这里检查当前页的有效性
-	IF (@PageNo < 1)
-	BEGIN
-		SET @PageNo = 1
-	END
-	
-	-- 这里限制最后一页的有效性
-	IF (@PageNo > @PageCount)
-	BEGIN
-		SET @PageNo = @PageCount
-	END
-	
-	SET @BeginRow = (@PageNo - 1) * @PageSize + 1
-	SET @EndRow = @PageNo * @PageSize
-	SET @TempLimit = 'ROWS BETWEEN ' + CAST(@BeginRow AS NVARCHAR) +' AND '+CAST(@EndRow AS NVARCHAR)
-	--主查询返回结果集
-	IF @PageNo = 1
-	BEGIN
-		-- 第一页的显示效率提高
-		IF @WhereConditional != ''
-		BEGIN
-			SET @CommandText = 'SELECT TOP ' + CAST(@PageSize AS NVARCHAR) + ' ' +@SelectField+ ' FROM ' + @TableName + ' WHERE '+@WhereConditional+' ORDER BY '+@SortExpression+' '+@SortDirection
-		END
-		ELSE
-		BEGIN
-			SET @CommandText = 'SELECT TOP ' + CAST(@PageSize AS NVARCHAR) + ' ' +@SelectField+ ' FROM ' + @TableName + ' ORDER BY '+@SortExpression+' '+@SortDirection
-		END
-	END
-	ELSE
-	BEGIN
-		IF @WhereConditional != ''
-		BEGIN
-			SET @CommandText = 'SELECT * FROM (SELECT ROW_NUMBER() OVER (ORDER BY '+@SortExpression+' '+@SortDirection+') AS ROWS ,'+@SelectField+' FROM '+@TableName+' WHERE '+@WhereConditional+') AS T WHERE '+@TempLimit	
-		END
-		ELSE
-		BEGIN
-			SET @CommandText = 'SELECT * FROM (SELECT ROW_NUMBER() OVER (ORDER BY '+@SortExpression+' '+@SortDirection+') AS ROWS ,'+@SelectField+' FROM '+@TableName+') AS T WHERE '+@TempLimit	
-		END
-	END
-	--PRINT @CommandText
-	EXECUTE (@CommandText)
-	--SELECT DATEDIFF(ms,@TimeDiff,getdate()) AS 耗时
-	-- 这个是调试程序用的
-	--SELECT @CommandText
-	--INSERT INTO Temp_GetRecordByPage (CommandText) SELECT @CommandText 
-	--返回计数
-	SET NOCOUNT OFF
-	--在存储过程的头部加上SET NOCOUNT ON 这样的话，在退出存储过程的时候加上SET NOCOUNT OFF，以达到优化存储过程的目的。
+    -- 表名白名单化：仅允许 [schema.]table，逐段 QUOTENAME，杜绝标识符注入
+    SET @TableName = LTRIM(RTRIM(ISNULL(@TableName, N'')));
+    IF @TableName = N'' OR CHARINDEX(N';', @TableName) > 0 OR CHARINDEX(N'''', @TableName) > 0
+        OR CHARINDEX(N'[', @TableName) > 0 OR CHARINDEX(N']', @TableName) > 0
+        OR CHARINDEX(N' ', @TableName) > 0
+        OR PARSENAME(@TableName, 3) IS NOT NULL OR PARSENAME(@TableName, 4) IS NOT NULL
+    BEGIN
+        RAISERROR(N'GetRecordByPage: invalid @TableName.', 16, 1);
+        RETURN;
+    END
+    IF PARSENAME(@TableName, 2) IS NOT NULL
+        SET @SafeTable = QUOTENAME(PARSENAME(@TableName, 2)) + N'.' + QUOTENAME(PARSENAME(@TableName, 1));
+    ELSE
+        SET @SafeTable = QUOTENAME(PARSENAME(@TableName, 1));
+
+    -- 排序方向严格限定为 ASC/DESC
+    SET @SortDirection = UPPER(LTRIM(RTRIM(ISNULL(@SortDirection, N'DESC'))));
+    IF @SortDirection NOT IN (N'ASC', N'DESC')
+    BEGIN
+        RAISERROR(N'GetRecordByPage: invalid @SortDirection.', 16, 1);
+        RETURN;
+    END
+
+    -- 查询字段白名单化：'*' 或逗号分隔的列名，逐个 QUOTENAME
+    SET @SelectField = LTRIM(RTRIM(ISNULL(@SelectField, N'*')));
+    IF @SelectField = N'' OR @SelectField = N'*'
+        SET @SafeSelect = N'*';
+    ELSE
+    BEGIN
+        SET @SafeSelect = N'';
+        SET @Item = @SelectField + N',';
+        WHILE CHARINDEX(N',', @Item) > 0
+        BEGIN
+            SET @Pos = CHARINDEX(N',', @Item);
+            SET @SafeSelect = @SafeSelect + CASE WHEN @SafeSelect = N'' THEN N'' ELSE N', ' END
+                + QUOTENAME(LTRIM(RTRIM(SUBSTRING(@Item, 1, @Pos - 1))));
+            SET @Item = SUBSTRING(@Item, @Pos + 1, LEN(@Item) - @Pos);
+        END
+    END
+
+    -- 排序字段白名单化：兼容 'Id DESC, Name' 写法，每段独立 QUOTENAME 并校验方向
+    SET @SortExpression = LTRIM(RTRIM(ISNULL(@SortExpression, N'Id')));
+    SET @SafeOrderBy = N'';
+    SET @Item = @SortExpression + N',';
+    WHILE CHARINDEX(N',', @Item) > 0
+    BEGIN
+        SET @Pos = CHARINDEX(N',', @Item);
+        SET @Part = LTRIM(RTRIM(SUBSTRING(@Item, 1, @Pos - 1)));
+        SET @Direction = @SortDirection;
+        IF UPPER(RIGHT(@Part, 5)) = N' DESC'
+        BEGIN
+            SET @Part = LTRIM(RTRIM(LEFT(@Part, LEN(@Part) - 5)));
+            SET @Direction = N'DESC';
+        END
+        ELSE IF UPPER(RIGHT(@Part, 4)) = N' ASC'
+        BEGIN
+            SET @Part = LTRIM(RTRIM(LEFT(@Part, LEN(@Part) - 4)));
+            SET @Direction = N'ASC';
+        END
+        SET @SafeOrderBy = @SafeOrderBy + CASE WHEN @SafeOrderBy = N'' THEN N'' ELSE N', ' END
+            + QUOTENAME(@Part) + N' ' + @Direction;
+        SET @Item = SUBSTRING(@Item, @Pos + 1, LEN(@Item) - @Pos);
+    END
+
+    -- 条件文本禁止多语句与注释符；业务调用方仍应对输入值进行参数化
+    SET @WhereConditional = LTRIM(RTRIM(ISNULL(@WhereConditional, N'')));
+    IF CHARINDEX(N';', @WhereConditional) > 0 OR CHARINDEX(N'--', @WhereConditional) > 0
+        OR CHARINDEX(N'/*', @WhereConditional) > 0 OR CHARINDEX(N'*/', @WhereConditional) > 0
+    BEGIN
+        RAISERROR(N'GetRecordByPage: invalid @WhereConditional.', 16, 1);
+        RETURN;
+    END
+    IF @WhereConditional <> N''
+        SET @WhereClause = N' WHERE ' + @WhereConditional;
+
+    SET @CountSql = N'SELECT @RecordCount = COUNT(*) FROM ' + @SafeTable + @WhereClause;
+
+    BEGIN TRY
+        EXEC sp_executesql @CountSql, N'@RecordCount INT OUTPUT', @RecordCount = @RecordCount OUTPUT;
+    END TRY
+    BEGIN CATCH
+        DECLARE @ErrorMessage NVARCHAR(4000) = ERROR_MESSAGE();
+        RAISERROR(N'GetRecordByPage count failed: %s', 16, 1, @ErrorMessage);
+        RETURN;
+    END CATCH
+
+    IF @RecordCount = 0
+        RETURN;
+
+    -- 向上取整得到正确总页数，避免整除时多算一个空页
+    SET @PageCount = (@RecordCount + @PageSize - 1) / @PageSize;
+    IF @PageNo > @PageCount
+        SET @PageNo = @PageCount;
+    SET @Offset = (@PageNo - 1) * @PageSize;
+
+    -- OFFSET/FETCH 允许 SQL Server 借助有序索引提前终止扫描；
+    -- 首页与后续页列结构一致（不再额外返回 ROWS 列），并用 sp_executesql 参数化 @Offset/@PageSize
+    SET @PageSql = N'SELECT ' + @SafeSelect + N' FROM ' + @SafeTable + @WhereClause
+        + N' ORDER BY ' + @SafeOrderBy
+        + N' OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY';
+
+    EXEC sp_executesql @PageSql, N'@Offset INT, @PageSize INT', @Offset = @Offset, @PageSize = @PageSize;
 END
 GO
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'主键' , @level0type=N'SCHEMA',@level0name=N'dbo', @level1type=N'TABLE',@level1name=N'BaseSequence', @level2type=N'COLUMN',@level2name=N'Id'

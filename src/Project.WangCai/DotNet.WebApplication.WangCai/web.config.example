@@ -69,7 +69,7 @@
     <httpRuntime maxRequestLength="521000" requestValidationMode="2.0" useFullyQualifiedRedirectUrl="true" executionTimeout="36000" />
     <!--executionTimeout="36000" 最长1小时-->
     <customErrors mode="Off" />
-    <compilation debug="true" targetFramework="4.6.2">
+    <compilation debug="false" targetFramework="4.6.2">
       <assemblies>
         <add assembly="System.Transactions, Version=4.0.0.0, Culture=neutral, PublicKeyToken=B77A5C561934E089" />
         <add assembly="System.Web.DataVisualization, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31BF3856AD364E35" />
