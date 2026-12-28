@@ -17,8 +17,8 @@
     <add key="cors:allowedMethods" value="*" />
     <add key="UserCenterDbConnection" value="Data Source=127.0.0.1;Initial Catalog=UserCenter5_WangCai;User Id =sa; Password=YOUR_DB_PASSWORD; Connect Timeout = 10" />
     <add key="BusinessDbConnection" value="Data Source=127.0.0.1;Initial Catalog=Business_WangCai;User Id = sa; Password=YOUR_DB_PASSWORD; Connect Timeout = 10" />
-    <!--记录登录日志-->
-    <add key="RecordLogonLog" value="true" />
+    <!--记录登录日志（默认关闭，避免登录高峰同步写盘）-->
+    <add key="RecordLogonLog" value="false" />
     <add key="CheckPasswordStrength" value="false" />
     <add key="PasswordErrorLockLimit" value="5" />
     <add key="PasswordErrorLockCycle" value="5" />
@@ -26,10 +26,10 @@
     <add key="RecordLog" value="false" />
     <!--记录服务调用日志-->
     <add key="LogException" value="true" />
-    <!--跟踪记录SQL-->
-    <add key="LogSql" value="true" />
-    <!--记录Cache日志-->
-    <add key="LogCache" value="true" />
+    <!--跟踪记录SQL（默认关闭，排查性能问题时临时开启）-->
+    <add key="LogSql" value="false" />
+    <!--记录Cache日志（每次缓存读取都会同步写盘，生产务必关闭）-->
+    <add key="LogCache" value="false" />
     <!--是否登记到 Windows 系统异常中-->
     <add key="EventLog" value="false" />
     <add key="SystemCode" value="Business" />
@@ -57,7 +57,8 @@
     <add key="LdapDomain" value="your-domain" />
     <add key="IsProduction" value="True" />
     <!--WebApi相关开始-->
-    <add key="WebApiMonitorEnabled" value="True" />
+    <!--全量请求监控会记录每个请求的完整日志，生产默认关闭，仅保留慢请求监控-->
+    <add key="WebApiMonitorEnabled" value="False" />
     <add key="WebApiSlowMonitorEnabled" value="True" />
     <add key="WebApiSlowResponseMilliseconds" value="1000" />
     <!--WebApi相关结束-->

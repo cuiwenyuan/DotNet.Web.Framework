@@ -23,20 +23,20 @@
     <add key="ServicePassword" value="YOUR_SERVICE_PASSWORD" />
     <add key="WebHost" value="127.0.0.1" />
     <add key="RedisEnabled" value="false" />
-    <!--记录登录日志-->
-    <add key="RecordLogonLog" value="true" />
+    <!--记录登录日志（默认关闭，避免登录高峰同步写盘）-->
+    <add key="RecordLogonLog" value="false" />
     <add key="OnlineTimeout" value="4800" />
     <add key="CheckPasswordStrength" value="false" />
     <add key="PasswordErrorLockLimit" value="5" />
     <add key="PasswordErrorLockCycle" value="3" />
-    <!--记录服务调用日志-->
-    <add key="RecordLog" value="true" />
-    <!--记录服务调用日志-->
+    <!--记录服务调用日志（默认关闭，避免每次请求同步写盘）-->
+    <add key="RecordLog" value="false" />
+    <!--记录异常日志（低频，保留开启）-->
     <add key="LogException" value="true" />
-    <!--跟踪记录SQL-->
-    <add key="LogSql" value="true" />
-    <!--记录Cache日志-->
-    <add key="LogCache" value="true" />
+    <!--跟踪记录SQL（默认关闭，排查性能问题时临时开启）-->
+    <add key="LogSql" value="false" />
+    <!--记录Cache日志（每次缓存读取都会同步写盘，生产务必关闭）-->
+    <add key="LogCache" value="false" />
     <!--是否登记到 Windows 系统异常中-->
     <add key="EventLog" value="false" />
     <add key="ChartImageHandler" value="storage=file;timeout=20;" />
