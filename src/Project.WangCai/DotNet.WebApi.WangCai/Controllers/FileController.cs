@@ -86,6 +86,12 @@ namespace DotNet.WebApi.Controllers
                 baseResult.StatusCode = "非法参数：subFolder";
                 baseResult.StatusMessage = "请提供子目录";
             }
+            else if (!IsSafeSubFolder(subFolder))
+            {
+                isValid = false;
+                baseResult.StatusCode = "非法参数：subFolder";
+                baseResult.StatusMessage = "子目录名称不合法";
+            }
 
             if (file == null)
             {
@@ -180,6 +186,82 @@ namespace DotNet.WebApi.Controllers
         private int _attachsize = 0;
         private int _videosize = 0;
         private int _imgsize = 0;
+        /// <summary>
+        /// 校验子目录：仅允许字母/数字/中文/下划线/短横线，并支持用 '/' 分隔的多级目录；禁止 '.'、'..'、反斜杠与盘符
+        /// </summary>
+        /// <param name="subFolder">子目录名称</param>
+        private static bool IsSafeSubFolder(string subFolder)
+        {
+            if (string.IsNullOrWhiteSpace(subFolder))
+            {
+                return false;
+            }
+            if (subFolder.IndexOf('\0') >= 0 || subFolder.Contains("\\") || subFolder.Contains(":") || subFolder.StartsWith("/"))
+            {
+                return false;
+            }
+            var segments = subFolder.Split('/');
+            foreach (var segment in segments)
+            {
+                if (string.IsNullOrEmpty(segment) || segment == "." || segment == "..")
+                {
+                    return false;
+                }
+                foreach (var ch in segment)
+                {
+                    if (!(char.IsLetterOrDigit(ch) || ch == '_' || ch == '-'))
+                    {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// 校验待删除/访问的相对文件路径必须位于 UploadFiles 上传根目录内，且不含路径穿越字符
+        /// </summary>
+        /// <param name="filePath">相对路径（如 /UploadFiles/Photo/xxx.jpg）</param>
+        private static bool IsSafeUploadFilePath(string filePath)
+        {
+            if (string.IsNullOrWhiteSpace(filePath))
+            {
+                return false;
+            }
+            if (filePath.IndexOf('\0') >= 0 || filePath.Contains("..") || filePath.Contains("\\"))
+            {
+                return false;
+            }
+            var relativePath = filePath;
+            if (relativePath.StartsWith("~", StringComparison.Ordinal))
+            {
+                relativePath = relativePath.Substring(1);
+            }
+            if (!relativePath.StartsWith("/", StringComparison.Ordinal))
+            {
+                relativePath = "/" + relativePath;
+            }
+            if (!relativePath.StartsWith("/UploadFiles/", StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+            try
+            {
+                var root = HttpContext.Current.Server.MapPath("~/UploadFiles");
+                if (string.IsNullOrEmpty(root))
+                {
+                    return false;
+                }
+                var rootFull = Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+                var full = Path.GetFullPath(HttpContext.Current.Server.MapPath("~" + relativePath));
+                return full.StartsWith(rootFull, StringComparison.OrdinalIgnoreCase);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         /// <summary>
         /// 返回上传目录相对路径
         /// </summary>
@@ -374,6 +456,12 @@ namespace DotNet.WebApi.Controllers
                 baseResult.StatusCode = "非法参数：subFolder";
                 baseResult.StatusMessage = "请提供子目录";
             }
+            else if (!IsSafeSubFolder(subFolder))
+            {
+                isValid = false;
+                baseResult.StatusCode = "非法参数：subFolder";
+                baseResult.StatusMessage = "子目录名称不合法";
+            }
 
             if (file == null)
             {
@@ -458,8 +546,14 @@ namespace DotNet.WebApi.Controllers
             if (filePath.IsNullOrEmpty())
             {
                 isValid = false;
-                baseResult.StatusCode = "非法参数：subFolder";
-                baseResult.StatusMessage = "请提供子目录";
+                baseResult.StatusCode = "非法参数：filePath";
+                baseResult.StatusMessage = "请提供文件路径";
+            }
+            else if (!IsSafeUploadFilePath(filePath))
+            {
+                isValid = false;
+                baseResult.StatusCode = "非法参数：filePath";
+                baseResult.StatusMessage = "文件路径不合法";
             }
 
             if (isValid)
@@ -481,7 +575,7 @@ namespace DotNet.WebApi.Controllers
                 {
                     baseResult.Status = false;
                     baseResult.StatusCode = Status.Error.ToString();
-                    baseResult.StatusMessage = "文件超过限制的大小！！";
+                    baseResult.StatusMessage = "只允许删除图片文件！";
                 }
                 else
                 {
@@ -553,6 +647,12 @@ namespace DotNet.WebApi.Controllers
                 isValid = false;
                 baseResult.StatusCode = "非法参数：subFolder";
                 baseResult.StatusMessage = "请提供子目录";
+            }
+            else if (!IsSafeSubFolder(subFolder))
+            {
+                isValid = false;
+                baseResult.StatusCode = "非法参数：subFolder";
+                baseResult.StatusMessage = "子目录名称不合法";
             }
 
             var base64String = base64Object["base64String"].ToObject<string>();

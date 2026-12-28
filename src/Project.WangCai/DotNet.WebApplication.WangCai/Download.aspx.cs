@@ -76,8 +76,99 @@ public partial class Download : BasePage
         // 从服务器下载文件
         if (!_filePath.IsNullOrEmpty())
         {
-            DownloadFile(_filePath, _fileType);
+            // 安全修复：仅允许下载 UploadFiles 目录下的文件，防止路径穿越读取任意文件
+            var fullPath = ResolveAllowedFilePath(_filePath);
+            if (fullPath.IsNullOrEmpty())
+            {
+                Response.StatusCode = 404;
+                Response.End();
+                return;
+            }
+            if (!IsAllowedFileType(_fileType))
+            {
+                _fileType = "application/octet-stream";
+            }
+            DownloadFile(fullPath, _fileType);
         }
+    }
+    #endregion
+
+    #region 文件路径与类型安全校验
+    /// <summary>
+    /// 解析并校验下载路径：必须位于 ~/UploadFiles 下，禁止路径穿越与危险脚本/配置文件扩展名
+    /// </summary>
+    private string ResolveAllowedFilePath(string filePath)
+    {
+        if (string.IsNullOrWhiteSpace(filePath) || filePath.IndexOf('\0') >= 0 || filePath.Contains("..") || filePath.Contains("\\"))
+        {
+            return null;
+        }
+        var relativePath = filePath;
+        if (relativePath.StartsWith("~", StringComparison.Ordinal))
+        {
+            relativePath = relativePath.Substring(1);
+        }
+        if (!relativePath.StartsWith("/", StringComparison.Ordinal))
+        {
+            relativePath = "/" + relativePath;
+        }
+        if (!relativePath.StartsWith("/UploadFiles/", StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+        try
+        {
+            var root = Server.MapPath("~/UploadFiles");
+            if (root.IsNullOrEmpty())
+            {
+                return null;
+            }
+            var rootFull = Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            var fullPath = Path.GetFullPath(Server.MapPath("~" + relativePath));
+            if (!fullPath.StartsWith(rootFull, StringComparison.OrdinalIgnoreCase))
+            {
+                return null;
+            }
+            var ext = Path.GetExtension(fullPath).ToLowerInvariant();
+            var blocked = new[] { ".config", ".aspx", ".ashx", ".asmx", ".asp", ".asa", ".asax", ".php", ".jsp", ".cs", ".dll", ".exe" };
+            foreach (var item in blocked)
+            {
+                if (ext == item)
+                {
+                    return null;
+                }
+            }
+            return File.Exists(fullPath) ? fullPath : null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// 仅允许常见安全 MIME 类型，其余统一降级为 application/octet-stream
+    /// </summary>
+    private static bool IsAllowedFileType(string fileType)
+    {
+        if (string.IsNullOrWhiteSpace(fileType))
+        {
+            return false;
+        }
+        var allowed = new[]
+        {
+            "application/ms-excel", "application/vnd.ms-excel", "application/octet-stream",
+            "application/pdf", "application/zip", "text/plain", "text/csv",
+            "image/jpeg", "image/png", "image/gif", "image/bmp"
+        };
+        foreach (var item in allowed)
+        {
+            if (string.Equals(item, fileType.Trim(), StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+        return false;
     }
     #endregion
 

@@ -72,6 +72,12 @@ namespace DotNet.WebApplication.Tools
             }
             //子文件夹
             var subFolder = RequestUtil.GetString("SubFolder");
+            if (!IsSafeSubFolder(subFolder))
+            {
+                context.Response.Write(new AshxResult().Fail("子目录名称不合法！"));
+                context.Response.End();
+                return;
+            }
             var webUpload = new WebUpload();
             var msg = webUpload.FileSaveAs(upfile, subFolder, isthumbnail, iswater);
             //删除已存在的旧文件，旧文件不为空且应是上传文件，防止跨目录删除
@@ -109,6 +115,18 @@ namespace DotNet.WebApplication.Tools
         {
             //子目录
             var subFolder = RequestUtil.GetString("SubFolder");
+            if (!IsSafeSubFolder(subFolder))
+            {
+                var invalidSubFolder = new Dictionary<string, object>
+                {
+                    { "status", 0 },
+                    { "message", "子目录名称不合法！" },
+                    { "msg", "子目录名称不合法！" }
+                };
+                context.Response.Write(JsonUtil.ObjectToJson(invalidSubFolder));
+                context.Response.End();
+                return;
+            }
             //Base64
             var fileString = RequestUtil.GetString("FileString");
             //文件大小
@@ -202,6 +220,11 @@ namespace DotNet.WebApplication.Tools
             }
             //子文件夹
             var subFolder = RequestUtil.GetString("SubFolder");
+            if (!IsSafeSubFolder(subFolder))
+            {
+                ShowError(context, "子目录名称不合法！");
+                return;
+            }
             var webUpload = new WebUpload();
             var remsg = webUpload.FileSaveAs(imgFile, subFolder, false, iswater);
             var dic = JsonUtil.DataRowFromJson(remsg);
@@ -261,6 +284,12 @@ namespace DotNet.WebApplication.Tools
 
             //子文件夹
             var subFolder = RequestUtil.GetString("SubFolder");
+            if (!IsSafeSubFolder(subFolder))
+            {
+                context.Response.Write("Access is not allowed.");
+                context.Response.End();
+                return;
+            }
             if (!subFolder.IsNullOrEmpty())
             {
                 rootPath = _webpath + _filepath + "/" + subFolder + "/";
@@ -302,7 +331,7 @@ namespace DotNet.WebApplication.Tools
             order = order.IsNullOrEmpty() ? "" : order.ToLower();
 
             //不允许使用..移动到上一级目录
-            if (Regex.IsMatch(path, @"\.\."))
+            if (Regex.IsMatch(path, @"\.\.") || path.IndexOf('\\') >= 0)
             {
                 context.Response.Write("Access is not allowed.");
                 context.Response.End();
@@ -311,6 +340,12 @@ namespace DotNet.WebApplication.Tools
             if (path != "" && !path.EndsWith("/"))
             {
                 context.Response.Write("Parameter is not valid.");
+                context.Response.End();
+            }
+            //安全修复：解析后的实际目录必须位于上传根目录内（防止通过 path/subFolder 逃逸）
+            if (!IsUnderUploadRoot(currentPath))
+            {
+                context.Response.Write("Access is not allowed.");
                 context.Response.End();
             }
             //目录不存在或不是目录
@@ -378,6 +413,60 @@ namespace DotNet.WebApplication.Tools
             context.Response.Write(JsonUtil.ObjectToJson(result));
             context.Response.End();
         }
+
+        #region 路径安全校验
+        /// <summary>
+        /// 校验子目录：仅允许字母/数字/中文/下划线/短横线，支持 '/' 分隔的多级目录，禁止 '.'、'..'、反斜杠与盘符
+        /// </summary>
+        private static bool IsSafeSubFolder(string subFolder)
+        {
+            if (string.IsNullOrEmpty(subFolder))
+            {
+                return true;
+            }
+            if (subFolder.IndexOf('\0') >= 0 || subFolder.Contains("\\") || subFolder.Contains(":") || subFolder.StartsWith("/"))
+            {
+                return false;
+            }
+            var segments = subFolder.Split('/');
+            foreach (var segment in segments)
+            {
+                if (string.IsNullOrEmpty(segment) || segment == "." || segment == "..")
+                {
+                    return false;
+                }
+                foreach (var ch in segment)
+                {
+                    if (!(char.IsLetterOrDigit(ch) || ch == '_' || ch == '-'))
+                    {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// 校验给定物理路径必须位于 ~/UploadFiles 上传根目录内
+        /// </summary>
+        private static bool IsUnderUploadRoot(string fullPath)
+        {
+            try
+            {
+                var root = HttpContext.Current.Server.MapPath("~/UploadFiles");
+                if (root.IsNullOrEmpty())
+                {
+                    return false;
+                }
+                var rootFull = Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+                return Path.GetFullPath(fullPath).StartsWith(rootFull, StringComparison.OrdinalIgnoreCase);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+        #endregion
 
         #region Helper
         public class NameSorter : IComparer
