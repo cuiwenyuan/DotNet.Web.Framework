@@ -88,31 +88,43 @@ public partial class MetadataTableShowCode : BasePage
 
             if (entity.GroupName != null)
             {
-                lblGroupName.Text = entity.GroupName.Replace("\r\n", "<br />");
+                lblGroupName.Text = EncodeHtml(entity.GroupName);
             }
 
             if (entity.TableName != null)
             {
-                lblTableName.Text = entity.TableName.Replace("\r\n", "<br />");
+                lblTableName.Text = EncodeHtml(entity.TableName);
             }
 
             if (entity.TableDescription != null)
             {
-                lblTableDescription.Text = entity.TableDescription.Replace("\r\n", "<br />");
+                lblTableDescription.Text = EncodeHtml(entity.TableDescription);
             }
 
             if (entity.TableChineseDescription != null)
             {
-                lblTableChineseDescription.Text = entity.TableChineseDescription.Replace("\r\n", "<br />");
+                lblTableChineseDescription.Text = EncodeHtml(entity.TableChineseDescription);
             }
 
             if (entity.Description != null)
             {
-                lblDescription.Text = entity.Description.Replace("\r\n", "<br />");
+                lblDescription.Text = EncodeHtml(entity.Description);
             }
 
-            lblSelectSql.Text = new MetadataColumnManager(UserInfo).GenerateSelectSql(entity.Id.ToString());
+            lblSelectSql.Text = EncodeHtml(new MetadataColumnManager(UserInfo).GenerateSelectSql(entity.Id.ToString()));
         }
+    }
+
+    /// <summary>
+    /// HTML 编码后再把换行转为 br，防止存储型 XSS
+    /// </summary>
+    private static string EncodeHtml(string value)
+    {
+        if (value == null)
+        {
+            return string.Empty;
+        }
+        return System.Web.HttpUtility.HtmlEncode(value).Replace("\r\n", "<br />").Replace("\n", "<br />");
     }
     #endregion
 

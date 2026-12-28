@@ -8,6 +8,7 @@ using System;
 using System.Data;
 using System.Data.Common;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace DotNet.Business
 {
@@ -126,31 +127,30 @@ namespace DotNet.Business
                 {
                     sql.AppendLine(",");
                 }
-                if (column.PropertyName.IsNullOrEmpty())
+                sql.Append(" " + QuoteIdentifier(column.ColumnName));
+                if (!column.PropertyName.IsNullOrEmpty())
                 {
-                    sql.Append(" " + column.ColumnName);
-                }
-                else
-                {
-                    sql.Append(" " + column.ColumnName + " AS " + column.ColumnName + "");
+                    sql.Append(" AS " + QuoteIdentifier(column.PropertyName));
                 }
             }
-            sql.AppendLine(" FROM " + entity.TableName);
-            sql.AppendLine(" WHERE ");
-            isFirst = true;
-            foreach (var column in columns)
+            sql.AppendLine(" FROM " + QuoteIdentifier(entity.TableName));
+            // 主键条件：仅对主键列生成等值条件，避免原先把所有列 AND 等于属性名的错误 SQL
+            var primaryKey = columns.FirstOrDefault(column => column.IsPrimaryKey == 1)
+                             ?? columns.FirstOrDefault(column => column.ColumnName.Equals("Id", StringComparison.OrdinalIgnoreCase));
+            if (primaryKey != null)
             {
-                if (isFirst)
-                {
-                    isFirst = false;
-                }
-                else
-                {
-                    sql.AppendLine(" AND");
-                }
-                sql.Append(" " + column.ColumnName + " = '" + column.PropertyName + "'");
+                sql.AppendLine(" WHERE ");
+                sql.Append(" " + QuoteIdentifier(primaryKey.ColumnName) + " = @Id");
             }
             return sql.Return();
+        }
+
+        /// <summary>
+        /// SQL 标识符转义（用 [] 包裹并转义内部的 ]）
+        /// </summary>
+        private static string QuoteIdentifier(string identifier)
+        {
+            return "[" + (identifier ?? string.Empty).Replace("]", "]]") + "]";
         }
         #endregion
 
@@ -163,45 +163,126 @@ namespace DotNet.Business
             {
                 return string.Empty;
             }
-            var sql = PoolUtil.StringBuilder.Get();
             var columns = GetDataTableByPage(string.Empty, string.Empty, UserInfo.Id, string.Empty, string.Empty, string.Empty, out var recordCount, 1, 9999, showDeleted: false, showDisabled: false, tableId: tableId).ToList<MetadataColumnEntity>();
-            sql.AppendLine("SELECT ");
-            var isFirst = true;
+            var className = GetEntityClassName(entity.TableName);
+            var code = PoolUtil.StringBuilder.Get();
+            code.AppendLine("using System;");
+            code.AppendLine();
+            code.AppendLine("namespace DotNet.Model");
+            code.AppendLine("{");
+            code.AppendLine("    /// <summary>");
+            code.AppendLine("    /// " + EscapeXmlComment(entity.TableDescription));
+            if (!entity.TableChineseDescription.IsNullOrEmpty())
+            {
+                code.AppendLine("    /// " + EscapeXmlComment(entity.TableChineseDescription));
+            }
+            code.AppendLine("    /// </summary>");
+            code.AppendLine("    public class " + className);
+            code.AppendLine("    {");
             foreach (var column in columns)
             {
-                if (isFirst)
-                {
-                    isFirst = false;
-                }
-                else
-                {
-                    sql.AppendLine(",");
-                }
-                if (column.PropertyName.IsNullOrEmpty())
-                {
-                    sql.Append(" " + column.ColumnName);
-                }
-                else
-                {
-                    sql.Append(" " + column.ColumnName + " AS " + column.ColumnName + "");
-                }
+                var propertyName = column.PropertyName.IsNullOrEmpty() ? column.ColumnName : column.PropertyName;
+                propertyName = ToCSharpIdentifier(propertyName);
+                var description = column.ColumnDescription.IsNullOrEmpty() ? column.PropertyDescription : column.ColumnDescription;
+                code.AppendLine("        /// <summary>");
+                code.AppendLine("        /// " + EscapeXmlComment(description));
+                code.AppendLine("        /// </summary>");
+                code.AppendLine("        public " + GetCSharpType(column.DataType, column.AllowNull) + " " + propertyName + " { get; set; }");
             }
-            sql.AppendLine(" FROM " + entity.TableName);
-            sql.AppendLine(" WHERE ");
-            isFirst = true;
-            foreach (var column in columns)
+            code.AppendLine("    }");
+            code.AppendLine("}");
+            return code.Return();
+        }
+
+        private static string GetEntityClassName(string tableName)
+        {
+            var name = ToCSharpIdentifier(tableName);
+            if (name.IsNullOrEmpty())
             {
-                if (isFirst)
-                {
-                    isFirst = false;
-                }
-                else
-                {
-                    sql.AppendLine(" AND");
-                }
-                sql.Append(" " + column.ColumnName + " = '" + column.PropertyName + "'");
+                name = "Table";
             }
-            return sql.Return();
+            return name + "Entity";
+        }
+
+        /// <summary>
+        /// 将数据库标识符转换为合法的 C# 标识符
+        /// </summary>
+        private static string ToCSharpIdentifier(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                return string.Empty;
+            }
+            var sb = PoolUtil.StringBuilder.Get();
+            var value = name.Trim();
+            for (var i = 0; i < value.Length; i++)
+            {
+                var ch = value[i];
+                if (char.IsLetterOrDigit(ch) || ch == '_')
+                {
+                    sb.Append(i == 0 && char.IsDigit(ch) ? "_" + ch : ch.ToString());
+                }
+            }
+            return sb.Return();
+        }
+
+        private static string EscapeXmlComment(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                return string.Empty;
+            }
+            return value.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;").Replace("\r", " ").Replace("\n", " ");
+        }
+
+        private static string GetCSharpType(string dataType, int allowNull)
+        {
+            var type = (dataType ?? string.Empty).ToLowerInvariant();
+            string result;
+            var isValueType = true;
+            if (type.Contains("bigint"))
+            {
+                result = "long";
+            }
+            else if (type.Contains("int") || type.Contains("smallint") || type.Contains("tinyint"))
+            {
+                result = "int";
+            }
+            else if (type.Contains("decimal") || type.Contains("numeric") || type.Contains("money"))
+            {
+                result = "decimal";
+            }
+            else if (type.Contains("float") || type.Contains("real"))
+            {
+                result = "double";
+            }
+            else if (type.Contains("bit") || type.Contains("bool"))
+            {
+                result = "bool";
+            }
+            else if (type.Contains("date") || type.Contains("time"))
+            {
+                result = "DateTime";
+            }
+            else if (type.Contains("uniqueidentifier"))
+            {
+                result = "Guid";
+            }
+            else if (type.Contains("binary") || type.Contains("image") || type.Contains("rowversion"))
+            {
+                result = "byte[]";
+                isValueType = false;
+            }
+            else
+            {
+                result = "string";
+                isValueType = false;
+            }
+            if (allowNull == 1 && isValueType)
+            {
+                result += "?";
+            }
+            return result;
         }
         #endregion
     }
