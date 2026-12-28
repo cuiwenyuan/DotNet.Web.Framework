@@ -63,12 +63,13 @@
       </system.Web>
   -->
   <system.web>
-    <!--全局级别ValidateRequest-->
-    <pages validateRequest="false" controlRenderingCompatibilityVersion="4.0" />
+    <!--全局级别ValidateRequest：默认开启请求验证防止 XSS；确需接收富文本的单个控件可用 ValidateRequestMode="Disabled" 局部放开-->
+    <pages validateRequest="true" controlRenderingCompatibilityVersion="4.0" />
     <sessionState mode="InProc" cookieless="UseCookies" timeout="480" />
-    <httpRuntime maxRequestLength="521000" requestValidationMode="2.0" useFullyQualifiedRedirectUrl="true" executionTimeout="36000" />
-    <!--executionTimeout="36000" 最长1小时-->
-    <customErrors mode="Off" />
+    <!--上传大小限制 100MB，超时 10 分钟；按业务需要调整，避免 500MB/10 小时的过大配置放大 DoS 风险-->
+    <httpRuntime maxRequestLength="102400" useFullyQualifiedRedirectUrl="true" executionTimeout="600" targetFramework="4.6.2" />
+    <!--生产环境不向客户端输出详细异常堆栈-->
+    <customErrors mode="On" />
     <compilation debug="false" targetFramework="4.6.2">
       <assemblies>
         <add assembly="System.Transactions, Version=4.0.0.0, Culture=neutral, PublicKeyToken=B77A5C561934E089" />
@@ -83,7 +84,7 @@
   <system.webServer>
     <security>
       <requestFiltering>
-        <requestLimits maxAllowedContentLength="1048576000" />
+        <requestLimits maxAllowedContentLength="104857600" />
       </requestFiltering>
     </security>
     <directoryBrowse enabled="false" showFlags="Date, Time, Size, Extension, LongDate" />

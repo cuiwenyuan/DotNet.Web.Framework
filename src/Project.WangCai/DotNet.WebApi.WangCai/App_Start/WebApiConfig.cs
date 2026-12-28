@@ -36,14 +36,38 @@ namespace DotNet.WebApi
             }
 
             //跨域配置
-            var allowedOrigin = ConfigurationManager.AppSettings["cors:allowedOrigin"];
-            var allowedHeaders = ConfigurationManager.AppSettings["cors:allowedHeaders"];
-            var allowedMethods = ConfigurationManager.AppSettings["cors:allowedMethods"];
-            var eca = new EnableCorsAttribute(allowedOrigin, allowedHeaders, allowedMethods)
+            var allowedOrigin = (ConfigurationManager.AppSettings["cors:allowedOrigin"] ?? string.Empty).Trim();
+            var allowedHeaders = (ConfigurationManager.AppSettings["cors:allowedHeaders"] ?? string.Empty).Trim();
+            var allowedMethods = (ConfigurationManager.AppSettings["cors:allowedMethods"] ?? string.Empty).Trim();
+            if (!string.IsNullOrWhiteSpace(allowedOrigin))
             {
-                SupportsCredentials = true
-            };
-            config.EnableCors(eca);
+                if (allowedOrigin == "*")
+                {
+                    // 浏览器规范不允许通配符来源与凭据同时使用：通配符场景降级为不带凭据的公开 CORS
+                    config.EnableCors(new EnableCorsAttribute("*",
+                        string.IsNullOrWhiteSpace(allowedHeaders) ? "*" : allowedHeaders,
+                        string.IsNullOrWhiteSpace(allowedMethods) ? "*" : allowedMethods)
+                    {
+                        SupportsCredentials = false
+                    });
+                }
+                else
+                {
+                    // 显式来源白名单：携带凭据时 Headers/Methods 不能用通配符，未配置时回落到应用实际使用的请求头与方法
+                    if (string.IsNullOrWhiteSpace(allowedHeaders) || allowedHeaders == "*")
+                    {
+                        allowedHeaders = "Content-Type,Authorization,appId,appKey,appSecret,userId,openId,userInfo,systemCode,permissionCode,Requested-With,X-Requested-With";
+                    }
+                    if (string.IsNullOrWhiteSpace(allowedMethods) || allowedMethods == "*")
+                    {
+                        allowedMethods = "GET,POST,PUT,DELETE,PATCH,OPTIONS";
+                    }
+                    config.EnableCors(new EnableCorsAttribute(allowedOrigin, allowedHeaders, allowedMethods)
+                    {
+                        SupportsCredentials = true
+                    });
+                }
+            }
 
             // Web API routes
             config.MapHttpAttributeRoutes();
