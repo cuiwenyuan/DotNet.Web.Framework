@@ -20,6 +20,11 @@ namespace DotNet.WebApplication.Tools
         //当前用户
         CurrentUserInfo _currentUserInfo = null;
 
+        //在线用户过期清理节流，避免登录高峰每次都全量扫描在线表
+        private static readonly object CheckOnlineLock = new object();
+        private static DateTime _lastCheckOnlineTime = DateTime.MinValue;
+        private const int CheckOnlineIntervalMinutes = 1;
+
         public void ProcessRequest(HttpContext context)
         {
             if (Business.WebUtil.UserIsLogon())
@@ -347,16 +352,25 @@ namespace DotNet.WebApplication.Tools
             {
                 bool.TryParse(RequestUtil.GetString("persistCookie"), out isPersistCookie);
             }
-            var userLogonManager = new BaseUserLogonManager(_currentUserInfo);
-            try
+            // 仅在开启 CheckOnline 时按节流间隔清理过期在线用户，避免每次登录都全量扫描在线表
+            if (BaseSystemInfo.CheckOnline)
             {
-                //检查所有在线用户状态，并踢掉过期在线用户
-                userLogonManager.CheckOnline();
-            }
-            catch (Exception ex)
-            {
-                //写异常日志
-                LogUtil.WriteException(ex);
+                lock (CheckOnlineLock)
+                {
+                    if ((DateTime.Now - _lastCheckOnlineTime).TotalMinutes >= CheckOnlineIntervalMinutes)
+                    {
+                        _lastCheckOnlineTime = DateTime.Now;
+                        try
+                        {
+                            new BaseUserLogonManager(_currentUserInfo).CheckOnline();
+                        }
+                        catch (Exception ex)
+                        {
+                            //写异常日志
+                            LogUtil.WriteException(ex);
+                        }
+                    }
+                }
             }
 
             try

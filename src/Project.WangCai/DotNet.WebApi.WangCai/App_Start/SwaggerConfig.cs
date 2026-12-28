@@ -1,7 +1,9 @@
+using System.Collections.Concurrent;
 using System.Web.Http;
 using WebActivatorEx;
 using DotNet.WebApi;
 using Swashbuckle.Application;
+using Swashbuckle.Swagger;
 using System.Linq;
 
 [assembly: PreApplicationStartMethod(typeof(SwaggerConfig), "Register")]
@@ -117,7 +119,7 @@ namespace DotNet.WebApi
                         if (System.IO.File.Exists(xmlFile))
                         {
                             c.IncludeXmlComments(xmlFile);
-                            //»ñÈ¡Controller¿ØÖÆÆ÷µÄÃèÊö
+                            //ï¿½ï¿½È¡Controllerï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
                             c.CustomProvider((defaultProvider) => new SwaggerControllerDescProvider(defaultProvider, xmlFile));
 
                         }
@@ -193,7 +195,11 @@ namespace DotNet.WebApi
                         // Wrap the default SwaggerGenerator with additional behavior (e.g. caching) or provide an
                         // alternative implementation for ISwaggerProvider with the CustomProvider option.
                         //
-                        //c.CustomProvider((defaultProvider) => new CachingSwaggerProvider(defaultProvider));
+                        // ç”Ÿäº§ç¯å¢ƒç¼“å­˜ Swagger æ–‡æ¡£ï¼Œé¿å…æ¯æ¬¡è¯·æ±‚ swagger.json é‡æ–°åå°„å…¨éƒ¨ APIï¼›å¼€å‘ç¯å¢ƒä¿æŒå®æ—¶ç”Ÿæˆ
+                        if (DotNet.Util.BaseSystemInfo.IsProduction)
+                        {
+                            c.CustomProvider((defaultProvider) => new CachingSwaggerProvider(defaultProvider));
+                        }
                         c.OperationFilter<GlobalHttpHeaderFilter>();
                     })
                 .EnableSwaggerUi(c =>
@@ -214,7 +220,7 @@ namespace DotNet.WebApi
                         // "Logical Name" is passed to the method as shown above.
                         //
                         //c.InjectJavaScript(thisAssembly, "Swashbuckle.Dummy.SwaggerExtensions.testScript1.js");
-                        //Â·¾¶¹æÔò£¬ÏîÄ¿ÃüÃû¿Õ¼ä.ÎÄ¼ş¼ĞÃû³Æ.jsÎÄ¼şÃû³Æ
+                        //Â·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¿ï¿½ï¿½ï¿½ï¿½ï¿½Õ¼ï¿½.ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½.jsï¿½Ä¼ï¿½ï¿½ï¿½ï¿½ï¿½
                         c.InjectJavaScript(thisAssembly, "DotNet.WebApi.Scripts.swagger_cn.js");
                         // The swagger-ui renders boolean data types as a dropdown. By default, it provides "true" and "false"
                         // strings as the possible choices. You can use this option to change these to something else,
@@ -270,6 +276,28 @@ namespace DotNet.WebApi
                         //
                         //c.EnableApiKeySupport("apiKey", "header");
                     });
+        }
+    }
+
+    /// <summary>
+    /// ç¼“å­˜ Swagger æ–‡æ¡£ï¼ŒæŒ‰ rootUrl + apiVersion ç¼“å­˜ï¼Œé¿å…æ¯æ¬¡è¯·æ±‚é‡å¤åå°„ç”Ÿæˆ
+    /// </summary>
+    public class CachingSwaggerProvider : ISwaggerProvider
+    {
+        private static readonly ConcurrentDictionary<string, SwaggerDocument> DocumentCache =
+            new ConcurrentDictionary<string, SwaggerDocument>();
+
+        private readonly ISwaggerProvider _defaultProvider;
+
+        public CachingSwaggerProvider(ISwaggerProvider defaultProvider)
+        {
+            _defaultProvider = defaultProvider;
+        }
+
+        public SwaggerDocument GetSwagger(string rootUrl, string apiVersion)
+        {
+            var cacheKey = rootUrl + "|" + apiVersion;
+            return DocumentCache.GetOrAdd(cacheKey, key => _defaultProvider.GetSwagger(rootUrl, apiVersion));
         }
     }
 }

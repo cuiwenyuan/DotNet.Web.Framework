@@ -522,6 +522,23 @@ public partial class BaseImportLadpUser : BasePage
         var recordCount = 0;
         var dtLdapUser = GetData(0, myNavigator.PageSize, out recordCount);
 
+        // 一次性加载现有用户名，避免逐行 Exists 造成的 N+1 数据库往返
+        var baseManager = new BaseManager(UserInfo, BaseUserEntity.CurrentTableName);
+        var userManager = new BaseUserManager(UserInfo, BaseUserEntity.CurrentTableName);
+        var existingUsersDataTable = baseManager.GetDataTable(new[] { BaseUserEntity.FieldUserName });
+        var seenUserNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (existingUsersDataTable != null)
+        {
+            foreach (DataRow existingRow in existingUsersDataTable.Rows)
+            {
+                var existingUserName = existingRow[BaseUserEntity.FieldUserName].ToString();
+                if (!existingUserName.IsNullOrEmpty())
+                {
+                    seenUserNames.Add(existingUserName);
+                }
+            }
+        }
+
         //筛选出不存在的用户，导入数据库
         var status = Status.Ok;
         var statusMessage = string.Empty;
@@ -529,28 +546,29 @@ public partial class BaseImportLadpUser : BasePage
         foreach (DataRow row in dtLdapUser.Rows)
         {
             // 删除用户名为空的用户
-            if (row[BaseUserEntity.FieldUserName].ToString().IsNullOrEmpty())
+            var userName = row[BaseUserEntity.FieldUserName].ToString();
+            if (userName.IsNullOrEmpty())
             {
                 continue;
             }
-            // 删除已经存在的用户
-            var parameters = new List<KeyValuePair<string, object>>();
-            parameters.Add(new KeyValuePair<string, object>(BaseUserEntity.FieldUserName,
-                row[BaseUserEntity.FieldUserName]));
-
-            if (new BaseManager(UserInfo, BaseUserEntity.CurrentTableName).Exists(parameters, null))
+            // HashSet.Add 返回 false 表示库中已存在或本批重复，一次判断替代Exists查询
+            if (!seenUserNames.Add(userName))
             {
                 continue;
             }
             var userEntity = new BaseUserEntity();
-            userEntity.UserName = row[BaseUserEntity.FieldUserName].ToString();
+            userEntity.UserName = userName;
             userEntity.RealName = row[BaseUserEntity.FieldRealName].ToString();
             userEntity.UserFrom = row[BaseUserEntity.FieldUserFrom].ToString();
             userEntity.Deleted = 0;
             userEntity.Enabled = 1;
-            new BaseUserManager(UserInfo, BaseUserEntity.CurrentTableName).CreateUser(UserInfo, userEntity, null, null, out status, out statusMessage);
+            userManager.CreateUser(UserInfo, userEntity, null, null, out status, out statusMessage);
 
-            importUserCount++;
+            // 仅统计实际创建成功的用户
+            if (status == Status.OkAdd)
+            {
+                importUserCount++;
+            }
         }
         if (status == Status.OkAdd)
         {

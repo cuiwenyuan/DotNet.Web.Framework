@@ -90,7 +90,8 @@ public partial class Download : BasePage
     {
         Page.EnableViewState = false;
         Response.Clear();
-        Response.Buffer = true;
+        // 关闭响应缓冲，配合 TransmitFile 由 IIS 直接流式传输，避免将整个文件读入进程内存
+        Response.Buffer = false;
         Response.Charset = "utf-8";
         string fileName = Path.GetFileName(filePath);
         if (Request.UserAgent != null && Request.UserAgent.ToLower().IndexOf("msie", StringComparison.OrdinalIgnoreCase) > -1)
@@ -111,10 +112,8 @@ public partial class Download : BasePage
         }
         Response.ContentEncoding = Encoding.GetEncoding("utf-8");
         Response.ContentType = fileType;
-        //服务器端（IIS）上缓存。
-        Response.WriteFile(filePath);
-        //直接将数据抛到客户端
-        //Response.TransmitFile(filePath);
+        // 由 IIS 流式传输文件，不再通过 Response.WriteFile 将整个文件加载到内存
+        Response.TransmitFile(filePath);
         Response.Flush();
         Response.End();
     }
