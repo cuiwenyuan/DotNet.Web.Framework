@@ -862,9 +862,15 @@ namespace DotNet.WebApi.Controllers
 
             if (isValid)
             {
-                //判断手机是否被注册过
-                var entity = new BaseUserManager(userInfo).GetEntityByUserName(mobile);
-                if (entity != null)
+                //安全修复：仅允许修改当前登录用户本人资料，禁止用传入 mobile 查找并改写他人账号
+                var entity = new BaseUserManager(userInfo).GetEntity(userInfo.Id);
+                if (entity == null || entity.Id.ToString() != userInfo.Id || entity.UserName != mobile)
+                {
+                    isValid = false;
+                    baseResult.StatusCode = "参数错误：手机";
+                    baseResult.StatusMessage = "只能修改本人资料！";
+                }
+                if (isValid && entity != null)
                 {
                     entity.NickName = nickName;
                     entity.AvatarUrl = avatarUrl;
@@ -881,12 +887,11 @@ namespace DotNet.WebApi.Controllers
                     if (result > 0)
                     {
                         weChatUserInfo.UserInfo = new BaseUserManager(userInfo).GetViewEntity(userInfo.Id);
-                        weChatUserInfo.Token = WebUtil.GenerateJwt(userInfo.UserId, userInfo.OpenId, hours: 168);
                     }
 
-                    baseResult.Status = true;
-                    baseResult.StatusCode = Status.Ok.ToString();
-                    baseResult.StatusMessage = Status.Ok.ToDescription();
+                    baseResult.Status = result > 0;
+                    baseResult.StatusCode = result > 0 ? Status.Ok.ToString() : Status.Error.ToString();
+                    baseResult.StatusMessage = result > 0 ? Status.Ok.ToDescription() : "修改失败";
                 }
             }
 
