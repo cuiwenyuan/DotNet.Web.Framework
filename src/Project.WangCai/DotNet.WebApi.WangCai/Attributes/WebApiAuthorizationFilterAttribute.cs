@@ -65,7 +65,7 @@ namespace DotNet.WebApi
             #region AllowAnonymous
 
             // 允许匿名访问
-            if (actionContext.ActionDescriptor.GetCustomAttributes<AllowAnonymousAttribute>().Count > 0)
+            if (actionContext.ActionDescriptor.GetCustomAttributes<AllowAnonymousAttribute>().Any())
             {
                 base.OnAuthorization(actionContext);
                 return;
@@ -137,8 +137,8 @@ namespace DotNet.WebApi
                 }
                 else
                 {
-                    // 验证JWT
-                    var jwtValided = WebUtil.DecodeJwt(token, out string json, out int tokenUserId, out string tokenOpenId);
+                    // 复用 ApiContext.Current 中的请求级 JWT 解码结果，避免同一请求重复验签
+                    var jwtValided = ApiContext.Current.TryGetJwt(out int tokenUserId, out string tokenOpenId);
                     if (!jwtValided)
                     {
                         LogUtil.WriteLog(ApiContext.GetRequestParameters() + ",token:" + token, "AccessDeny");

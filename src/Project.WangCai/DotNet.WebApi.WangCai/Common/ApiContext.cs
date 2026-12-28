@@ -40,6 +40,63 @@ namespace DotNet.WebApi
             }
         }
 
+        #region 请求级缓存
+
+        // ApiContext.Current 按逻辑请求保存在 CallContext 中，以下字段只在当前请求内有效，
+        // 避免同一请求中多次解码 JWT、重复查库与重复获取权限集合
+        private bool _jwtResolved;
+        private bool _jwtValidated;
+        private int _jwtUserId;
+        private string _jwtOpenId;
+
+        private bool _userInfoResolved;
+        private BaseUserInfo _cachedUserInfo;
+        private List<BaseModuleEntity> _cachedPermissions;
+        private string _cachedPermissionKey;
+
+        private void EnsureJwtResolved()
+        {
+            if (_jwtResolved)
+            {
+                return;
+            }
+            _jwtResolved = true;
+            if (!BaseSystemInfo.JwtEnabled)
+            {
+                return;
+            }
+            var token = Token;
+            if (token.IsNullOrEmpty())
+            {
+                return;
+            }
+            _jwtValidated = WebUtil.DecodeJwt(token, out string json, out _jwtUserId, out _jwtOpenId);
+        }
+
+        /// <summary>
+        /// 获取当前请求的 JWT 解码结果（与鉴权过滤器共享，避免重复验签）
+        /// </summary>
+        public bool TryGetJwt(out int userId, out string openId)
+        {
+            EnsureJwtResolved();
+            userId = _jwtUserId;
+            openId = _jwtOpenId;
+            return BaseSystemInfo.JwtEnabled && _jwtValidated;
+        }
+
+        private List<BaseModuleEntity> GetUserPermissionListCached(string userId)
+        {
+            var key = (userId ?? string.Empty) + "|" + BaseSystemInfo.SystemCode;
+            if (_cachedPermissions == null || !string.Equals(_cachedPermissionKey, key, StringComparison.Ordinal))
+            {
+                _cachedPermissions = WebUtil.GetUserPermissionList(GetUserInfo(), userId, BaseSystemInfo.SystemCode) ?? new List<BaseModuleEntity>();
+                _cachedPermissionKey = key;
+            }
+            return _cachedPermissions;
+        }
+
+        #endregion
+
         #region Http上下文 及 相关属性
         /// <summary>
         /// Http上下文
@@ -192,22 +249,12 @@ namespace DotNet.WebApi
         {
             get
             {
-                var userId = string.Empty;
                 if (BaseSystemInfo.JwtEnabled)
                 {
-                    // 验证JWT
-                    var jwtValided = WebUtil.DecodeJwt(Token, out string json, out int tokenUserId, out string tokenOpenId);
-                    if (jwtValided)
-                    {
-                        userId = tokenUserId.ToString();
-                    }
+                    EnsureJwtResolved();
+                    return _jwtValidated ? _jwtUserId.ToString() : string.Empty;
                 }
-                else
-                {
-                    userId = Request.Headers["userId"] ?? Request["userId"];
-                }
-
-                return userId;
+                return Request.Headers["userId"] ?? Request["userId"];
             }
         }
 
@@ -218,21 +265,12 @@ namespace DotNet.WebApi
         {
             get
             {
-                var openId = string.Empty;
                 if (BaseSystemInfo.JwtEnabled)
                 {
-                    // 验证JWT
-                    var jwtValided = WebUtil.DecodeJwt(Token, out string json, out int tokenUserId, out string tokenOpenId);
-                    if (jwtValided)
-                    {
-                        openId = tokenOpenId;
-                    }
+                    EnsureJwtResolved();
+                    return _jwtValidated ? _jwtOpenId : string.Empty;
                 }
-                else
-                {
-                    openId = Request.Headers["openId"] ?? Request["openId"];
-                }
-                return openId;
+                return Request.Headers["openId"] ?? Request["openId"];
             }
         }
 
@@ -312,13 +350,21 @@ namespace DotNet.WebApi
         /// <returns></returns>
         public static BaseUserInfo GetUserInfo()
         {
+            var context = Current;
+            if (context._userInfoResolved)
+            {
+                return context._cachedUserInfo;
+            }
+            var currentUserId = context.UserId;
+            var currentOpenId = context.OpenId;
+
             //BaseUserInfo userInfo = null;
             var userInfo = new BaseUserInfo();
             //优先从UserId和OpenId获取
-            if (ValidateUtil.IsInt(Current.UserId) && !Current.OpenId.IsNullOrEmpty())
+            if (ValidateUtil.IsInt(currentUserId) && !currentOpenId.IsNullOrEmpty())
             {
                 //先看一下当前登录的用户
-                if (!BaseSystemInfo.JwtEnabled && WebUtil.UserIsLogon() && WebUtil.GetUserInfo().Id.Equals(Current.UserId, StringComparison.OrdinalIgnoreCase) && WebUtil.GetUserInfo().OpenId.Equals(Current.OpenId, StringComparison.OrdinalIgnoreCase))
+                if (!BaseSystemInfo.JwtEnabled && WebUtil.UserIsLogon() && WebUtil.GetUserInfo().Id.Equals(currentUserId, StringComparison.OrdinalIgnoreCase) && WebUtil.GetUserInfo().OpenId.Equals(currentOpenId, StringComparison.OrdinalIgnoreCase))
                 {
                     userInfo = WebUtil.GetUserInfo();
                 }
@@ -329,12 +375,12 @@ namespace DotNet.WebApi
                     if (!BaseSystemInfo.JwtEnabled)
                     {
                         // 老版本程序，要根据OpenId进行登录一下
-                        //userInfo = userManager.LogonByOpenId(Current.OpenId, Current.SystemCode).UserInfo;
-                        var entityUser = userManager.GetEntityByOpenId(Current.OpenId);
+                        //userInfo = userManager.LogonByOpenId(currentOpenId, Current.SystemCode).UserInfo;
+                        var entityUser = userManager.GetEntityByOpenId(currentOpenId);
                         if (entityUser != null)
                         {
-                            var entityUserLogon = new BaseUserLogonManager().GetEntityByUserId(Current.UserId);
-                            if (entityUserLogon != null && entityUserLogon.OpenId.Equals(Current.OpenId, StringComparison.OrdinalIgnoreCase))
+                            var entityUserLogon = new BaseUserLogonManager().GetEntityByUserId(currentUserId);
+                            if (entityUserLogon != null && entityUserLogon.OpenId.Equals(currentOpenId, StringComparison.OrdinalIgnoreCase))
                             {
                                 userInfo = userManager.ConvertToUserInfo(entityUser, entityUserLogon);
                             }
@@ -348,11 +394,11 @@ namespace DotNet.WebApi
                     {
                         // 使用JWT认证方式，从数据库中读取
                         //TODO 此处如果量大的时候，需要从Redis里获取
-                        var entityUser = userManager.GetEntity(Current.UserId);
+                        var entityUser = userManager.GetEntity(currentUserId);
                         if (entityUser != null)
                         {
-                            var entityUserLogon = new BaseUserLogonManager().GetEntityByUserId(Current.UserId);
-                            if (entityUserLogon != null && entityUserLogon.OpenId.Equals(Current.OpenId, StringComparison.OrdinalIgnoreCase))
+                            var entityUserLogon = new BaseUserLogonManager().GetEntityByUserId(currentUserId);
+                            if (entityUserLogon != null && entityUserLogon.OpenId.Equals(currentOpenId, StringComparison.OrdinalIgnoreCase))
                             {
                                 userInfo = userManager.ConvertToUserInfo(entityUser, entityUserLogon);
                             }
@@ -364,7 +410,7 @@ namespace DotNet.WebApi
                     }
 
                     //判断用户Id
-                    if (userInfo != null && !Current.UserId.Equals(userInfo.Id))
+                    if (userInfo != null && !currentUserId.Equals(userInfo.Id))
                     {
                         userInfo = new BaseUserInfo();
                     }
@@ -372,14 +418,20 @@ namespace DotNet.WebApi
 
             }
             //再从UserInfo字符串尝试转换过来，只有当UserId和OpenId都为空的时候，兼容一些老得程序
-            if (!BaseSystemInfo.JwtEnabled && userInfo != null && userInfo.Id.IsNullOrEmpty() && !Current.UserInfo.IsNullOrEmpty() && Current.UserId.IsNullOrEmpty() && Current.OpenId.IsNullOrEmpty())
+            if (!BaseSystemInfo.JwtEnabled && userInfo != null && userInfo.Id.IsNullOrEmpty() && !Current.UserInfo.IsNullOrEmpty() && currentUserId.IsNullOrEmpty() && currentOpenId.IsNullOrEmpty())
             {
                 userInfo = BaseUserInfo.Deserialize(Current.UserInfo);
             }
             //最后从服务器的Session和本地Cookie读取，只有当UserId和OpenId及UserInfo都为空的时候，兼容一些老得程序
-            if (!BaseSystemInfo.JwtEnabled && userInfo != null && userInfo.Id.IsNullOrEmpty() && Current.UserInfo.IsNullOrEmpty() && Current.UserId.IsNullOrEmpty() && Current.OpenId.IsNullOrEmpty())
+            if (!BaseSystemInfo.JwtEnabled && userInfo != null && userInfo.Id.IsNullOrEmpty() && Current.UserInfo.IsNullOrEmpty() && currentUserId.IsNullOrEmpty() && currentOpenId.IsNullOrEmpty())
             {
                 userInfo = WebUtil.GetUserInfo();
+            }
+            // 仅缓存有效登录用户；未登录时不缓存，避免同一请求内后续完成登录后读到空对象
+            if (userInfo != null && !userInfo.Id.IsNullOrEmpty())
+            {
+                context._userInfoResolved = true;
+                context._cachedUserInfo = userInfo;
             }
             return userInfo;
         }
@@ -475,7 +527,7 @@ namespace DotNet.WebApi
             }
             if (!result)
             {
-                result = WebUtil.GetUserPermissionList(userInfo, userId, BaseSystemInfo.SystemCode)?.Count(entity => !entity.Code.IsNullOrEmpty() && entity.Code.Equals(permissionCode, StringComparison.OrdinalIgnoreCase)) > 0;
+                result = Current.GetUserPermissionListCached(userId).Any(entity => !entity.Code.IsNullOrEmpty() && entity.Code.Equals(permissionCode, StringComparison.OrdinalIgnoreCase));
             }
             return result;
         }
@@ -503,7 +555,7 @@ namespace DotNet.WebApi
                 userId = userInfo.Id;
             }
 
-            result = WebUtil.GetUserPermissionList(userInfo, userId, BaseSystemInfo.SystemCode)?.Count(entity => !entity.NavigateUrl.IsNullOrEmpty() && (entity.NavigateUrl.Equals(moduleUrl, StringComparison.OrdinalIgnoreCase) || moduleUrl.StartsWith(entity.NavigateUrl))) > 0;
+            result = Current.GetUserPermissionListCached(userId).Any(entity => !entity.NavigateUrl.IsNullOrEmpty() && (entity.NavigateUrl.Equals(moduleUrl, StringComparison.OrdinalIgnoreCase) || moduleUrl.StartsWith(entity.NavigateUrl)));
             return result;
         }
         #endregion
@@ -528,7 +580,7 @@ namespace DotNet.WebApi
             {
                 userId = userInfo.Id;
             }
-            result = WebUtil.GetUserPermissionList(userInfo, userId, BaseSystemInfo.SystemCode)?.Count(entity => !entity.Code.IsNullOrEmpty() && entity.Code.Equals(moduleCode, StringComparison.OrdinalIgnoreCase)) > 0;
+            result = Current.GetUserPermissionListCached(userId).Any(entity => !entity.Code.IsNullOrEmpty() && entity.Code.Equals(moduleCode, StringComparison.OrdinalIgnoreCase));
 
             return result;
         }
