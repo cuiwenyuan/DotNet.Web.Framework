@@ -1616,7 +1616,7 @@ namespace DotNet.WebApi.Controllers
                     SubCompanyName = "总部",
                     DepartmentId = entity.DepartmentId,
                     DepartmentName = entity.DepartmentName,
-                    SubDepartmentId = entity.SubCompanyId,
+                    SubDepartmentId = entity.SubDepartmentId,
                     SubDepartmentName = entity.SubDepartmentName,
                     WorkgroupId = entity.WorkgroupId,
                     WorkgroupName = entity.WorkgroupName,
@@ -1638,7 +1638,7 @@ namespace DotNet.WebApi.Controllers
                     //用户密码
                     UserPassword = entity.Password,
                     AllowStartTime = entity.AllowStartTime,
-                    AllowEndTime = entity.AllowStartTime,
+                    AllowEndTime = entity.AllowEndTime,
                     //可以并发
                     ConcurrentUser = entity.ConcurrentUser
                 };
@@ -1862,7 +1862,7 @@ namespace DotNet.WebApi.Controllers
                 entityBaseUser.SubCompanyName = entity.SubCompanyName;
                 entityBaseUser.DepartmentId = entity.DepartmentId;
                 entityBaseUser.DepartmentName = entity.DepartmentName;
-                entityBaseUser.SubDepartmentId = entity.SubCompanyId;
+                entityBaseUser.SubDepartmentId = entity.SubDepartmentId;
                 entityBaseUser.SubDepartmentName = entity.SubDepartmentName;
                 entityBaseUser.WorkgroupId = entity.WorkgroupId;
                 entityBaseUser.WorkgroupName = entity.WorkgroupName;
@@ -1883,7 +1883,7 @@ namespace DotNet.WebApi.Controllers
                 #region entityBaseUserLogon
 
                 entityBaseUserLogon.AllowStartTime = entity.AllowStartTime;
-                entityBaseUserLogon.AllowEndTime = entity.AllowStartTime;
+                entityBaseUserLogon.AllowEndTime = entity.AllowEndTime;
 
                 #endregion
 
@@ -2012,7 +2012,7 @@ namespace DotNet.WebApi.Controllers
                     entity.SubCompanyName = entityBaseUser.SubCompanyName;
                     entity.DepartmentId = entityBaseUser.DepartmentId;
                     entity.DepartmentName = entityBaseUser.DepartmentName;
-                    entity.SubDepartmentId = entityBaseUser.SubCompanyId;
+                    entity.SubDepartmentId = entityBaseUser.SubDepartmentId;
                     entity.SubDepartmentName = entityBaseUser.SubDepartmentName;
                     entity.WorkgroupId = entityBaseUser.WorkgroupId;
                     entity.WorkgroupName = entityBaseUser.WorkgroupName;
@@ -2032,22 +2032,20 @@ namespace DotNet.WebApi.Controllers
                     if (entityBaseUserLogon != null)
                     {
                         entity.AllowStartTime = entityBaseUserLogon.AllowStartTime;
-                        entity.AllowEndTime = entityBaseUserLogon.AllowStartTime;
+                        entity.AllowEndTime = entityBaseUserLogon.AllowEndTime;
                     }
-                    else
+                    //联系信息应始终加载，而不是仅在登录信息为空时才加载
+                    var entityBaseUserContact = new BaseUserContactManager(userInfo).GetEntityByUserId(id);
+                    if (entityBaseUserContact != null)
                     {
-                        var entityBaseUserContact = new BaseUserContactManager(userInfo).GetEntityByUserId(id);
-                        if (entityBaseUserContact != null)
-                        {
-                            entity.Email = entityBaseUserContact.Email;
-                            entity.Qq = entityBaseUserContact.Qq;
-                            entity.Mobile = entityBaseUserContact.Mobile;
-                            entity.Telephone = entityBaseUserContact.Telephone;
-                            entity.Extension = entityBaseUserContact.Extension;
-                            entity.ShortNumber = entityBaseUserContact.ShortNumber;
-                            entity.WeChat = entityBaseUserContact.WeChat;
-                            entity.EmergencyContact = entityBaseUserContact.EmergencyContact;
-                        }
+                        entity.Email = entityBaseUserContact.Email;
+                        entity.Qq = entityBaseUserContact.Qq;
+                        entity.Mobile = entityBaseUserContact.Mobile;
+                        entity.Telephone = entityBaseUserContact.Telephone;
+                        entity.Extension = entityBaseUserContact.Extension;
+                        entity.ShortNumber = entityBaseUserContact.ShortNumber;
+                        entity.WeChat = entityBaseUserContact.WeChat;
+                        entity.EmergencyContact = entityBaseUserContact.EmergencyContact;
                     }
 
                     baseResult.RecordCount = 1;
