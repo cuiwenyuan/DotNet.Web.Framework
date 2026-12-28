@@ -1030,17 +1030,6 @@ namespace DotNet.WebApi.Controllers
             //先退出一下当前的登录，万一同一个域下部署，本地Cookie会有问题
             WebUtil.Logout(false);
 
-            if (WebUtil.UserIsLogon())
-            {
-                //先退出一下当前的登录，万一同一个域下部署，本地Cookie会有问题
-                WebUtil.Logout(false);
-
-                //isValid = false;
-                //baseResult.Status = true;
-                //baseResult.StatusCode = Status.UserOnline.ToString();
-                //baseResult.StatusMessage = Status.UserOnline.ToDescription();
-            }
-
             var userInfo = ApiContext.GetUserInfo();
 
             //Get Parameter
