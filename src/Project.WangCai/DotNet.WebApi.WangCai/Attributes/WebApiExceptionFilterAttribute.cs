@@ -1,9 +1,6 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Net;
 using System.Net.Http;
-using System.Web;
 using System.Web.Http.Filters;
 using DotNet.Util;
 
@@ -21,32 +18,40 @@ namespace DotNet.WebApi
         public override void OnException(HttpActionExecutedContext actionExecutedContext)
         {
             base.OnException(actionExecutedContext);
-            // 取得发生例外时的错误讯息
-            var exceptionMessage = actionExecutedContext.Exception.Message;
 
-            // 异常记录
-            var parameters = ApiContext.GetRequestParameters();
-            LogUtil.WriteLog("WebApiExceptionFilterAttribute OnException, url with parameters: " + parameters + ", ErrorMessage: " + exceptionMessage, "Exception");
-
+            var exception = actionExecutedContext.Exception;
             var controllerName = actionExecutedContext.ActionContext.ControllerContext.ControllerDescriptor.ControllerName;
             var actionName = actionExecutedContext.ActionContext.ActionDescriptor.ActionName;
+            // 安全修复：日志只记录请求路径，不记录含 userName/password/token 等敏感参数的完整 URL 与查询串
+            var requestPath = actionExecutedContext.Request?.RequestUri?.GetLeftPart(UriPartial.Path) ?? string.Empty;
 
-            var logContent = string.Format("{0}\nController.Action: {1}.{2}\nurl:{3}",
-                    exceptionMessage, controllerName, actionName, actionExecutedContext.Request.RequestUri.ToString());
-
-            if (actionExecutedContext.Exception is Newtonsoft.Json.JsonReaderException)
+            var logContent = string.Format("WebApiExceptionFilterAttribute OnException\nController.Action: {0}.{1}\npath:{2}\nError: {3}",
+                controllerName, actionName, requestPath, exception);
+            if (exception is Newtonsoft.Json.JsonReaderException)
             {
-                logContent = string.Concat(logContent, $"\nJson: {actionExecutedContext.Request.Content.ReadAsStringAsync().Result}");
+                // 使用 GetAwaiter().GetResult() 避免同步上下文死锁，并限制请求体长度避免日志膨胀
+                try
+                {
+                    var body = actionExecutedContext.Request?.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
+                    if (!string.IsNullOrEmpty(body))
+                    {
+                        logContent = string.Concat(logContent, $"\nJson: {(body.Length > 1024 ? body.Substring(0, 1024) : body)}");
+                    }
+                }
+                catch (Exception readException)
+                {
+                    LogUtil.WriteException(readException);
+                }
             }
             LogUtil.WriteLog(logContent, "Exception");
-            
 
+            // 安全修复：不再把 exception.Message 原样返回给客户端，避免泄露 SQL/路径/内部实现细节
             var result = new JsonResult<string>
             {
                 Status = false,
                 StatusCode = HttpStatusCode.BadRequest.GetHashCode().ToString(),
                 StatusMessage = HttpStatusCode.BadRequest.ToString(),
-                Data = exceptionMessage
+                Data = "请求处理失败，请稍后重试"
             };
 
             // 重新打包回传的讯息

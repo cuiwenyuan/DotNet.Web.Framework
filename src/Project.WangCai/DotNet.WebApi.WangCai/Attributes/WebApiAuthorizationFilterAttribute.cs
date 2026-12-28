@@ -37,27 +37,17 @@ namespace DotNet.WebApi
             if (BaseSystemInfo.ForceHttps && request.RequestUri.Scheme != Uri.UriSchemeHttps)
             {
                 var html = "<p>Https is required</p>";
-                if (request.Method.Equals(HttpMethod.Get) || request.Method.Equals(HttpMethod.Head))
-                {
-                    actionContext.Response = request.CreateResponse(HttpStatusCode.Found);
-                    actionContext.Response.Content = new StringContent(html, Encoding.UTF8, "text/html");
-                    //重定向
-                    var httpsNewUri = new UriBuilder(request.RequestUri);
-                    httpsNewUri.Scheme = Uri.UriSchemeHttps;
-                    httpsNewUri.Port = 443;
-                    actionContext.Response.Headers.Location = httpsNewUri.Uri;
-                }
-                else
-                {
-                    actionContext.Response = request.CreateResponse(HttpStatusCode.NotFound);
-                    actionContext.Response.Content = new StringContent(html, Encoding.UTF8, "text/html");
-
-                    //重定向
-                    var httpsNewUri = new UriBuilder(request.RequestUri);
-                    httpsNewUri.Scheme = Uri.UriSchemeHttps;
-                    httpsNewUri.Port = 443;
-                    actionContext.Response.Headers.Location = httpsNewUri.Uri;
-                }
+                //重定向
+                var httpsNewUri = new UriBuilder(request.RequestUri);
+                httpsNewUri.Scheme = Uri.UriSchemeHttps;
+                httpsNewUri.Port = 443;
+                //安全修复：GET/HEAD 用 302 重定向；其它方法用 307 保留请求方法与请求体
+                var isGetOrHead = request.Method.Equals(HttpMethod.Get) || request.Method.Equals(HttpMethod.Head);
+                actionContext.Response = request.CreateResponse(isGetOrHead ? HttpStatusCode.Found : HttpStatusCode.TemporaryRedirect);
+                actionContext.Response.Content = new StringContent(html, Encoding.UTF8, "text/html");
+                actionContext.Response.Headers.Location = httpsNewUri.Uri;
+                //安全修复：必须立即短路返回，避免后续鉴权逻辑覆盖重定向响应导致 HTTPS 被绕过
+                return;
             }
 
             #endregion
@@ -90,7 +80,8 @@ namespace DotNet.WebApi
 
             if (string.IsNullOrWhiteSpace(appKey) || string.IsNullOrWhiteSpace(appSecret))
             {
-                LogUtil.WriteLog(ApiContext.GetRequestParameters() + ",appKey:" + appKey + ",appSecret:" + appSecret, "AccessDeny");
+                //安全修复：日志中不再记录 appSecret，也不记录完整查询串（可能包含密码）
+                LogUtil.WriteLog("缺少 appKey 或 appSecret，appKey:" + (appKey ?? string.Empty), "AccessDeny");
                 CustomizedUnauthorized(actionContext);
                 return;
             }
@@ -116,7 +107,8 @@ namespace DotNet.WebApi
                     {
                         unauthorizedMessage += "appSecret " + Status.ParameterError.ToDescription();
                     }
-                    LogUtil.WriteLog(ApiContext.GetRequestParameters() + ",appKey:" + appKey + ",appSecret:" + appSecret, "AccessDeny");
+                    //安全修复：日志脱敏，只记录 appKey，不落盘 appSecret
+                    LogUtil.WriteLog("appKey 或 appSecret 校验失败，appKey:" + (appKey ?? string.Empty), "AccessDeny");
                     CustomizedUnauthorized(actionContext, false, Status.AccessDeny.ToString(), unauthorizedMessage);
                     return;
                 }
@@ -131,7 +123,7 @@ namespace DotNet.WebApi
                 //判断Token是否为空
                 if (token.IsNullOrEmpty())
                 {
-                    LogUtil.WriteLog(ApiContext.GetRequestParameters() + ",token:" + token, "AccessDeny");
+                    LogUtil.WriteLog("token 为空", "AccessDeny");
                     CustomizedUnauthorized(actionContext, false, Status.UserNotLogin.ToString(), "用户未登录！");
                     return;
                 }
@@ -141,7 +133,7 @@ namespace DotNet.WebApi
                     var jwtValided = ApiContext.Current.TryGetJwt(out int tokenUserId, out string tokenOpenId);
                     if (!jwtValided)
                     {
-                        LogUtil.WriteLog(ApiContext.GetRequestParameters() + ",token:" + token, "AccessDeny");
+                        LogUtil.WriteLog("token 校验失败", "AccessDeny");
                         CustomizedUnauthorized(actionContext, false, Status.UserNotLogin.ToString(), "用户未登录！");
                         return;
                     }
@@ -155,7 +147,7 @@ namespace DotNet.WebApi
             //判断userId是否为数字和openId是否为空
             if (!ValidateUtil.IsInt(userId) || openId.IsNullOrEmpty())
             {
-                LogUtil.WriteLog(ApiContext.GetRequestParameters() + ",userId:" + userId + ",openId:" + openId, "AccessDeny");
+                LogUtil.WriteLog("userId 或 openId 为空，userId:" + userId, "AccessDeny");
                 CustomizedUnauthorized(actionContext, false, Status.UserNotLogin.ToString(), "用户未登录！");
                 return;
             }
@@ -169,7 +161,7 @@ namespace DotNet.WebApi
 
                 if (!isValidated && !actionContext.ActionDescriptor.ActionName.EndsWith("Logout", StringComparison.OrdinalIgnoreCase))
                 {
-                    LogUtil.WriteLog(ApiContext.GetRequestParameters() + ",userId:" + userId + ",openId:" + openId, "AccessDeny");
+                    LogUtil.WriteLog("登录状态校验失败，userId:" + userId, "AccessDeny");
                     CustomizedUnauthorized(actionContext, false, Status.UserNotLogin.ToString(), "登录已过期，请重新登录！");
                     return;
                 }

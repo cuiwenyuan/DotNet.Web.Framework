@@ -89,8 +89,8 @@ namespace DotNet.WebApi
 
             #endregion
 
-            //输出错误
-            config.IncludeErrorDetailPolicy = IncludeErrorDetailPolicy.Always;
+            //输出错误（生产不向客户端泄露异常详情与堆栈）
+            config.IncludeErrorDetailPolicy = IncludeErrorDetailPolicy.Never;
         }
     }
 }
