@@ -183,9 +183,9 @@ namespace DotNet.WebApi.Controllers
         private int _filesave = 1;
         private string _fileextension = "doc,docx,xls,xlsx,ppt,pptx,txt,csv,pdf,gif,jpg,jpeg,png,bmp,rar,7z,zip,wma,mp4";
         private string _videoextension = "flv,mp4,avi,mov";
-        private int _attachsize = 0;
-        private int _videosize = 0;
-        private int _imgsize = 0;
+        private int _attachsize = 51200; //默认附件上限 50MB（单位 KB）
+        private int _videosize = 102400; //默认视频上限 100MB（单位 KB）
+        private int _imgsize = 10240; //默认图片上限 10MB（单位 KB）
         /// <summary>
         /// 校验子目录：仅允许字母/数字/中文/下划线/短横线，并支持用 '/' 分隔的多级目录；禁止 '.'、'..'、反斜杠与盘符
         /// </summary>
@@ -351,6 +351,31 @@ namespace DotNet.WebApi.Controllers
                 }
             }
             return false;
+        }
+
+        /// <summary>
+        /// 检查 Base64 图片解码后是否超过图片大小上限
+        /// </summary>
+        /// <param name="base64String">包含 data:image/...;base64, 前缀的 Base64 字符串</param>
+        private bool IsBase64ImageTooLarge(string base64String)
+        {
+            if (_imgsize <= 0)
+            {
+                return false;
+            }
+            var prefixIndex = base64String.IndexOf("base64,", StringComparison.OrdinalIgnoreCase);
+            if (prefixIndex < 0)
+            {
+                return false;
+            }
+            var payloadLength = base64String.Length - (prefixIndex + "base64,".Length);
+            if (payloadLength <= 0)
+            {
+                return false;
+            }
+            //Base64 解码后字节数约为 payloadLength * 3 / 4
+            var decodedBytes = (long)payloadLength * 3 / 4;
+            return decodedBytes > (long)_imgsize * 1024;
         }
 
         /// <summary>
@@ -688,6 +713,12 @@ namespace DotNet.WebApi.Controllers
                 isValid = false;
                 baseResult.StatusCode = "非法参数：base64";
                 baseResult.StatusMessage = "图片Base64格式不正确！";
+            }
+            else if (isValid && IsBase64ImageTooLarge(base64String))
+            {
+                isValid = false;
+                baseResult.StatusCode = Status.Error.ToString();
+                baseResult.StatusMessage = "文件超过限制的大小！！";
             }
 
             if (isValid)
