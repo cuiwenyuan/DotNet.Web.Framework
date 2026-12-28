@@ -61,9 +61,13 @@ public partial class ControlsNavigator : UserControl
         get => txtPageIndex.Value.ToInt();
         set
         {
-            if (value > PageCount)
+            if (PageCount <= 0 || value < 0)
             {
-                txtPageIndex.Value = PageCount.ToString();
+                txtPageIndex.Value = "0";
+            }
+            else if (value >= PageCount)
+            {
+                txtPageIndex.Value = (PageCount - 1).ToString();
             }
             else
             {
