@@ -287,9 +287,11 @@ namespace DotNet.WebApi
             get
             {
                 var token = string.Empty;
-                if (!Authorization.IsNullOrEmpty() && Authorization.Length > 7)
+                var authorization = Authorization;
+                const string bearerPrefix = "Bearer ";
+                if (!authorization.IsNullOrEmpty() && authorization.Length > bearerPrefix.Length && authorization.StartsWith(bearerPrefix, StringComparison.OrdinalIgnoreCase))
                 {
-                    token = Authorization?.Substring("Bearer ".Length).Trim();
+                    token = authorization.Substring(bearerPrefix.Length).Trim();
                 }
                 return token;
             }
