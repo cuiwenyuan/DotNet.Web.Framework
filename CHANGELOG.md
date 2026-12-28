@@ -11,6 +11,8 @@
 
 ## [Unreleased]
 
+- 补充中英文 README 第三方组件版权与许可证说明（区分 MIT、BSD-3-Clause、Apache-2.0、LGPL-2.1、微软 EULA 及 Lodop、My97DatePicker 等专有/自定义授权组件）
+
 ## [4.6.2026.1228] - 2026-12-28
 
 - 补充中英文 README、配套 NuGet 依赖说明、架构图与 FAQ

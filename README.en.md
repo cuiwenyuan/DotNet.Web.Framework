@@ -136,6 +136,30 @@ The underlying libraries are not included as source here. They are published on 
 
 Issues, PRs, sample modules, and documentation improvements are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). For base-library issues, use the upstream [DotNet.Util](https://github.com/cuiwenyuan/DotNet.Util) repository. Star the repo if it helps you.
 
-## License
+## License & Third-Party Notices
 
-Licensed under the [MIT License](LICENSE). The companion base libraries in [DotNet.Util](https://github.com/cuiwenyuan/DotNet.Util) are also MIT licensed.
+This project's own source code is licensed under the [MIT License](LICENSE), as are the companion base libraries in [DotNet.Util](https://github.com/cuiwenyuan/DotNet.Util). **Third-party libraries and NuGet packages bundled or referenced in this repository remain under the copyright and license terms of their respective owners — MIT on this repository does not relicense them.**
+
+Licenses below were checked against local `.nupkg` `.nuspec` metadata, source file headers, and upstream repository licenses:
+
+### Components Requiring Special Attention (non-MIT / custom terms)
+
+| Component | Location / Package | License / Terms | Notes |
+| --- | --- | --- | --- |
+| Lodop / CLodop printing | `js/LodopFuncs.js` | Commercial shareware (proprietary) | Unregistered output may carry vendor watermarks; commercial use and watermark removal require a vendor license |
+| My97DatePicker | `js/My97DatePicker/` | Custom terms (`http://www.my97.net/dp/license.asp`) | Not a standard OSI license; review vendor terms before redistribution/commercial use and keep copyright notices |
+| KindEditor | `zui/lib/kindeditor/` (bundled with zUI) | **LGPL-2.1** (upstream repo license) | Copyleft license; business pages do not reference it directly — consider removing it (plus `.csproj` entries) if unused |
+| Microsoft ASP.NET packages | `Microsoft.AspNet.Mvc/WebApi/WebPages/Razor` 5.3.x, `Microsoft.Web.Infrastructure`, `WebGrease`, etc. | Proprietary Microsoft EULAs (.NET Library EULA / ASP.NET component EULA) | Redistributable with applications, but **not MIT**; see each `.nupkg` license text |
+| ECharts | `js/echarts.js` | Apache-2.0 | Retain copyright and license notices |
+| NPOI | `NPOI` 2.5.6 | Apache-2.0 | See `LICENSE` inside the package |
+| Antlr, WebUploader, Swashbuckle, FluentScheduler | `Antlr` 3.5.0.2, `js/webuploader/`, `Swashbuckle` 5.6.0, `FluentScheduler` 5.4.0 | BSD-3-Clause | Retain copyright and disclaimers (WebUploader © FEX@Baidu) |
+| jquery.treetable | `js/treetable/` | Dual-licensed MIT or GPL-2.0 | Used here under the MIT option |
+| JWT | `JWT` 13.0.0 | CC0-1.0 (per `.nuspec`) | See package metadata |
+| Bouncy Castle | `Portable.BouncyCastle` 1.9.0 | Bouncy Castle License (MIT-style permissive) | See package license URL |
+
+### Key MIT-Licensed Components
+
+- **Backend**: `Newtonsoft.Json`, `SharpZipLib` (MIT since 1.4.x), `NewLife.Core`, `NewLife.Redis`, `System.Text.Json` and modern `System.*` packages, `Microsoft.Bcl.AsyncInterfaces`, etc.
+- **Frontend**: jQuery (MIT), Bootstrap 5 in the WebApi template (MIT), zUI (MIT, cnezsoft/easysoft), layer (MIT, by 贤心), AntV G2 (MIT, AntV team), etc.
+
+> For the full dependency list and exact terms, refer to each project's `packages.config` and the `.nuspec` / LICENSE files inside the corresponding `.nupkg` files. Third-party components inside published release zips remain subject to their original licenses.

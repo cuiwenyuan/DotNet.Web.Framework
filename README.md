@@ -136,6 +136,30 @@ flowchart TB
 
 欢迎提交 Issue、PR、示例模块与文档改进，请先阅读 [贡献指南](CONTRIBUTING.md) 与 [安全策略](SECURITY.md)。基础库问题请反馈至上游 [DotNet.Util](https://github.com/cuiwenyuan/DotNet.Util)。如果本项目对你有帮助，欢迎 Star 支持。
 
-## 许可
+## 许可与第三方版权声明
 
-本项目采用 [MIT License](LICENSE) 开源；配套基础库 [DotNet.Util](https://github.com/cuiwenyuan/DotNet.Util) 同样采用 MIT 协议。
+本项目自身代码采用 [MIT License](LICENSE) 开源；配套基础库 [DotNet.Util](https://github.com/cuiwenyuan/DotNet.Util) 同样采用 MIT 协议。**仓库内引用或打包的第三方组件与 NuGet 包版权归各自作者所有，遵循其各自许可证，不随本项目 MIT 协议授权**。
+
+以下信息依据本地 `packages.config`、`.nupkg` 内 `.nuspec`、源码头部声明及上游官方仓库 LICENSE 核查整理：
+
+### 需特别注意的非 MIT / 自定义授权组件
+
+| 组件 | 位置 / 包名 | 许可证 / 授权 | 说明与注意事项 |
+| --- | --- | --- | --- |
+| Lodop / CLodop 打印 | `js/LodopFuncs.js` | 商业共享软件（专有授权） | 免费版输出可能带厂商水印；商用及去除水印需向 Lodop 厂商购买授权 |
+| My97DatePicker | `js/My97DatePicker/` | 自定义授权（`http://www.my97.net/dp/license.asp`） | 非标准 OSI 开源许可证；二次分发或商用前请阅读其官方授权条款，并保留原版权信息 |
+| KindEditor | `zui/lib/kindeditor/`（zUI 自带目录） | **LGPL-2.1**（上游官方仓库许可） | 属 copyleft 许可证；目前业务页面未直接引用，若确认不用建议连同 `.csproj` 中的条目一并移除 |
+| 微软 ASP.NET 框架包 | `Microsoft.AspNet.Mvc/WebApi/WebPages/Razor` 5.3.x、`Microsoft.Web.Infrastructure`、`WebGrease`、`Web.Optimization` 等 | 微软专有许可（.NET Library EULA / ASP.NET 组件 EULA） | 允许随应用程序分发运行库，但**不是 MIT 许可**，详见各 `.nupkg` 内许可文本 |
+| ECharts | `js/echarts.js` | Apache-2.0 | 使用时保留版权与许可声明 |
+| NPOI | `NPOI` 2.5.6 | Apache-2.0 | 见包内 `LICENSE` 文件 |
+| Antlr、WebUploader、Swashbuckle、FluentScheduler | `Antlr` 3.5.0.2、`js/webuploader/`、`Swashbuckle` 5.6.0、`FluentScheduler` 5.4.0 | BSD-3-Clause | 保留原版权声明与免责声明（WebUploader 版权方 FEX@Baidu） |
+| jquery.treetable | `js/treetable/` | MIT 或 GPL-2.0 双许可 | 本示例按宽松的 MIT 许可选用 |
+| JWT | `JWT` 13.0.0 | CC0-1.0（以包 `.nuspec` 声明为准） | 见包内元数据 |
+| Bouncy Castle | `Portable.BouncyCastle` 1.9.0 | Bouncy Castle License（类 MIT 宽松许可） | 见包声明链接 |
+
+### 主要 MIT 许可组件
+
+- **后端**：`Newtonsoft.Json`、`SharpZipLib`（1.4.2 起为 MIT）、`NewLife.Core`、`NewLife.Redis`（新生命团队）、`System.Text.Json` 及现代 `System.*` 包、`Microsoft.Bcl.AsyncInterfaces`、`Microsoft.CodeDom.Providers.DotNetCompilerPlatform`（MIT）。
+- **前端**：jQuery（MIT）、Bootstrap 5（WebApi 模板，MIT）、zUI（MIT，cnezsoft/easysoft）、layer（MIT，贤心）、AntV G2（MIT，AntV team）等。
+
+> 完整的 NuGet 依赖与许可证声明请以各项目 `packages.config` 及 `src/packages/` 下对应 `.nupkg` 内的 `.nuspec` / LICENSE 文件为准。项目发布包中附带的第三方组件同样受其原许可证约束。
