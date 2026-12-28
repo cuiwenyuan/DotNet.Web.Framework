@@ -135,21 +135,21 @@ jobs:
             $pubDir = (Join-Path $PWD ("publish/" + $pkg.Name)).Replace('\', '/') + '/'
             # 经典 WebApplication.targets 要求通过 .pubxml 指定 FileSystem 发布（与 VS“发布到文件夹”一致）
             $pubXmlPath = Join-Path $PWD (".pub-profiles/" + $pkg.Name + ".pubxml")
-            $pubXml = @"
-<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <PropertyGroup>
-    <WebPublishMethod>FileSystem</WebPublishMethod>
-    <PublishMethod>FileSystem</PublishMethod>
-    <PublishProvider>FileSystem</PublishProvider>
-    <LastUsedBuildConfiguration>Release</LastUsedBuildConfiguration>
-    <LastUsedPlatform>Any CPU</LastUsedPlatform>
-    <publishUrl>$pubDir</publishUrl>
-    <DeleteExistingFiles>True</DeleteExistingFiles>
-    <PrecompileBeforePublish>False</PrecompileBeforePublish>
-    <EnableUpdateablePrecompiled>False</EnableUpdateablePrecompiled>
-  </PropertyGroup>
-</Project>
-"@
+            $pubXml = @(
+              '<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">'
+              '  <PropertyGroup>'
+              '    <WebPublishMethod>FileSystem</WebPublishMethod>'
+              '    <PublishMethod>FileSystem</PublishMethod>'
+              '    <PublishProvider>FileSystem</PublishProvider>'
+              '    <LastUsedBuildConfiguration>Release</LastUsedBuildConfiguration>'
+              '    <LastUsedPlatform>Any CPU</LastUsedPlatform>'
+              "    <publishUrl>$pubDir</publishUrl>"
+              '    <DeleteExistingFiles>True</DeleteExistingFiles>'
+              '    <PrecompileBeforePublish>False</PrecompileBeforePublish>'
+              '    <EnableUpdateablePrecompiled>False</EnableUpdateablePrecompiled>'
+              '  </PropertyGroup>'
+              '</Project>'
+            )
             Set-Content -Path $pubXmlPath -Value $pubXml -Encoding utf8
             Write-Host "Publishing $($pkg.Name) via profile -> $pubDir"
             msbuild $pkg.Proj "/t:Build;WebPublish" /p:Configuration=Release "/p:PublishProfile=$pubXmlPath" /p:DeleteExistingFiles=true /v:minimal /nologo
