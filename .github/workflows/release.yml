@@ -129,14 +129,30 @@ jobs:
               Proj = 'src/Project.WangCai/DotNet.WebApplication.WangCai/DotNet.WebApplication.WangCai.csproj'
             }
           )
-          New-Item -ItemType Directory -Path ./publish, ./artifacts -Force | Out-Null
+          New-Item -ItemType Directory -Path ./publish, ./artifacts, ./.pub-profiles -Force | Out-Null
           foreach ($pkg in $packages) {
             # 使用正斜杠路径并保留末尾斜杠，避免 PowerShell 传参时末尾 \" 转义引号
             $pubDir = (Join-Path $PWD ("publish/" + $pkg.Name)).Replace('\', '/') + '/'
-            Write-Host "Publishing $($pkg.Name) -> $pubDir"
-            # 显式执行 WebPublish 目标并指定文件系统发布（避免 DeployOnBuild 默认走 Web Deploy Package）
-            # 用双引号包裹含分号的多 target 列表，避免被 PowerShell 拆成两条语句
-            msbuild $pkg.Proj "/t:Build;WebPublish" /p:Configuration=Release /p:WebPublishMethod=FileSystem /p:PublishProvider=FileSystem /p:PublishDir=$pubDir /p:DeleteExistingFiles=true /v:minimal /nologo
+            # 经典 WebApplication.targets 要求通过 .pubxml 指定 FileSystem 发布（与 VS“发布到文件夹”一致）
+            $pubXmlPath = Join-Path $PWD (".pub-profiles/" + $pkg.Name + ".pubxml")
+            $pubXml = @"
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <WebPublishMethod>FileSystem</WebPublishMethod>
+    <PublishMethod>FileSystem</PublishMethod>
+    <PublishProvider>FileSystem</PublishProvider>
+    <LastUsedBuildConfiguration>Release</LastUsedBuildConfiguration>
+    <LastUsedPlatform>Any CPU</LastUsedPlatform>
+    <publishUrl>$pubDir</publishUrl>
+    <DeleteExistingFiles>True</DeleteExistingFiles>
+    <PrecompileBeforePublish>False</PrecompileBeforePublish>
+    <EnableUpdateablePrecompiled>False</EnableUpdateablePrecompiled>
+  </PropertyGroup>
+</Project>
+"@
+            Set-Content -Path $pubXmlPath -Value $pubXml -Encoding utf8
+            Write-Host "Publishing $($pkg.Name) via profile -> $pubDir"
+            msbuild $pkg.Proj "/t:Build;WebPublish" /p:Configuration=Release "/p:PublishProfile=$pubXmlPath" /p:DeleteExistingFiles=true /v:minimal /nologo
             if ($LASTEXITCODE -ne 0) {
               Write-Host "::error::MSBuild 发布失败：$($pkg.Name)"
               exit 1
