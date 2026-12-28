@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading;
@@ -16,21 +15,27 @@ namespace DotNet.WebApi
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true)]
     public class MonitorAttribute : ActionFilterAttribute
     {
-        ///// <summary>
-        ///// 性能监控属性
-        ///// </summary>
-        //public MonitorAttribute()
-        //{
+        private const string StopwatchKey = "WebApiMonitor.Stopwatch";
+        private const string MonitorStateKey = "WebApiMonitor.State";
 
-        //}
         /// <summary>
         /// 全局请求编号（每次服务重启会重计算）
         /// </summary>
-        private static Int64 GlobalRequestId { get; set; } = 1L;
+        private static long _globalRequestId = 0L;
+
         /// <summary>
-        /// Stopwatch
+        /// 单次请求共享的监控状态，避免重复序列化与重复获取客户端 IP
         /// </summary>
-        private Stopwatch _sw = new Stopwatch();
+        private sealed class MonitorState
+        {
+            public long RequestId { get; set; }
+            public string ActionArguments { get; set; }
+            public string RequestParameters { get; set; }
+            public string ClientIp { get; set; }
+        }
+
+        private static bool MonitorEnabled =>
+            BaseSystemInfo.WebApiMonitorEnabled || BaseSystemInfo.WebApiSlowMonitorEnabled;
 
         /// <summary>
         /// 开始执行时
@@ -38,27 +43,45 @@ namespace DotNet.WebApi
         /// <param name="actionContext"></param>
         public override void OnActionExecuting(HttpActionContext actionContext)
         {
-            var requestId = GlobalRequestId++;
-            HttpContext.Current.Items["WebApiMonitorRequestId"] = requestId;
-            var controllerName = actionContext.ActionDescriptor.ControllerDescriptor.ControllerName;
-            var actionName = actionContext.ActionDescriptor.ActionName;
-
-            var actionArguments = JsonUtil.ObjectToJson(actionContext.ActionArguments);
-            var requestParameters = ApiContext.GetRequestParameters();
-            if (actionContext.ActionDescriptor.GetCustomAttributes<MonitorContentIgnoredAttribute>().Count > 0)
+            if (!MonitorEnabled)
             {
-                actionArguments = "ContentIgnored";
-                requestParameters = ApiContext.GetRequestParameters(false);
+                base.OnActionExecuting(actionContext);
+                return;
             }
+
+            // 原子递增，避免并发请求拿到重复编号
+            var requestId = Interlocked.Increment(ref _globalRequestId);
+            var httpContext = HttpContext.Current;
+            if (httpContext != null)
+            {
+                httpContext.Items["WebApiMonitorRequestId"] = requestId;
+            }
+
+            // Stopwatch 和参数按请求存放在 Request.Properties 中，避免全局过滤器单例字段在并发请求间互相污染
+            var stopwatch = Stopwatch.StartNew();
+            actionContext.Request.Properties[StopwatchKey] = stopwatch;
+
+            var ignoreContent = actionContext.ActionDescriptor.GetCustomAttributes<MonitorContentIgnoredAttribute>().Any();
+            var state = new MonitorState
+            {
+                RequestId = requestId,
+                // 请求参数只序列化一次，OnActionExecuted 直接复用
+                ActionArguments = ignoreContent ? "ContentIgnored" : JsonUtil.ObjectToJson(actionContext.ActionArguments),
+                RequestParameters = ApiContext.GetRequestParameters(!ignoreContent),
+                ClientIp = BaseSystemInfo.WebApiMonitorEnabled ? Utils.GetIp() : null
+            };
+            actionContext.Request.Properties[MonitorStateKey] = state;
 
             if (BaseSystemInfo.WebApiMonitorEnabled)
             {
+                var controllerName = actionContext.ActionDescriptor.ControllerDescriptor.ControllerName;
+                var actionName = actionContext.ActionDescriptor.ActionName;
                 var startTime = DateTime.Now.ToString(BaseSystemInfo.DateTimeLongFormat);
-                LogUtil.WriteLog($"{requestId},{controllerName}.{actionName},{Utils.GetIp()},{requestParameters},{actionArguments},Start time: {startTime}", BaseSystemInfo.WebApiMonitorFolder);
+                LogUtil.WriteLog($"{state.RequestId},{controllerName}.{actionName},{state.ClientIp},{state.RequestParameters},{state.ActionArguments},Start time: {startTime}", BaseSystemInfo.WebApiMonitorFolder);
             }
-            _sw.Restart();
             base.OnActionExecuting(actionContext);
         }
+
         /// <summary>
         /// 执行完毕后
         /// </summary>
@@ -66,31 +89,56 @@ namespace DotNet.WebApi
         public override void OnActionExecuted(HttpActionExecutedContext actionExecutedContext)
         {
             base.OnActionExecuted(actionExecutedContext);
-            _sw.Stop();
-            var milliseconds = _sw.Elapsed.TotalMilliseconds;
-            var endTime = DateTime.Now.ToString(BaseSystemInfo.DateTimeLongFormat);
 
-            var controllerName = actionExecutedContext.ActionContext.ActionDescriptor.ControllerDescriptor.ControllerName;
-            var actionName = actionExecutedContext.ActionContext.ActionDescriptor.ActionName;
-            var actionArguments = JsonUtil.ObjectToJson(actionExecutedContext.ActionContext.ActionArguments);
-            var requestParameters = ApiContext.GetRequestParameters();
-            if (actionExecutedContext.ActionContext.ActionDescriptor.GetCustomAttributes<MonitorContentIgnoredAttribute>().Count > 0)
+            if (!MonitorEnabled)
             {
-                actionArguments = "ContentIgnored";
-                requestParameters = ApiContext.GetRequestParameters(false);
+                return;
             }
-            var requestId = HttpContext.Current.Items["WebApiMonitorRequestId"].ToLong();
+
+            var actionContext = actionExecutedContext.ActionContext;
+            object swObj;
+            var stopwatch = actionContext.Request.Properties.TryGetValue(StopwatchKey, out swObj) ? swObj as Stopwatch : null;
+            if (stopwatch != null)
+            {
+                stopwatch.Stop();
+            }
+            var milliseconds = stopwatch != null ? stopwatch.Elapsed.TotalMilliseconds : 0d;
+
+            object stateObj;
+            var state = actionContext.Request.Properties.TryGetValue(MonitorStateKey, out stateObj) ? stateObj as MonitorState : null;
+            if (state == null)
+            {
+                // 请求被前置过滤器短路而未进入 OnActionExecuting，仅记录摘要，避免再次序列化请求参数
+                var itemsValue = HttpContext.Current?.Items["WebApiMonitorRequestId"];
+                state = new MonitorState
+                {
+                    RequestId = itemsValue != null ? itemsValue.ToLong() : 0L,
+                    ActionArguments = "NotCaptured",
+                    RequestParameters = "NotCaptured",
+                    ClientIp = null
+                };
+            }
+            var clientIp = state.ClientIp ?? Utils.GetIp();
+
+            var controllerName = actionContext.ActionDescriptor.ControllerDescriptor.ControllerName;
+            var actionName = actionContext.ActionDescriptor.ActionName;
+            // 不再调用 Response.Content.ReadAsStringAsync().Result：
+            // 避免同步阻塞线程池、整包响应体内存拷贝，以及 Response/Content 为 null 时的空引用异常
+            var response = actionExecutedContext.Response;
+            var responseSummary = $"StatusCode: {(int)(response?.StatusCode ?? 0)}, ContentLength: {response?.Content?.Headers?.ContentLength}";
+
             if (BaseSystemInfo.WebApiMonitorEnabled)
             {
-                LogUtil.WriteLog($"{requestId},{controllerName}.{actionName},{Utils.GetIp()},{requestParameters},{actionArguments},{actionExecutedContext.Response.Content.ReadAsStringAsync().Result},End time: {endTime},Elapsed time: {milliseconds}ms", BaseSystemInfo.WebApiMonitorFolder);
+                var endTime = DateTime.Now.ToString(BaseSystemInfo.DateTimeLongFormat);
+                LogUtil.WriteLog($"{state.RequestId},{controllerName}.{actionName},{clientIp},{state.RequestParameters},{state.ActionArguments},{responseSummary},End time: {endTime},Elapsed time: {milliseconds}ms", BaseSystemInfo.WebApiMonitorFolder);
                 // 写入仿csv格式，方便统计分析
-                LogUtil.WriteLog($"{requestId},{endTime},{milliseconds}ms,{controllerName}.{actionName},{Utils.GetIp()},{requestParameters},{actionArguments}", BaseSystemInfo.WebApiMonitorFolder, logFileNamePattern: "yyyy-MM-dd");
+                LogUtil.WriteLog($"{state.RequestId},{endTime},{milliseconds}ms,{controllerName}.{actionName},{clientIp},{state.RequestParameters},{state.ActionArguments}", BaseSystemInfo.WebApiMonitorFolder, logFileNamePattern: "yyyy-MM-dd");
             }
             if (BaseSystemInfo.WebApiSlowMonitorEnabled && BaseSystemInfo.WebApiSlowResponseMilliseconds <= milliseconds)
             {
-                LogUtil.WriteLog($"{requestId},{controllerName}.{actionName},{Utils.GetIp()},{requestParameters},{actionArguments},{actionExecutedContext.Response.Content.ReadAsStringAsync().Result},End time: {endTime},Elapsed time: {milliseconds}ms", BaseSystemInfo.WebApiSlowMonitorFolder);
+                var endTime = DateTime.Now.ToString(BaseSystemInfo.DateTimeLongFormat);
+                LogUtil.WriteLog($"{state.RequestId},{controllerName}.{actionName},{clientIp},{state.RequestParameters},{state.ActionArguments},{responseSummary},End time: {endTime},Elapsed time: {milliseconds}ms", BaseSystemInfo.WebApiSlowMonitorFolder);
             }
-
         }
     }
 }

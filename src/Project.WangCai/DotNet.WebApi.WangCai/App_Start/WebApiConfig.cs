@@ -65,8 +65,8 @@ namespace DotNet.WebApi
 
             // 解决json序列化时的循环引用问题
             config.Formatters.JsonFormatter.SerializerSettings.ReferenceLoopHandling = ReferenceLoopHandling.Ignore;
-            // 解决json格式化缩进问题
-            config.Formatters.JsonFormatter.SerializerSettings.Formatting = Formatting.Indented;
+            // 关闭缩进以减少响应体体积与序列化开销（生产环境无需美化输出）
+            config.Formatters.JsonFormatter.SerializerSettings.Formatting = Formatting.None;
             //对日期格式进行统一处理
             config.Formatters.JsonFormatter.SerializerSettings.Converters.Add(
             new IsoDateTimeConverter
