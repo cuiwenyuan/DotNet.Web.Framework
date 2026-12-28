@@ -618,14 +618,14 @@ namespace DotNet.WebApi.Controllers
                 baseResult.StatusCode = "参数错误：entity";
                 baseResult.StatusMessage = "请提供注册信息！";
             }
-            //手机即用户名
-            if (isValid && string.IsNullOrWhiteSpace(entity.UserName))
+            //手机即用户名，校验与落库统一使用 entity.Mobile
+            if (isValid && string.IsNullOrWhiteSpace(entity.Mobile))
             {
                 isValid = false;
-                baseResult.StatusCode = "参数错误：用户名";
-                baseResult.StatusMessage = "请输入用户名！";
+                baseResult.StatusCode = "参数错误：手机";
+                baseResult.StatusMessage = "请输入手机号码！";
             }
-            if (isValid && BaseSystemInfo.UserNameForceMobileNumber && !ValidateUtil.IsMobile(entity.UserName))
+            if (isValid && BaseSystemInfo.UserNameForceMobileNumber && !ValidateUtil.IsMobile(entity.Mobile))
             {
                 isValid = false;
                 baseResult.StatusCode = "参数错误：手机";
@@ -673,8 +673,8 @@ namespace DotNet.WebApi.Controllers
 
             if (isValid)
             {
-                //判断手机是否被注册过
-                var entityUser = new BaseUserManager(BaseSystemInfo.UserInfo).GetEntityByUserName(entity.UserName);
+                //判断手机是否被注册过（与落库用户名保持一致）
+                var entityUser = new BaseUserManager(BaseSystemInfo.UserInfo).GetEntityByUserName(entity.Mobile);
                 if (entityUser != null)
                 {
                     isValid = false;
