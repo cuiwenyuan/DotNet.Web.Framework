@@ -852,6 +852,27 @@ namespace DotNet.WebApi.Controllers
             var baseResult = new BaseResult();
             var isValid = true;
 
+            // 安全门禁：默认禁用无密码登录；必须显式开启配置并携带正确的 appKey/appSecret
+            var allowUserNameOnlyLogin = DataUtil.ToBoolean(ConfigurationUtil.AppSettings("AllowUserNameOnlyLogin", false), false);
+            if (!allowUserNameOnlyLogin
+                || !string.Equals(ApiContext.Current.AppKey, BaseSystemInfo.AppKey, StringComparison.Ordinal)
+                || !string.Equals(ApiContext.Current.AppSecret, BaseSystemInfo.AppSecret, StringComparison.Ordinal))
+            {
+                baseResult.Status = false;
+                baseResult.StatusCode = Status.AccessDeny.ToString();
+                baseResult.StatusMessage = allowUserNameOnlyLogin ? "appKey 或 appSecret 参数错误！" : "未开启仅用户名登录！";
+                var deniedResult = new JsonResult<BaseUserInfo>
+                {
+                    Result = baseResult.Result,
+                    RecordCount = baseResult.RecordCount,
+                    Status = baseResult.Status,
+                    StatusCode = baseResult.StatusCode,
+                    StatusMessage = baseResult.StatusMessage,
+                    Data = null
+                };
+                return Request.CreateResponse(HttpStatusCode.OK, deniedResult);
+            }
+
             var userInfo = ApiContext.GetUserInfo();
             if (!userInfo.Id.IsNullOrEmpty())
             {

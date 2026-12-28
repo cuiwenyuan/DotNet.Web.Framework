@@ -47,6 +47,10 @@
     <add key="ForceHttps" value="false" />
     <!--允许用户自行注册-->
     <add key="AllowUserRegister" value="true" />
+    <!--是否允许仅凭用户名登录（无密码，仅限可信内网集成；默认关闭，开启时仍需携带正确 appKey/appSecret）-->
+    <add key="AllowUserNameOnlyLogin" value="false" />
+    <!--是否允许旧版仅凭 openId 登录微信小程序（默认关闭，推荐使用 LoginWithCode 校验微信登录凭证）-->
+    <add key="AllowWeChatOpenIdLogin" value="false" />
     <add key="CheckOnline" value="false" />
     <add key="ConcurrentUser" value="true" />
     <add key="OnlineTimeout" value="4800" />

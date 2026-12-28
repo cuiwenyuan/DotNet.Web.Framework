@@ -29,10 +29,11 @@ namespace DotNet.WebApi.Controllers
         /// <returns></returns>
         [HttpGet]
         [AllowAnonymous]
-        [SwaggerResponse(HttpStatusCode.OK, Type = typeof(JsonResult<WeChatMiniProgramOAuthUtil.SnsInfo>))]
+        [SwaggerResponse(HttpStatusCode.OK, Type = typeof(JsonResult<SnsInfoResult>))]
         public HttpResponseMessage SnsInfo(string code, string appid = null, string secret = null, string miniProgram = null)
         {
-            WeChatMiniProgramOAuthUtil.SnsInfo entity = null;
+            WeChatMiniProgramOAuthUtil.SnsInfo snsInfo = null;
+            SnsInfoResult entity = null;
             var baseResult = new BaseResult();
             var isValid = true;
 
@@ -55,19 +56,24 @@ namespace DotNet.WebApi.Controllers
 
             if (isValid)
             {
-
-                entity = WeChatMiniProgramOAuthUtil.GetSnsInfo(code, appid, secret, miniProgram);
-                if (entity != null)
+                //安全修复：忽略调用方传入的 appid/secret，统一使用服务端配置，防止调用方切换小程序凭证
+                snsInfo = WeChatMiniProgramOAuthUtil.GetSnsInfo(code, null, null, miniProgram);
+                if (snsInfo != null)
                 {
                     baseResult.RecordCount = 1;
                     baseResult.Status = true;
                     baseResult.StatusCode = Status.Ok.ToString();
                     baseResult.StatusMessage = "连接微信" + Status.Ok.ToDescription();
 
-                    //记录一下Session Key
+                    //记录一下Session Key（仅服务端缓存，不再随响应返回）
                     var cacheTime = TimeSpan.FromMilliseconds(86400000);
-                    CacheUtil.Cache<string>("wechatminiprogram" + entity.OpenId, () => entity.SessionKey, true, true, cacheTime);
-
+                    CacheUtil.Cache<string>("wechatminiprogram" + snsInfo.OpenId, () => snsInfo.SessionKey, true, true, cacheTime);
+                    //安全修复：响应仅返回 openId/unionId，剥离 session_key 等敏感信息
+                    entity = new SnsInfoResult
+                    {
+                        OpenId = snsInfo.OpenId,
+                        UnionId = snsInfo.UnionId ?? string.Empty
+                    };
                 }
                 else
                 {
@@ -76,7 +82,7 @@ namespace DotNet.WebApi.Controllers
                 }
             }
 
-            var jsonResult = new JsonResult<WeChatMiniProgramOAuthUtil.SnsInfo>
+            var jsonResult = new JsonResult<SnsInfoResult>
             {
                 RecordCount = baseResult.RecordCount,
                 Status = baseResult.Status,
@@ -630,6 +636,13 @@ namespace DotNet.WebApi.Controllers
             {
                 systemCode = BaseSystemInfo.SystemCode;
             }
+            if (isValid && !DataUtil.ToBoolean(ConfigurationUtil.AppSettings("AllowWeChatOpenIdLogin", false), false))
+            {
+                //安全修复：默认禁止仅凭 openId 登录（openId 可被枚举/伪造），请使用 LoginWithCode 校验微信登录凭证
+                isValid = false;
+                baseResult.StatusCode = Status.AccessDeny.ToString();
+                baseResult.StatusMessage = "请使用微信登录凭证(code)登录！";
+            }
             if (isValid && string.IsNullOrWhiteSpace(oAuthOpenId))
             {
                 isValid = false;
@@ -661,6 +674,82 @@ namespace DotNet.WebApi.Controllers
                 {
                     baseResult.StatusCode = status.ToString();
                     baseResult.StatusMessage = "请先绑定微信";
+                }
+            }
+
+            var jsonResult = new JsonResult<WeChatUserInfo>
+            {
+                Result = baseResult.Result,
+                RecordCount = baseResult.RecordCount,
+                Status = baseResult.Status,
+                StatusCode = baseResult.StatusCode,
+                StatusMessage = baseResult.StatusMessage,
+                Data = weChatUserInfo
+            };
+
+            return Request.CreateResponse(HttpStatusCode.OK, jsonResult);
+        }
+        #endregion
+
+        #region LoginWithCode使用微信登录凭证code登录
+
+        /// <summary>
+        /// 使用微信登录凭证code登录（服务端通过 code 换取 openid，避免仅凭 openId 登录）
+        /// </summary>
+        /// <param name="code">wx.login() 返回的 js_code</param>
+        /// <param name="miniProgram">小程序唯一值（读取配置文件用）</param>
+        /// <remarks>返回登录结果</remarks>
+        /// <returns></returns>
+        [HttpPost]
+        [SwaggerResponse(HttpStatusCode.OK, Type = typeof(JsonResult<WeChatUserInfo>))]
+        [AllowAnonymous]
+        public HttpResponseMessage LoginWithCode(string code, string miniProgram = null)
+        {
+            var weChatUserInfo = new WeChatUserInfo();
+            var baseResult = new BaseResult();
+            var isValid = true;
+
+            if (isValid && string.IsNullOrWhiteSpace(code))
+            {
+                isValid = false;
+                baseResult.StatusCode = "参数错误：code";
+                baseResult.StatusMessage = "请先获取js_code！";
+            }
+
+            if (isValid)
+            {
+                //通过微信服务端用 code 换取 openid/session_key/unionid
+                var snsInfo = WeChatMiniProgramOAuthUtil.GetSnsInfo(code, null, null, miniProgram);
+                if (snsInfo == null || string.IsNullOrWhiteSpace(snsInfo.OpenId))
+                {
+                    isValid = false;
+                    baseResult.StatusCode = Status.Error.ToString();
+                    baseResult.StatusMessage = "微信登录凭证校验失败！";
+                }
+                else
+                {
+                    //仅服务端缓存 session_key，供 PhoneNumber 解密使用
+                    var cacheTime = TimeSpan.FromMilliseconds(86400000);
+                    CacheUtil.Cache<string>("wechatminiprogram" + snsInfo.OpenId, () => snsInfo.SessionKey, true, true, cacheTime);
+
+                    var status = Status.Ok;
+                    var statusMessage = string.Empty;
+                    var permissionCode = string.Empty;
+                    var userInfo = Business.WebUtil.OAuthLogin(BaseSystemInfo.SystemCode, "WeChatMiniProgram", snsInfo.OpenId, snsInfo.UnionId ?? string.Empty, permissionCode, true, false, out status, out statusMessage);
+                    if (userInfo != null)
+                    {
+                        weChatUserInfo.UserInfo = new BaseUserManager(userInfo).GetViewEntity(userInfo.Id);
+                        weChatUserInfo.Token = WebUtil.GenerateJwt(userInfo.UserId, userInfo.OpenId, hours: 168);
+                        baseResult.Status = true;
+                        baseResult.Result = userInfo.UserName;
+                        baseResult.StatusCode = status.ToString();
+                        baseResult.StatusMessage = statusMessage;
+                    }
+                    else
+                    {
+                        baseResult.StatusCode = status.ToString();
+                        baseResult.StatusMessage = "请先绑定微信";
+                    }
                 }
             }
 
@@ -816,6 +905,22 @@ namespace DotNet.WebApi.Controllers
         #endregion
 
         #region WeChatUserInfo
+
+        /// <summary>
+        /// 微信Sns信息（不包含 session_key 等敏感字段）
+        /// </summary>
+        public class SnsInfoResult
+        {
+            /// <summary>
+            /// OpenId
+            /// </summary>
+            public string OpenId { get; set; } = string.Empty;
+
+            /// <summary>
+            /// UnionId
+            /// </summary>
+            public string UnionId { get; set; } = string.Empty;
+        }
 
         /// <summary>
         /// 微信用户信息
