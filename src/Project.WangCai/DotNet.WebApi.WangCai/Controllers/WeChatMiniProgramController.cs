@@ -293,9 +293,35 @@ namespace DotNet.WebApi.Controllers
 
             if (isValid)
             {
+                //安全修复：若该微信OpenId已绑定其他用户，禁止通过注册流程重新绑定/接管
+                var boundOAuth = new BaseUserOAuthManager(BaseSystemInfo.UserInfo).GetEntity("WeChatMiniProgram", oAuthOpenId, oAuthUnionId, systemCode: BaseSystemInfo.SystemCode);
+                if (boundOAuth != null && boundOAuth.UserId > 0)
+                {
+                    var boundUser = new BaseUserManager(BaseSystemInfo.UserInfo).GetEntity(boundOAuth.UserId.ToString());
+                    if (boundUser == null || boundUser.UserName != mobile)
+                    {
+                        isValid = false;
+                        baseResult.StatusCode = "参数错误：oAuthOpenId";
+                        baseResult.StatusMessage = "该微信账号已绑定其他用户！";
+                    }
+                }
+            }
+
+            if (isValid)
+            {
                 //判断手机是否被注册过
                 var entity = new BaseUserManager(BaseSystemInfo.UserInfo).GetEntityByUserName(mobile);
                 if (entity != null)
+                {
+                    //安全修复：匿名注册不得凭手机号接管已有账号；仅允许已登录且为账号本人的调用方更新/绑定
+                    if (userInfo.Id.IsNullOrEmpty() || userInfo.Id != entity.Id.ToString())
+                    {
+                        isValid = false;
+                        baseResult.StatusCode = "参数错误：手机";
+                        baseResult.StatusMessage = "该手机号已注册，请直接登录或使用密码找回！";
+                    }
+                }
+                if (isValid && entity != null)
                 {
                     entity.NickName = nickName;
                     entity.AvatarUrl = avatarUrl;
@@ -347,7 +373,7 @@ namespace DotNet.WebApi.Controllers
                     baseResult.StatusCode = Status.Ok.ToString();
                     baseResult.StatusMessage = Status.Ok.ToDescription();
                 }
-                else
+                else if (isValid && entity == null)
                 {
                     var userEntity = new BaseUserEntity
                     {
@@ -378,8 +404,8 @@ namespace DotNet.WebApi.Controllers
                     };
                     var userLogonEntity = new BaseUserLogonEntity
                     {
-                        //用户密码
-                        UserPassword = mobile,
+                        //安全修复：不再使用手机号明文作为初始密码，改为随机强口令；用户通过微信授权登录
+                        UserPassword = RandomUtil.GetString(16) + RandomUtil.GetNumber(8),
                         AllowStartTime = DateTime.Now,
                         AllowEndTime = DateTime.Now.AddDays(3650),
                         //可以并发
