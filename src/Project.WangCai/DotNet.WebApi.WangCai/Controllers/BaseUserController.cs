@@ -1884,6 +1884,8 @@ namespace DotNet.WebApi.Controllers
 
                 entityBaseUserLogon.AllowStartTime = entity.AllowStartTime;
                 entityBaseUserLogon.AllowEndTime = entity.AllowEndTime;
+                //修复：密码已通过确认校验，必须写回登录表，否则修改密码永远不会生效
+                entityBaseUserLogon.UserPassword = entity.Password;
 
                 #endregion
 
@@ -1901,34 +1903,48 @@ namespace DotNet.WebApi.Controllers
 
                 #endregion
 
-                var userManager = new BaseUserManager(userInfo);
-                result = userManager.UpdateEntity(entityBaseUser);
-                if (result > 0)
+                // 用户/登录/联系/日志四表更新使用同一事务，任一步失败整体回滚
+                var dbHelper = ApiContext.BusinessDbHelper;
+                dbHelper.BeginTransaction();
+                try
                 {
-                    var userLogonManager = new BaseUserLogonManager(userInfo);
-                    userLogonManager.UpdateEntity(entityBaseUserLogon);
-
-                    var userContactManager = new BaseUserContactManager(userInfo);
-                    userContactManager.AddOrUpdate(entityBaseUserContact);
-
-                    //增加日志
-                    var logEntity = new BaseLogEntity
+                    var userManager = new BaseUserManager(dbHelper, userInfo);
+                    result = userManager.UpdateEntity(entityBaseUser);
+                    if (result > 0)
                     {
-                        UserId = entity.Id,
-                        RealName = entityBaseUser.RealName,
-                        Service = "UpdateUser",
-                        Description = "更新用户"
-                    };
-                    new BaseLogManager(userInfo).Add(logEntity);
+                        new BaseUserLogonManager(dbHelper, userInfo).UpdateEntity(entityBaseUserLogon);
+                        new BaseUserContactManager(dbHelper, userInfo).AddOrUpdate(entityBaseUserContact);
 
-                    baseResult.Status = true;
-                    baseResult.StatusCode = Status.OkUpdate.ToString();
-                    baseResult.StatusMessage = Status.OkUpdate.ToDescription();
+                        //增加日志
+                        var logEntity = new BaseLogEntity
+                        {
+                            UserId = entity.Id,
+                            RealName = entityBaseUser.RealName,
+                            Service = "UpdateUser",
+                            Description = "更新用户"
+                        };
+                        new BaseLogManager(dbHelper, userInfo).Add(logEntity);
+                        dbHelper.CommitTransaction();
+
+                        baseResult.Status = true;
+                        baseResult.StatusCode = Status.OkUpdate.ToString();
+                        baseResult.StatusMessage = Status.OkUpdate.ToDescription();
+                    }
+                    else
+                    {
+                        dbHelper.RollbackTransaction();
+                        baseResult.StatusCode = Status.Error.ToString();
+                        baseResult.StatusMessage = Status.Error.ToDescription();
+                    }
                 }
-                else
+                catch (Exception ex)
                 {
+                    dbHelper.RollbackTransaction();
+                    LogUtil.WriteException(ex);
+                    result = 0;
+                    baseResult.Status = false;
                     baseResult.StatusCode = Status.Error.ToString();
-                    baseResult.StatusMessage = Status.Error.ToDescription();
+                    baseResult.StatusMessage = "更新用户失败";
                 }
             }
 
