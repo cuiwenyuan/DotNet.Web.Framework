@@ -134,7 +134,9 @@ jobs:
             # 使用正斜杠路径并保留末尾斜杠，避免 PowerShell 传参时末尾 \" 转义引号
             $pubDir = (Join-Path $PWD ("publish/" + $pkg.Name)).Replace('\', '/') + '/'
             Write-Host "Publishing $($pkg.Name) -> $pubDir"
-            msbuild $pkg.Proj /t:Build /p:Configuration=Release /p:DeployOnBuild=true /p:PublishProvider=FileSystem /p:PublishDir=$pubDir /p:WebPublishMethod=FileSystem /p:DeleteExistingFiles=true /v:minimal /nologo
+            # 显式执行 WebPublish 目标并指定文件系统发布（避免 DeployOnBuild 默认走 Web Deploy Package）
+            # 用双引号包裹含分号的多 target 列表，避免被 PowerShell 拆成两条语句
+            msbuild $pkg.Proj "/t:Build;WebPublish" /p:Configuration=Release /p:WebPublishMethod=FileSystem /p:PublishProvider=FileSystem /p:PublishDir=$pubDir /p:DeleteExistingFiles=true /v:minimal /nologo
             if ($LASTEXITCODE -ne 0) {
               Write-Host "::error::MSBuild 发布失败：$($pkg.Name)"
               exit 1
