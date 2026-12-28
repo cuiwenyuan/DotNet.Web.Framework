@@ -477,9 +477,9 @@ namespace DotNet.WebApi.Controllers
 
                 msg = webUpload.FileSaveAs(file, subFolder, isThumbnail, isWatermark);
                 var dic = JsonUtil.DataRowFromJson(msg);
-                var status = dic["status"].ToInt();
                 if (dic != null)
                 {
+                    var status = dic["status"].ToInt();
                     if (status == 1)
                     {
                         var host = "http://" + ApiContext.Current.Request.Url.Authority;
@@ -655,21 +655,39 @@ namespace DotNet.WebApi.Controllers
                 baseResult.StatusMessage = "子目录名称不合法";
             }
 
-            var base64String = base64Object["base64String"].ToObject<string>();
-            var base64Length = base64Object["base64Length"].ToObject<int>();
-            var fileName = base64Object["fileName"].ToObject<string>();
-
-            if (base64String.IsNullOrEmpty())
+            var base64String = string.Empty;
+            var base64Length = 0;
+            var fileName = string.Empty;
+            if (isValid && base64Object == null)
             {
                 isValid = false;
                 baseResult.StatusCode = "非法参数：base64";
                 baseResult.StatusMessage = "请选择要上传的图片";
             }
-            else if (base64String.Length != base64Length)
+            if (isValid)
+            {
+                base64String = base64Object["base64String"] != null ? base64Object["base64String"].ToObject<string>() : string.Empty;
+                base64Length = base64Object["base64Length"] != null ? base64Object["base64Length"].ToObject<int>() : 0;
+                fileName = base64Object["fileName"] != null ? base64Object["fileName"].ToObject<string>() : string.Empty;
+            }
+
+            if (isValid && base64String.IsNullOrEmpty())
+            {
+                isValid = false;
+                baseResult.StatusCode = "非法参数：base64";
+                baseResult.StatusMessage = "请选择要上传的图片";
+            }
+            else if (isValid && base64Length > 0 && base64String.Length != base64Length)
             {
                 isValid = false;
                 baseResult.StatusCode = "非法参数：base64";
                 baseResult.StatusMessage = "文件传输失败，请重试！";
+            }
+            else if (isValid && base64String.IndexOf("base64,", StringComparison.OrdinalIgnoreCase) < 0)
+            {
+                isValid = false;
+                baseResult.StatusCode = "非法参数：base64";
+                baseResult.StatusMessage = "图片Base64格式不正确！";
             }
 
             if (isValid)
@@ -681,9 +699,9 @@ namespace DotNet.WebApi.Controllers
                 base64String = base64String.Substring(base64String.IndexOf("base64,", StringComparison.OrdinalIgnoreCase) + 7);
                 msg = webUpload.Base64SaveAs(base64String, out uploadedFileName, subFolder, isThumbnail);
                 var dic = JsonUtil.DataRowFromJson(msg);
-                var status = dic["status"].ToInt();
                 if (dic != null)
                 {
+                    var status = dic["status"].ToInt();
                     if (status == 1)
                     {
                         var host = "http://" + ApiContext.Current.Request.Url.Authority;

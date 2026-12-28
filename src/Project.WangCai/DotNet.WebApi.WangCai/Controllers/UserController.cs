@@ -612,6 +612,12 @@ namespace DotNet.WebApi.Controllers
             }
 
             //Get Parameter
+            if (isValid && entity == null)
+            {
+                isValid = false;
+                baseResult.StatusCode = "参数错误：entity";
+                baseResult.StatusMessage = "请提供注册信息！";
+            }
             //手机即用户名
             if (isValid && string.IsNullOrWhiteSpace(entity.UserName))
             {

@@ -1734,18 +1734,18 @@ namespace DotNet.WebApi.Controllers
                 baseResult.StatusMessage = "您无权操作";
             }
             //Get Parameter
-            if (isValid && entity.Id <= 0)
-            {
-                isValid = false;
-                baseResult.StatusCode = "参数错误：id";
-                baseResult.StatusMessage = "请选择正确的编号";
-            }
-
             if (isValid && entity == null)
             {
                 isValid = false;
                 baseResult.StatusCode = "参数错误：entity";
                 baseResult.StatusMessage = "请提供用户信息！";
+            }
+
+            if (isValid && entity.Id <= 0)
+            {
+                isValid = false;
+                baseResult.StatusCode = "参数错误：id";
+                baseResult.StatusMessage = "请选择正确的编号";
             }
             //用户名
             if (isValid && string.IsNullOrWhiteSpace(entity.UserName))
