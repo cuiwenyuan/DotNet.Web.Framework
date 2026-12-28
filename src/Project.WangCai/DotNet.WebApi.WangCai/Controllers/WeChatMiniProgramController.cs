@@ -274,17 +274,16 @@ namespace DotNet.WebApi.Controllers
                 baseResult.StatusCode = "参数错误：性别";
                 baseResult.StatusMessage = "请提供性别！";
             }
-            else
+            else if (isValid)
             {
                 if (gender.Equals("1"))
                 {
                     gender = "男";
                 }
-                else if (gender.Equals("1"))
+                else if (gender.Equals("2"))
                 {
                     gender = "女";
                 }
-
             }
 
             if (isValid && !avatarUrl.IsNullOrEmpty())
@@ -837,17 +836,16 @@ namespace DotNet.WebApi.Controllers
                 baseResult.StatusCode = "参数错误：性别";
                 baseResult.StatusMessage = "请提供性别！";
             }
-            else
+            else if (isValid)
             {
                 if (gender.Equals("1"))
                 {
                     gender = "男";
                 }
-                else if (gender.Equals("1"))
+                else if (gender.Equals("2"))
                 {
                     gender = "女";
                 }
-
             }
 
             if (isValid && !avatarUrl.IsNullOrEmpty())
