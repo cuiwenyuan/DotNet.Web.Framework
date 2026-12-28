@@ -267,7 +267,7 @@ namespace DotNet.WebApi.Controllers
             {
                 isValid = false;
                 baseResult.StatusCode = "参数错误：邮箱";
-                baseResult.StatusMessage = "请提供用户名";
+                baseResult.StatusMessage = "请提供邮箱！";
             }
             //这里是检查邮件服务器是否设置了，若没设置就没必要发送邮件了
             if (isValid && (BaseSystemInfo.MailServer.IsNullOrEmpty() || BaseSystemInfo.MailUserName.IsNullOrEmpty() || BaseSystemInfo.MailPassword.IsNullOrEmpty()))
