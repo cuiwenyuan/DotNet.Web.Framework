@@ -1963,7 +1963,12 @@ namespace DotNet.WebApi.Controllers
                 baseResult.StatusCode = "Validation Failed";
                 baseResult.StatusMessage = "请输入验证码";
             }
-            //TODO 校验验证码
+            if (isValid && !VerificationCodeManager.Verify(VerificationCodeManager.SceneChangeEmail, email, captcha))
+            {
+                isValid = false;
+                baseResult.StatusCode = "Validation Failed";
+                baseResult.StatusMessage = "验证码错误或已过期";
+            }
 
             if (isValid)
             {
@@ -1976,7 +1981,6 @@ namespace DotNet.WebApi.Controllers
                     {
                         userContactEntity.Email = email;
                         userContactEntity.EmailValidated = 1;
-                        //userContactEntity.EmailValidatedTime = null;
                     }
                     result = userContactManager.UpdateEntity(userContactEntity);
                 }
@@ -2054,7 +2058,12 @@ namespace DotNet.WebApi.Controllers
                 baseResult.StatusCode = "Validation Failed";
                 baseResult.StatusMessage = "请输入验证码";
             }
-            //TODO 校验验证码
+            if (isValid && !VerificationCodeManager.Verify(VerificationCodeManager.SceneChangeMobile, mobile, captcha))
+            {
+                isValid = false;
+                baseResult.StatusCode = "Validation Failed";
+                baseResult.StatusMessage = "验证码错误或已过期";
+            }
 
             if (isValid)
             {

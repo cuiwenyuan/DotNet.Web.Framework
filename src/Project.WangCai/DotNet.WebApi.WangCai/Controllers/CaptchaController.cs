@@ -41,7 +41,13 @@ namespace DotNet.WebApi.Controllers
                 baseResult.StatusMessage = Status.UserNotLogin.ToDescription();
             }
 
-            if (isValid && !mobile.IsNullOrEmpty() && !ValidateUtil.IsMobile(mobile))
+            if (isValid && mobile.IsNullOrEmpty())
+            {
+                isValid = false;
+                baseResult.StatusCode = "Validation Failed";
+                baseResult.StatusMessage = "请输入手机号码";
+            }
+            if (isValid && !ValidateUtil.IsMobile(mobile))
             {
                 isValid = false;
                 baseResult.StatusCode = "Validation Failed";
@@ -50,10 +56,10 @@ namespace DotNet.WebApi.Controllers
 
             if (isValid)
             {
-                //TODO 调用短信发送接口并写入Redis缓存
-                result = 1;
-                if (result == 1)
+                //生成并保存验证码，真实发送短信；未开启/未配置/发送失败时明确返回失败
+                if (VerificationCodeManager.TrySendMobile(VerificationCodeManager.SceneChangeMobile, mobile, out var error))
                 {
+                    result = 1;
                     baseResult.Status = true;
                     baseResult.StatusCode = Status.Ok.ToString();
                     baseResult.StatusMessage = "发送成功";
@@ -61,7 +67,7 @@ namespace DotNet.WebApi.Controllers
                 else
                 {
                     baseResult.StatusCode = Status.Error.ToString();
-                    baseResult.StatusMessage = "发送失败";
+                    baseResult.StatusMessage = error;
                 }
             }
 
@@ -107,7 +113,13 @@ namespace DotNet.WebApi.Controllers
                 baseResult.StatusMessage = Status.UserNotLogin.ToDescription();
             }
 
-            if (isValid && !email.IsNullOrEmpty() && !ValidateUtil.IsEmail(email))
+            if (isValid && email.IsNullOrEmpty())
+            {
+                isValid = false;
+                baseResult.StatusCode = "Validation Failed";
+                baseResult.StatusMessage = "请输入邮箱号码";
+            }
+            if (isValid && !ValidateUtil.IsEmail(email))
             {
                 isValid = false;
                 baseResult.StatusCode = "Validation Failed";
@@ -116,10 +128,10 @@ namespace DotNet.WebApi.Controllers
 
             if (isValid)
             {
-                //TODO 调用短信发送接口并写入Redis缓存
-                result = 1;
-                if (result == 1)
+                //生成并保存验证码，真实发送邮件；未配置/发送失败时明确返回失败
+                if (VerificationCodeManager.TrySendEmail(VerificationCodeManager.SceneChangeEmail, email, out var error))
                 {
+                    result = 1;
                     baseResult.Status = true;
                     baseResult.StatusCode = Status.Ok.ToString();
                     baseResult.StatusMessage = "发送成功";
@@ -127,7 +139,7 @@ namespace DotNet.WebApi.Controllers
                 else
                 {
                     baseResult.StatusCode = Status.Error.ToString();
-                    baseResult.StatusMessage = "发送失败";
+                    baseResult.StatusMessage = error;
                 }
             }
 

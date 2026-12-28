@@ -38,6 +38,12 @@
     <add key="CookieName" value="DotNet" />
     <add key="CookieDomain" value=".your-domain.example" />
     <add key="SmsEnabled" value="false" />
+    <!--阿里云短信服务配置（SmsEnabled=true 时用于发送验证码）-->
+    <add key="SmsAccessKeyId" value="" />
+    <add key="SmsAccessKeySecret" value="" />
+    <add key="SmsSignName" value="" />
+    <add key="SmsTemplateCode" value="" />
+    <add key="SmsServiceUrl" value="https://dysmsapi.aliyuncs.com/" />
     <add key="ForceHttps" value="false" />
     <!--允许用户自行注册-->
     <add key="AllowUserRegister" value="true" />
