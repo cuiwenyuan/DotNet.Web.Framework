@@ -289,7 +289,7 @@ namespace DotNet.WebApplication.Tools
                         messageQueueEntity.Subject = mailSubject;
                         messageQueueEntity.Body = mailBody;
                         messageQueueEntity.SortCode = 1;
-                        new BaseMessageQueueManager(_currentUserInfo).Add(messageQueueEntity);
+                        new BaseMessageQueueManager(BaseSystemInfo.UserInfo).Add(messageQueueEntity);
                         //增加日志
                         var logEntity = new BaseLogEntity
                         {
@@ -298,7 +298,7 @@ namespace DotNet.WebApplication.Tools
                             Service = "Register",
                             Description = "用户注册"
                         };
-                        var logManager = new BaseLogManager(_currentUserInfo);
+                        var logManager = new BaseLogManager(BaseSystemInfo.UserInfo);
                         logManager.Add(logEntity);
 
                         context.Response.Write(new AshxResult().Success("注册成功，请查收邮件并等待审核！"));
@@ -607,7 +607,7 @@ namespace DotNet.WebApplication.Tools
                                + "<br/> " + Environment.NewLine + BaseSystemInfo.SoftFullName,
                         SortCode = 1
                     };
-                    if (!new BaseMessageQueueManager(_currentUserInfo).Add(entity).IsNullOrEmpty())
+                    if (!new BaseMessageQueueManager(BaseSystemInfo.UserInfo).Add(entity).IsNullOrEmpty())
                     {
                         context.Response.Write(new AshxResult().Success("您的新密码已经重置并发送到邮箱，请检查邮件！"));
                         return;
