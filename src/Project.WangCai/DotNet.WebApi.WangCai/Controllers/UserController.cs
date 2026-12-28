@@ -985,7 +985,7 @@ namespace DotNet.WebApi.Controllers
                 var permissionCode = string.Empty;
                 //登录验证
                 var openId = WebUtil.GetOpenId();
-                userInfo = WebUtil.LogonByLdap(BaseSystemInfo.LdapDomain, BaseSystemInfo.LdapPath, BaseSystemInfo.SystemCode, userName, password, openId, permissionCode, true, false, out status, out statusMessage);
+                userInfo = WebUtil.LogonByLdap(BaseSystemInfo.LdapDomain, BaseSystemInfo.LdapPath, systemCode, userName, password, openId, permissionCode, true, false, out status, out statusMessage);
                 if (userInfo != null)
                 {
                     baseResult.Status = true;
@@ -1054,13 +1054,13 @@ namespace DotNet.WebApi.Controllers
             {
                 //有什么权限的人才可以登录到系统
                 var permissionCode = string.Empty;
-                userInfo = WebUtil.Logon(userName, password, string.Empty, permissionCode, Utils.GetIp(), BaseSystemInfo.SystemCode, true, false, true, out var statusCode, out var statusMessage);
+                userInfo = WebUtil.Logon(userName, password, string.Empty, permissionCode, Utils.GetIp(), systemCode, true, false, true, out var statusCode, out var statusMessage);
                 if (userInfo != null)
                 {
                     //获取或创建当前用户的的系统设置
                     //new SystemSettingManager(userInfo).GetSystemSetting();
                     //登录时，需要把用户的操作权限，用户模块权限重新获取，提高程序的运行效率
-                    WebUtil.GetUserPermissionList(userInfo, userInfo.Id, BaseSystemInfo.SystemCode);
+                    WebUtil.GetUserPermissionList(userInfo, userInfo.Id, systemCode);
 
                     baseResult.Status = true;
                 }

@@ -577,7 +577,7 @@ namespace DotNet.WebApi.Controllers
             {
                 //有什么权限的人才可以登录到系统
                 var permissionCode = string.Empty;
-                userInfo = WebUtil.Logon(userName, password, string.Empty, permissionCode, Utils.GetIp(), BaseSystemInfo.SystemCode, true, false, true, out var statusCode, out var statusMessage);
+                userInfo = WebUtil.Logon(userName, password, string.Empty, permissionCode, Utils.GetIp(), systemCode, true, false, true, out var statusCode, out var statusMessage);
                 if (userInfo != null)
                 {
                     weChatUserInfo.UserInfo = new BaseUserManager(userInfo).GetViewEntity(userInfo.Id);
