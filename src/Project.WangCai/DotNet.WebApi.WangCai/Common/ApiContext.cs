@@ -2,13 +2,13 @@
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Configuration;
+using System.Globalization;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Runtime.Remoting.Messaging;
 using System.Text;
-using System.Text.RegularExpressions;
 using System.Web;
 using System.Web.Caching;
 using System.Web.SessionState;
@@ -75,36 +75,34 @@ namespace DotNet.WebApi
         /// <returns></returns>
         public static string GetRequestParameters(bool includeParameters = true)
         {
-            var result = string.Empty;
+            var request = HttpContext.Current.Request;
+            var absoluteUri = request.Url.AbsoluteUri;
+            if (!includeParameters)
+            {
+                return absoluteUri.Replace(request.Url.Query, "");
+            }
 
-            var query = HttpContext.Current.Request.Url.Query;
+            // URL 已带查询串时无需解析 query/form（避免无谓的 ParseUrl 与 POST 表单读取）
+            if (absoluteUri.Contains("?"))
+            {
+                return absoluteUri;
+            }
+
+            var list = new List<string>();
             NameValueCollection nvc;
             string baseUrl;
-            ParseUrl(query, out baseUrl, out nvc);
-            var list = new List<string>();
+            ParseUrl(request.Url.Query, out baseUrl, out nvc);
             foreach (var key in nvc.AllKeys)
             {
                 list.Add(key + "=" + nvc[key]);
             }
 
-            var form = HttpContext.Current.Request.Form;
+            var form = request.Form;
             foreach (var key in form.AllKeys)
             {
                 list.Add(key + "=" + form[key]);
             }
-
-            result = HttpContext.Current.Request.Url.AbsoluteUri;
-
-            if (!includeParameters)
-            {
-                result = HttpContext.Current.Request.Url.AbsoluteUri.Replace(query, "");
-            }
-            else if (!HttpContext.Current.Request.Url.AbsoluteUri.Contains("?") && includeParameters)
-            {
-                result += "?" + string.Join("&", list);
-            }
-
-            return result;
+            return list.Count > 0 ? absoluteUri + "?" + string.Join("&", list) : absoluteUri;
         }
 
         /// <summary>
@@ -138,13 +136,43 @@ namespace DotNet.WebApi
                 return;
             }
             var ps = url.Substring(questionMarkIndex + 1);
-            // 开始分析参数对  
-            var re = new Regex(@"(^|&)?(\w+)=([^&]+)(&|$)?", RegexOptions.Compiled);
-            var mc = re.Matches(ps);
-            foreach (Match m in mc)
+            // 手工解析与原正则 (^|&)?(\w+)=([^&]+)(&|$)? 等价，
+            // 避免每次调用 new Regex(..., RegexOptions.Compiled) 动态生成 IL 与加载动态程序集
+            foreach (var pair in ps.Split('&'))
             {
-                nvc.Add(m.Result("$2").ToLower(), m.Result("$3"));
+                var equalIndex = pair.IndexOf('=');
+                while (equalIndex >= 0 && equalIndex < pair.Length - 1)
+                {
+                    // 与原正则一致：key 是紧邻 '=' 左侧的连续 \w+，其前的非单词字符不影响匹配
+                    var start = equalIndex - 1;
+                    while (start >= 0 && IsWordChar(pair[start]))
+                    {
+                        start--;
+                    }
+                    if (start < equalIndex - 1)
+                    {
+                        nvc.Add(pair.Substring(start + 1, equalIndex - start - 1).ToLower(), pair.Substring(equalIndex + 1));
+                        break;
+                    }
+                    // 当前 '=' 左侧无 \w+（如 "=x=1"），继续向后寻找下一个匹配位置
+                    equalIndex = pair.IndexOf('=', equalIndex + 1);
+                }
             }
+        }
+
+        /// <summary>
+        /// 等价于正则表达式中的 \w（\p{L}\p{Nd}\p{Pc}）
+        /// </summary>
+        private static bool IsWordChar(char c)
+        {
+            var category = CharUnicodeInfo.GetUnicodeCategory(c);
+            return category == UnicodeCategory.UppercaseLetter
+                || category == UnicodeCategory.LowercaseLetter
+                || category == UnicodeCategory.TitlecaseLetter
+                || category == UnicodeCategory.ModifierLetter
+                || category == UnicodeCategory.OtherLetter
+                || category == UnicodeCategory.DecimalDigitNumber
+                || category == UnicodeCategory.ConnectorPunctuation;
         }
 
         /// <summary>
