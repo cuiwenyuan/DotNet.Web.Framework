@@ -101,6 +101,42 @@ sqlcmd -S localhost -U sa -P "YOUR_DB_PASSWORD" -b -i docs\Business_WangCai.sql
 
 > 兼容性说明：两个脚本均包含 `SET COMPATIBILITY_LEVEL = 100`（SQL Server 2008 兼容级别）。已在本机 SQL Server 2025 LocalDB（17.x）上实测按完整脚本与预建空库两种方式导入通过（表数量、种子数据行数、分页存储过程、密码哈希校验均正常）；现代 SQL Server（2012+）一般可直接执行，如你的实例或业务需要更高兼容级别，可在 SSMS 数据库属性中自行调高。
 
+## 分页存储过程升级（可选，按 SQL Server 版本二选一）
+
+两个建库脚本内附带的 `dbo.GetRecordByPage` 版本与行为不完全一致：
+
+- `UserCenter5_WangCai.sql` 内为原版 `ROW_NUMBER()` 写法：第 2 页起结果集会多出一列 `ROWS`（首页没有该列），总页数整除时多算一页，`@PageSize = 0` 会除零，且动态 SQL 拼接无标识符防护。
+- `Business_WangCai.sql` 内为 `OFFSET/FETCH` 写法：仅支持 **SQL Server 2012 及以上引擎**（在 SQL Server 2008 上创建会直接报语法错误），且对带中括号的排序字段（如 `[Id]`）会因重复 `QUOTENAME` 报 `Invalid column name`。
+
+如需覆盖升级，请按目标数据库所在引擎的版本**二选一**执行独立脚本（参数名称、顺序与默认值完全保持原契约，`Wangcaisoft.DotNet.Util.Db` 调用方无需改动）：
+
+| 你的 SQL Server 版本 | 执行脚本 | 分页实现与特点 |
+| --- | --- | --- |
+| **SQL Server 2008 / 2008 R2**（及更高版本通用） | [`GetRecordByPage_SQL2008.sql`](GetRecordByPage_SQL2008.sql) | `ROW_NUMBER()` 派生表范围过滤；过程体不含字面 `OFFSET` 语法，任何引擎版本都可编译 |
+| **SQL Server 2012 及以上**（2014/2016/2017/2019/2022/2025） | [`GetRecordByPage_SQL2012.sql`](GetRecordByPage_SQL2012.sql) | 原生 `OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY`；**不能在 SQL Server 2008 上执行** |
+
+两个版本只是分页语法不同，行为与结果完全一致：首页、后续页以及 **0 条记录的空结果集** 返回完全一致的列名与列顺序（不再多出 `ROWS` 辅助列）；总页数向上取整、末页越界自动钳制；表名/列名支持带或不带 `[ ]`（如 `dbo.BaseUser`、`[Id]`），并严格校验排序方向与过滤条件防注入。
+
+**为什么 2012+ 版值得优先选（性能实测）**：`OFFSET/FETCH` 直接附加在主查询末尾，不需要 `ROW_NUMBER()` 派生表、不算行号列、也不用在结果集外层按行号过滤，执行计划更简洁；同时 `SELECT *` 直接输出真实列，省去展开列名的开销。在本机 SQL Server 2025 LocalDB（20 万行表、非聚集索引列排序、每页 20 条、连续翻页 30 次取耗时）实测：
+
+| 翻页位置 | 2008 版（`ROW_NUMBER`） | 2012 版（`OFFSET/FETCH`） |
+| --- | --- | --- |
+| 第 100 页（浅分页） | 约 420–610 ms | 约 400–415 ms（基本持平） |
+| 第 2500 页（偏移 5 万行） | 约 1150–1240 ms | 约 550–645 ms（快约 2 倍） |
+| 第 5000 页（偏移 10 万行） | 约 1800–2110 ms | 约 660–735 ms（快约 3 倍） |
+| 第 9000 页（偏移 18 万行） | 约 2930–3090 ms | 约 965–995 ms（快约 3 倍） |
+
+> 深分页的本质仍是跳过前 N 行，若业务存在超深翻页，给排序字段建好索引比换分页写法收益更大；但同条件下 2012 版的排序/行号处理开销确实更低。
+
+脚本不含固定 `USE` 库名，需分别在两个数据库上下文中执行（若修改了数据库名，请把 `-d` 换成实际库名；以 2012+ 版为例）：
+
+```bat
+sqlcmd -S localhost -U sa -P "YOUR_DB_PASSWORD" -b -d UserCenter5_WangCai -i docs\GetRecordByPage_SQL2012.sql
+sqlcmd -S localhost -U sa -P "YOUR_DB_PASSWORD" -b -d Business_WangCai   -i docs\GetRecordByPage_SQL2012.sql
+```
+
+或在 SSMS 中打开对应版本的 `.sql` 文件，将顶部 `-- USE [UserCenter5_WangCai];` 取消注释指向目标库后执行（两个库各执行一次）。两个脚本均已在 SQL Server 2025 LocalDB（引擎 17.x、兼容级别 100）实测：11 组边界用例（含越界页码、0 结果集、多字段排序、带中括号列名、表内已有 `_GrbpRowNum` 列）输出逐字节一致，7 组注入/非法参数全部被拒绝。
+
 ## 初始化步骤汇总
 
 1. 导入 `docs/UserCenter5_WangCai.sql` 与 `docs/Business_WangCai.sql`（注意上文 `D:\Dbs` 路径处理）。

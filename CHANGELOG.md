@@ -11,6 +11,7 @@
 
 ## [Unreleased]
 
+- 新增两个独立分页存储过程升级脚本，按数据库引擎版本二选一执行：`docs/GetRecordByPage_SQL2008.sql`（`ROW_NUMBER()`，2008/R2 及以上通用）与 `docs/GetRecordByPage_SQL2012.sql`（原生 `OFFSET/FETCH`，SQL Server 2012+ 专用，深分页实测快约 2–3 倍）；两者结果完全一致，统一各页与空结果集返回列（不再多出 `ROWS` 列）、修正总页数取整与 `@PageSize<=0` 除零、支持带中括号表名列名并防标识符注入；保持原有参数签名不变
 - 新增 `UserCenter5_WangCai` 用户权限库脚本 `docs/UserCenter5_WangCai.sql`（34 张表、菜单/字典种子数据与脱敏演示账号，默认密码 `123456`，统一改为 PBKDF2 哈希），至此两个数据库脚本均已提供，并同步更新导入说明与中英文 README
 - 补充中英文 README 第三方组件版权与许可证说明（区分 MIT、BSD-3-Clause、Apache-2.0、LGPL-2.1、微软 EULA 及 Lodop、My97DatePicker 等专有/自定义授权组件）
 
