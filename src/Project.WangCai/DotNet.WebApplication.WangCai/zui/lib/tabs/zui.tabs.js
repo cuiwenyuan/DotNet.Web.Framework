@@ -1,15 +1,15 @@
 /*!
- * ZUI: 标签页管理器 - v1.8.1 - 2018-01-18
- * http://zui.sexy
+ * ZUI: 标签页管理器 - v1.10.0 - 2021-11-04
+ * http://openzui.com
  * GitHub: https://github.com/easysoft/zui.git 
- * Copyright (c) 2018 cnezsoft.com; Licensed MIT
+ * Copyright (c) 2021 cnezsoft.com; Licensed MIT
  */
 
 /* ========================================================================
  * ZUI: tabs.js
- * http://zui.sexy
+ * http://openzui.com
  * ========================================================================
- * Copyright (c) 2017-2018 cnezsoft.com; Licensed MIT
+ * Copyright (c) 2017-2019 cnezsoft.com; Licensed MIT
  * ======================================================================== */
 
 
@@ -57,6 +57,8 @@
     Tab.prototype.close = function() {
         var that = this;
         that.openTime = 0;
+        that.loaded = 0;
+        that.loaded = 0;
         that.onClose && that.onClose.call(that);
     };
 
@@ -113,8 +115,14 @@
         that.$ = $(element);
 
         options = that.options = $.extend({}, DEFAULTS, this.$.data(), options);
-        var lang   = options.lang || 'zh_cn';
-        that.lang  = $.isPlainObject(lang) ? ($.extend(true, {}, LANG[lang.lang || $.zui.clientLang()] || LANG.zh_cn, lang)) : (LANG[lang] || LANG.zh_cn);
+        var defaultLang = $.zui.clientLang();
+        var lang   = options.lang;
+        if ($.isPlainObject(lang)) {
+            that.lang = $.zui.getLangData ? $.zui.getLangData(NAME, defaultLang, LANG) : $.extend(true, {}, LANG[lang.lang || defaultLang], lang);
+        } else {
+            lang = lang || defaultLang;
+            that.lang = $.zui.getLangData ? $.zui.getLangData(NAME, lang, LANG) : (LANG[lang] || LANG.en);
+        }
 
         // Initialize here
         var $navbar = that.$.find('.tabs-navbar');
@@ -165,10 +173,20 @@
         });
 
         if (options.contextMenu) {
+            // ZUI 1.10.0 的 contextmenu 使用 items(options) 动态生成菜单项，
+            // 旧版 itemsCreator 已不再被识别；同时保留 itemsCreator 以兼容旧核心。
+            var getContextMenuItems = function (e) {
+                var $link = $(e && e.target ? e.target : this).closest('.tab-nav-link');
+                var tab = that.getTab($link.data('id'));
+                return tab ? that.createMenuItems(tab) : [];
+            };
             $nav.contextmenu({
                 selector: '.tab-nav-link',
                 itemsCreator: function (e) {
-                    return that.createMenuItems(that.getTab($(this).data('id')));
+                    return getContextMenuItems.call(this, e);
+                },
+                items: function (opts) {
+                    return getContextMenuItems(opts && opts.event);
                 },
                 onShow: function () {
                     that.$.addClass('tabs-show-contextmenu');
@@ -182,6 +200,7 @@
 
     Tabs.prototype.createMenuItems = function (tab) {
         var that = this;
+        if (!tab) return [];
         var lang = that.lang;
         return [{
             label: lang.reload,
@@ -500,7 +519,7 @@
     Tabs.prototype.reopen = function() {
         var that = this;
         if(that.closedTabs.length) {
-            that.open(that.closedTabs.pop());
+            that.open(that.closedTabs.pop(), true);
         }
     };
 

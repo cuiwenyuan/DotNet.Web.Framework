@@ -1,13 +1,13 @@
 /*!
- * ZUI: 拖拽选择 - v1.8.1 - 2018-01-18
- * http://zui.sexy
+ * ZUI: 拖拽选择 - v1.10.0 - 2021-11-04
+ * http://openzui.com
  * GitHub: https://github.com/easysoft/zui.git 
- * Copyright (c) 2018 cnezsoft.com; Licensed MIT
+ * Copyright (c) 2021 cnezsoft.com; Licensed MIT
  */
 
 /* ========================================================================
  * ZUI: selectable.js [1.5.0+]
- * http://zui.sexy
+ * http://openzui.com
  * ========================================================================
  * Copyright (c) 2016 cnezsoft.com; Licensed MIT
  * ======================================================================== */
@@ -53,7 +53,8 @@
             backgroundColor: $.zui.colorset ? (new $.zui.Color($.zui.colorset.primary).fade(20).toCssStr()) : 'rgba(50, 128, 252, 0.2)'
         },
         clickBehavior: 'toggle',
-        ignoreVal: 3
+        ignoreVal: 3,
+        listenClick: true
         // mouseButton: -1 // 0, 1, 2, -1, all, left,  right, middle
     };
 
@@ -94,7 +95,7 @@
             }
             if(!!isSelect !== !!that.selections[id]) {
                 var handleResult;
-                if($.isFunction(handle)) {
+                if(typeof handle === 'function') {
                     handleResult = handle(isSelect);
                 }
                 if(handleResult !== true) {
@@ -120,7 +121,7 @@
         var that = this;
         var $children = that.$children = that.$.find(that.options.selector);
         that.selections = {};
-        that.$children.each(function() {
+        $children.each(function() {
             var $item = $(this);
             that.selections[$item.data('id')] = $item.hasClass(that.options.selectClass);
         });
@@ -132,8 +133,8 @@
         var isIgnoreMove = true;
         var eventNamespace = '.' + this.name + '.' + this.id;
         var startX, startY, $range, range, x, y, checkRangeCall;
-        var checkFunc = $.isFunction(options.checkFunc) ? options.checkFunc : null;
-        var rangeFunc = $.isFunction(options.rangeFunc) ? options.rangeFunc : null;
+        var checkFunc = typeof options.checkFunc === 'function' ? options.checkFunc : null;
+        var rangeFunc = typeof options.rangeFunc === 'function' ? options.rangeFunc : null;
         var isMouseDown    = false;
         var mouseDownBackEventCall = null;
         var mouseDownEventName = 'mousedown' + eventNamespace;
@@ -236,15 +237,19 @@
             $children.addClass('slectable-item');
 
             var clickBehavior = that.multiKey ? 'multi' : options.clickBehavior;
-            if(clickBehavior === 'multi') {
-                that.toggle(e.target);
-            } else if(clickBehavior === 'single') {
+            if(clickBehavior === 'single') {
                 that.unselect();
-                that.select(e.target);
-            } else if(clickBehavior === 'toggle') {
-                that.toggle(e.target, null, function(isSelect) {
-                    that.unselect();
-                });
+            }
+            if (options.listenClick) {
+                if(clickBehavior === 'multi') {
+                    that.toggle(e.target);
+                } else if(clickBehavior === 'single') {
+                    that.select(e.target);
+                } else if(clickBehavior === 'toggle') {
+                    that.toggle(e.target, null, function(isSelect) {
+                        that.unselect();
+                    });
+                }
             }
 
             if(that.callEvent('startDrag', e) === false) {
@@ -289,8 +294,8 @@
         this.$.trigger(event, params);
         var result = event.result;
         var callback = this.options[name];
-        if($.isFunction(callback)) {
-            result = callback.apply(this, $.isArray(params) ? params : [params]);
+        if(typeof callback === 'function') {
+            result = callback.apply(this, Array.isArray(params) ? params : [params]);
         }
         return result;
     };
@@ -315,4 +320,3 @@
         $('[data-ride="selectable"]').selectable();
     });
 }(jQuery));
-

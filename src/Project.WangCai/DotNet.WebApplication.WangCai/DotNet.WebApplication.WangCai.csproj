@@ -1624,6 +1624,34 @@
     <Content Include="zui\lib\uploader\zui.uploader.min.css" />
     <Content Include="zui\lib\uploader\zui.uploader.min.js" />
     <Content Include="zui\skin_icons.png" />
+    <Content Include="zui\js\langs\zui.lang.de.js" />
+    <Content Include="zui\js\langs\zui.lang.de.min.js" />
+    <Content Include="zui\js\langs\zui.lang.fr.js" />
+    <Content Include="zui\js\langs\zui.lang.fr.min.js" />
+    <Content Include="zui\js\langs\zui.lang.ja.js" />
+    <Content Include="zui\js\langs\zui.lang.ja.min.js" />
+    <Content Include="zui\lib\ajaxFake\zui.ajaxFake.js" />
+    <Content Include="zui\lib\ajaxFake\zui.ajaxFake.min.js" />
+    <Content Include="zui\lib\contextmenu\zui.contextmenu.js" />
+    <Content Include="zui\lib\contextmenu\zui.contextmenu.min.js" />
+    <Content Include="zui\lib\jquery\jquery-3.4.1.min.js" />
+    <Content Include="zui\lib\jquery\jquery-migrate-3.1.0.js" />
+    <Content Include="zui\lib\jquery\jquery-migrate-3.1.0.min.js" />
+    <Content Include="zui\lib\kindeditor\lang\ar.js" />
+    <Content Include="zui\lib\kindeditor\lang\fr.js" />
+    <Content Include="zui\lib\kindeditor\lang\ja.js" />
+    <Content Include="zui\lib\kindeditor\themes\common\anchor.gif" />
+    <Content Include="zui\lib\kindeditor\themes\common\audio.png" />
+    <Content Include="zui\lib\kindeditor\themes\common\blank.gif" />
+    <Content Include="zui\lib\kindeditor\themes\common\loading.gif" />
+    <Content Include="zui\lib\kindeditor\themes\common\media.png" />
+    <Content Include="zui\lib\kindeditor\themes\common\video.png" />
+    <Content Include="zui\lib\markdoc\zui.markdoc.js" />
+    <Content Include="zui\lib\markdoc\zui.markdoc.min.js" />
+    <Content Include="zui\lib\picker\zui.picker.css" />
+    <Content Include="zui\lib\picker\zui.picker.js" />
+    <Content Include="zui\lib\picker\zui.picker.min.css" />
+    <Content Include="zui\lib\picker\zui.picker.min.js" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Tools\Uploader.ashx" />

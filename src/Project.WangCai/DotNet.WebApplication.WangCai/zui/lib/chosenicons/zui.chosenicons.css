@@ -1,8 +1,8 @@
 /*!
- * ZUI: 图标选择器 - v1.8.1 - 2018-01-18
- * http://zui.sexy
+ * ZUI: 图标选择器 - v1.10.0 - 2021-11-04
+ * http://openzui.com
  * GitHub: https://github.com/easysoft/zui.git 
- * Copyright (c) 2018 cnezsoft.com; Licensed MIT
+ * Copyright (c) 2021 cnezsoft.com; Licensed MIT
  */
 
 .chosen-container.chosen-icons .chosen-results {
@@ -18,7 +18,7 @@
   border-radius: 0;
   }
 .chosen-container.chosen-icons .chosen-results li.group-option {
-  display: inline-block;
+  display: inline-block !important;
   width: 30px;
   padding: 8px;
   font-size: 14px;

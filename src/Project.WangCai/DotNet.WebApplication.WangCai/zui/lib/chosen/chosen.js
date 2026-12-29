@@ -7,7 +7,7 @@
  *
  * ZUI: The file has been changed in ZUI. It will not keep update with the
  * official version in the future.
- * http://zui.sexy
+ * http://openzui.com
  * ========================================================================
  * Copyright (c) 2011 Harvest http://getharvest.com
  * MIT License, https://github.com/harvesthq/chosen/blob/master/LICENSE.md
@@ -17,7 +17,14 @@
  * 2. Enhance the search experience, support search items by custom data
  *    with 'data-keys=*' attribute in option;
  * 3. ‘middle_highlight’ option can make hightlight item in the middle of
- *    the dropdown menu
+ *    the dropdown menu;
+ * 4. 'compact_search' option
+ * 5. 'drop_width' option
+ * 6. 'max_drop_width' option
+ * 7. 'highlight_selected' option
+ * 8. 'no_wrap' option
+ * 9. 'sort_field' option
+ * 10.'sort_value_splitter' option
  * ======================================================================== */
 
 
@@ -50,17 +57,19 @@ MIT License, https://github.com/harvesthq/chosen/blob/master/LICENSE.md
             return child;
         };
 
-    var LANGUAGE = {
+    var LANGUAGES = {
         zh_cn: {
-            no_results_text: "没有找到"
+            no_results_text: '没有找到'
         },
         zh_tw: {
-            no_results_text: "沒有找到"
+            no_results_text: '沒有找到'
         },
         en: {
-            no_results_text: "No results match"
+            no_results_text: 'No results match'
         }
-    }
+    };
+
+    var DEFAULTS = {};
 
     SelectParser = (function() {
         function SelectParser() {
@@ -115,6 +124,7 @@ MIT License, https://github.com/harvesthq/chosen/blob/master/LICENSE.md
                         group_array_index: group_position,
                         classes: option.className,
                         style: option.style.cssText,
+                        data: option.getAttribute('data-data'),
                         search_keys: ($.trim(option.getAttribute('data-keys') || '') + option.value).replace(/,/, ' ')
                     });
                 } else {
@@ -167,12 +177,18 @@ MIT License, https://github.com/harvesthq/chosen/blob/master/LICENSE.md
     AbstractChosen = (function() {
         function AbstractChosen(form_field, options) {
             this.form_field = form_field;
-            this.options = options != null ? options : {};
+            this.options = $.extend({}, DEFAULTS, options != null ? options : {});
             if(!AbstractChosen.browser_is_supported()) {
                 return;
             }
 
-            this.lang = LANGUAGE[this.options.lang || ($.zui.clientLang ? $.zui.clientLang() : 'zh_cn')];
+            var lang = this.options.lang || $.zui.clientLang ? $.zui.clientLang() : 'en';
+            var defaultLang = $.zui.clientLang ? $.zui.clientLang() : 'en';
+            if ($.isPlainObject(lang)) {
+                this.lang = $.zui.getLangData ? $.zui.getLangData('chosen', defaultLang, LANGUAGES) : $.extend(lang, LANGUAGES.en, LANGUAGES[defaultLang]);
+            } else {
+                this.lang = $.zui.getLangData ? $.zui.getLangData('chosen', lang, LANGUAGES) : (LANGUAGES[lang || defaultLang] || LANGUAGES.en);
+            }
             this.is_multiple = this.form_field.multiple;
             this.set_default_text();
             this.set_default_values();
@@ -183,29 +199,41 @@ MIT License, https://github.com/harvesthq/chosen/blob/master/LICENSE.md
 
         AbstractChosen.prototype.set_default_values = function() {
             var _this = this;
-            this.click_test_action = function(evt) {
+            var _options = _this.options;
+            _this.click_test_action = function(evt) {
                 return _this.test_active_click(evt);
             };
-            this.activate_action = function(evt) {
+            _this.activate_action = function(evt) {
                 return _this.activate_field(evt);
             };
-            this.active_field = false;
-            this.mouse_on_container = false;
-            this.results_showing = false;
-            this.result_highlighted = null;
-            this.allow_single_deselect = (this.options.allow_single_deselect != null) && (this.form_field.options[0] != null) && this.form_field.options[0].text === "" ? this.options.allow_single_deselect : false;
-            this.disable_search_threshold = this.options.disable_search_threshold || 0;
-            this.disable_search = this.options.disable_search || false;
-            this.enable_split_word_search = this.options.enable_split_word_search != null ? this.options.enable_split_word_search : true;
-            this.group_search = this.options.group_search != null ? this.options.group_search : true;
-            this.search_contains = this.options.search_contains || false;
-            this.single_backstroke_delete = this.options.single_backstroke_delete != null ? this.options.single_backstroke_delete : true;
-            this.max_selected_options = this.options.max_selected_options || Infinity;
-            this.drop_direction = this.options.drop_direction || 'auto';
-            this.middle_highlight = this.options.middle_highlight;
-            this.inherit_select_classes = this.options.inherit_select_classes || false;
-            this.display_selected_options = this.options.display_selected_options != null ? this.options.display_selected_options : true;
-            return this.display_disabled_options = this.options.display_disabled_options != null ? this.options.display_disabled_options : true;
+            _this.active_field = false;
+            _this.mouse_on_container = false;
+            _this.results_showing = false;
+            _this.result_highlighted = null;
+            _this.allow_single_deselect = (_options.allow_single_deselect != null) && (this.form_field.options[0] != null) && _this.form_field.options[0].text === "" ? _options.allow_single_deselect : false;
+            _this.disable_search_threshold = _options.disable_search_threshold || 0;
+            _this.disable_search = _options.disable_search || false;
+            _this.enable_split_word_search = _options.enable_split_word_search != null ? _options.enable_split_word_search : true;
+            _this.group_search = _options.group_search != null ? _options.group_search : true;
+            _this.search_contains = _options.search_contains || false;
+            _this.single_backstroke_delete = _options.single_backstroke_delete != null ? _options.single_backstroke_delete : true;
+            _this.max_selected_options = _options.max_selected_options || Infinity;
+            _this.drop_direction = _options.drop_direction || 'auto';
+            _this.drop_item_height = _options.drop_item_height !== undefined ? _options.drop_item_height : 25;
+            _this.max_drop_height = _options.max_drop_height !== undefined ? _options.max_drop_height : 240;
+            _this.middle_highlight = _options.middle_highlight;
+            _this.compact_search = _options.compact_search || false;
+            _this.inherit_select_classes = _options.inherit_select_classes || false;
+            _this.display_selected_options = _options.display_selected_options != null ? _options.display_selected_options : true;
+            _this.sort_value_splitter = _options.sort_value_spliter || _options.sort_value_splitter || ',';
+            _this.sort_field = _options.sort_field;
+            var max_drop_width = _options.max_drop_width;
+            if (typeof max_drop_width === 'string' && max_drop_width.indexOf('px') === (max_drop_width.length - 2)) {
+                max_drop_width = parseInt(max_drop_width.substring(0, max_drop_width.length - 2));
+            }
+            _this.max_drop_width = max_drop_width;
+
+            return _this.display_disabled_options = _options.display_disabled_options != null ? _options.display_disabled_options : true;
         };
 
         AbstractChosen.prototype.set_default_text = function() {
@@ -256,6 +284,7 @@ MIT License, https://github.com/harvesthq/chosen/blob/master/LICENSE.md
             var content, data, _i, _len, _ref;
             content = '';
             _ref = this.results_data;
+            var _firstSelections = (options && options.first) ? [] : null;
             for(_i = 0, _len = _ref.length; _i < _len; _i++) {
                 data = _ref[_i];
                 if(data.group) {
@@ -263,12 +292,44 @@ MIT License, https://github.com/harvesthq/chosen/blob/master/LICENSE.md
                 } else {
                     content += this.result_add_option(data);
                 }
-                if(options != null ? options.first : void 0) {
-                    if(data.selected && this.is_multiple) {
+                if(_firstSelections && data.selected) {
+                    _firstSelections.push(data);
+
+                }
+            }
+            if (_firstSelections) {
+                var $selectField;
+                var sortValues;
+                if(this.sort_field && this.is_multiple) {
+                    $selectField = $(this.sort_field);
+                    var sortFieldValue = $selectField.val();
+                    sortValues = (typeof sortFieldValue === 'string' && sortFieldValue.length) ? sortFieldValue.split(this.sort_value_splitter) : [];
+                    if(sortValues.length) {
+                        var sortValuesMap = {};
+                        for(_i = 0; _i < sortValues.length; ++_i) {
+                            sortValuesMap[sortValues[_i]] = _i;
+                        }
+                        _firstSelections.sort(function(data1, data2) {
+                            var data1Value = sortValuesMap[data1.value];
+                            var data2Value = sortValuesMap[data2.value];
+                            if(data1Value === undefined) data1Value = 0;
+                            if(data2Value === undefined) data2Value = 0;
+                            return data1Value - data2Value;
+                        });
+                    }
+                }
+                sortValues = [];
+                for(_i = 0; _i < _firstSelections.length; ++_i) {
+                    data = _firstSelections[_i];
+                    if(this.is_multiple) {
                         this.choice_build(data);
-                    } else if(data.selected && !this.is_multiple) {
+                        sortValues.push(data.value);
+                    } else {
                         this.single_set_selected_text(data.text);
                     }
+                }
+                if($selectField && $selectField.length) {
+                    $selectField.val(sortValues.join(this.sort_value_splitter));
                 }
             }
             return content;
@@ -303,6 +364,7 @@ MIT License, https://github.com/harvesthq/chosen/blob/master/LICENSE.md
             option_el.style.cssText = option.style;
             option_el.title = option.title;
             option_el.setAttribute("data-option-array-index", option.array_index);
+            option_el.setAttribute("data-data", option.data);
             option_el.innerHTML = option.search_text;
             return this.outerHTML(option_el);
         };
@@ -330,7 +392,8 @@ MIT License, https://github.com/harvesthq/chosen/blob/master/LICENSE.md
             this.result_clear_highlight();
             this.results_build();
             if(this.results_showing) {
-                return this.winnow_results();
+                this.winnow_results();
+                this.autoResizeDrop();
             }
         };
 
@@ -512,8 +575,10 @@ MIT License, https://github.com/harvesthq/chosen/blob/master/LICENSE.md
         };
 
         AbstractChosen.prototype.container_width = function() {
-            if(this.options.width != null) {
+            if (this.options.width != null) {
                 return this.options.width;
+            } else if (this.form_field && this.form_field.classList && this.form_field.classList.contains('form-control')) {
+                return '100%';
             } else {
                 return "" + this.form_field.offsetWidth + "px";
             }
@@ -591,13 +656,12 @@ MIT License, https://github.com/harvesthq/chosen/blob/master/LICENSE.md
                 return this;
             }
             return this.each(function(input_field) {
-                var $this, chosen;
-                $this = $(this);
-                chosen = $this.data('chosen');
+                var $this = $(this);
+                var chosen = $this.data('chosen');
                 if(options === 'destroy' && chosen) {
                     chosen.destroy();
                 } else if(!chosen) {
-                    $this.data('chosen', new Chosen(this, options));
+                    $this.data('chosen', new Chosen(this, $.extend({}, $this.data(), options)));
                 }
             });
         }
@@ -644,7 +708,15 @@ MIT License, https://github.com/harvesthq/chosen/blob/master/LICENSE.md
             if(this.is_multiple) {
                 this.container.html('<ul class="chosen-choices"><li class="search-field"><input type="text" value="' + this.default_text + '" class="default" autocomplete="off" style="width:25px;" /></li></ul><div class="chosen-drop"><ul class="chosen-results"></ul></div>');
             } else {
-                this.container.html('<a class="chosen-single chosen-default" tabindex="-1"><span>' + this.default_text + '</span><div><b></b></div></a><div class="chosen-drop"><div class="chosen-search"><input type="text" autocomplete="off" /></div><ul class="chosen-results"></ul></div>');
+                this.container.html('<a class="chosen-single chosen-default" tabindex="-1"><span>' + this.default_text + '</span><div><b></b></div><div class="chosen-search"><input type="text" autocomplete="off" /></div></a><div class="chosen-drop"><ul class="chosen-results"></ul></div>');
+                if (this.compact_search) {
+                    this.container.addClass('chosen-compact').find('.chosen-search').appendTo(this.container.find('.chosen-single'));
+                } else {
+                    this.container.find('.chosen-search').prependTo(this.container.find('.chosen-drop'));
+                }
+                if (this.options.highlight_selected !== false) {
+                    this.container.addClass('chosen-highlight-selected');
+                }
             }
             this.form_field_jq.hide().after(this.container);
             this.dropdown = this.container.find('div.chosen-drop').first();
@@ -661,6 +733,12 @@ MIT License, https://github.com/harvesthq/chosen/blob/master/LICENSE.md
             }
             if(this.options.drop_width) {
                 this.dropdown.css('width', this.options.drop_width).addClass('chosen-drop-size-limited');
+            }
+            if (this.max_drop_width) {
+                this.dropdown.addClass('chosen-auto-max-width');
+            }
+            if (this.options.no_wrap) {
+                this.dropdown.addClass('chosen-no-wrap');
             }
             this.results_build();
             this.set_tab_index();
@@ -835,7 +913,7 @@ MIT License, https://github.com/harvesthq/chosen/blob/master/LICENSE.md
             this.container.addClass("chosen-container-active");
             this.active_field = true;
             this.search_field.val(this.search_field.val());
-            // return this.search_field.focus(); ZUI: bug: when user select a item by click, container scroll to left automaticly.
+            return this.search_field.focus();
         };
 
         Chosen.prototype.test_active_click = function(evt) {
@@ -859,9 +937,11 @@ MIT License, https://github.com/harvesthq/chosen/blob/master/LICENSE.md
                 if(this.disable_search || this.form_field.options.length <= this.disable_search_threshold) {
                     this.search_field[0].readOnly = true;
                     this.container.addClass("chosen-container-single-nosearch");
+                    this.container.removeClass('chosen-with-search');
                 } else {
                     this.search_field[0].readOnly = false;
                     this.container.removeClass("chosen-container-single-nosearch");
+                    this.container.addClass('chosen-with-search');
                 }
             }
             this.update_results_content(this.results_option_build({
@@ -874,10 +954,11 @@ MIT License, https://github.com/harvesthq/chosen/blob/master/LICENSE.md
         };
 
         Chosen.prototype.result_do_highlight = function(el, canMiddleHighlight) {
-            var high_bottom, high_top, maxHeight, visible_bottom, visible_top, resultHeight, scrollTop = -1;
             if(el.length) {
+                var high_bottom, high_top, maxHeight, visible_bottom, visible_top, resultHeight, scrollTop = -1;
                 this.result_clear_highlight();
                 this.result_highlight = el;
+
                 this.result_highlight.addClass("highlighted");
                 maxHeight = parseInt(this.search_results.css("maxHeight"), 10);
                 resultHeight = this.result_highlight.outerHeight();
@@ -885,7 +966,8 @@ MIT License, https://github.com/harvesthq/chosen/blob/master/LICENSE.md
                 visible_bottom = maxHeight + visible_top;
                 high_top = this.result_highlight.position().top + this.search_results.scrollTop();
                 high_bottom = high_top + resultHeight;
-                if(this.middle_highlight && (canMiddleHighlight || this.middle_highlight === 'always' || high_bottom >= visible_bottom || high_top < visible_top)) {
+
+                if(this.middle_highlight && (canMiddleHighlight || this.middle_highlight === 'always')) {
                     scrollTop = Math.min(high_top - resultHeight, Math.max(0, high_top - (maxHeight - resultHeight)/2));
                 } else if(high_bottom >= visible_bottom) {
                     scrollTop = (high_bottom - maxHeight) > 0 ? high_bottom - maxHeight : 0;
@@ -894,6 +976,8 @@ MIT License, https://github.com/harvesthq/chosen/blob/master/LICENSE.md
                 }
                 if(scrollTop > -1) {
                     this.search_results.scrollTop(scrollTop);
+                } else if (this.result_highlight.scrollIntoView) {
+                    this.result_highlight.scrollIntoView();
                 }
             }
         };
@@ -906,36 +990,72 @@ MIT License, https://github.com/harvesthq/chosen/blob/master/LICENSE.md
         };
 
         Chosen.prototype.results_show = function() {
-            if(this.is_multiple && this.max_selected_options <= this.choices_count()) {
-                this.form_field_jq.trigger("chosen:maxselected", {
+            var that = this;
+            if(that.is_multiple && that.max_selected_options <= that.choices_count()) {
+                that.form_field_jq.trigger("chosen:maxselected", {
                     chosen: this
                 });
                 return false;
             }
-            this.container.addClass("chosen-with-drop");
-            this.results_showing = true;
-            this.search_field.focus();
-            this.search_field.val(this.search_field.val());
-            this.winnow_results(1);
+            that.results_showing = true;
+            that.search_field.focus();
+            that.search_field.val(that.search_field.val());
 
-            var dropDirection = this.drop_direction;
+            that.container.addClass("chosen-with-drop");
+
+            that.winnow_results(1);
+
+            var dropDirection = that.drop_direction;
+            if (typeof dropDirection === 'function') {
+                dropDirection = dropDirection.call(this);
+            }
             if(dropDirection === 'auto') {
-                if (!this.drop_directionFixed) {
-                    var $drop = this.container.find('.chosen-drop');
-                    var offset = this.container.offset();
-                    if(offset.top + $drop.outerHeight() + 30 > $(window).height() + $(window).scrollTop()) {
+                if (!that.drop_directionFixed) {
+                    var $drop = that.container.find('.chosen-drop');
+                    var dropHeight = $drop.outerHeight();
+                    if (that.drop_item_height && dropHeight < that.max_drop_height) {
+                        dropHeight = Math.min(that.max_drop_height, $drop.find('.chosen-results>.active-result').length * that.drop_item_height);
+                    }
+                    var offset = that.container.offset();
+                    if(offset.top + dropHeight + 30 > $(window).height() + $(window).scrollTop()) {
                         dropDirection = 'up';
                     }
-                    this.drop_directionFixed = dropDirection;
+                    that.drop_directionFixed = dropDirection;
                 } else {
-                    dropDirection = this.drop_directionFixed;
+                    dropDirection = that.drop_directionFixed;
                 }
             }
-            this.container.toggleClass('chosen-up', dropDirection === 'up');
+            that.container.toggleClass('chosen-up', dropDirection === 'up');
 
-            return this.form_field_jq.trigger("chosen:showing_dropdown", {
-                chosen: this
+            that.autoResizeDrop();
+
+            return that.form_field_jq.trigger("chosen:showing_dropdown", {
+                chosen: that
             });
+        };
+
+        Chosen.prototype.autoResizeDrop = function() {
+            var that = this;
+            var maxDropWidth = that.max_drop_width;
+            if (maxDropWidth) {
+                var $drop = that.container.find('.chosen-drop');
+                $drop.removeClass('in');
+                var maxWidth = 0;
+                var $dropResults = $drop.find('.chosen-results');
+                var $dropItems = $dropResults.children('li');
+                var paddingLeft = parseFloat($dropResults.css('padding-left').replace('px', ''));
+                var paddingRight = parseFloat($dropResults.css('padding-right').replace('px', ''));
+                var padding = (isNaN(paddingLeft) ? 0 : paddingLeft) + (isNaN(paddingRight) ? 0 : paddingRight);
+                $dropItems.each(function() {
+                    maxWidth = Math.max(maxWidth, $(this).outerWidth());
+                });
+                $drop.css('width', Math.min(maxWidth + padding + 20, maxDropWidth));
+                that.fixDropWidthTimer = setTimeout(function() {
+                    that.fixDropWidthTimer = null;
+                    $drop.addClass('in');
+                    that.winnow_results_set_highlight(1);
+                }, 50);
+            }
         };
 
         Chosen.prototype.update_results_content = function(content) {
@@ -943,15 +1063,20 @@ MIT License, https://github.com/harvesthq/chosen/blob/master/LICENSE.md
         };
 
         Chosen.prototype.results_hide = function() {
-            if(this.results_showing) {
-                this.result_clear_highlight();
-                this.container.removeClass("chosen-with-drop");
-                this.form_field_jq.trigger("chosen:hiding_dropdown", {
-                    chosen: this
-                });
-                this.drop_directionFixed = 0;
+            var that = this;
+            if (that.fixDropWidthTimer) {
+                clearTimeout(that.fixDropWidthTimer);
+                that.fixDropWidthTimer = null;
             }
-            return this.results_showing = false;
+            if(that.results_showing) {
+                that.result_clear_highlight();
+                that.container.removeClass("chosen-with-drop");
+                that.form_field_jq.trigger("chosen:hiding_dropdown", {
+                    chosen: that
+                });
+                that.drop_directionFixed = 0;
+            }
+            return that.results_showing = false;
         };
 
         Chosen.prototype.set_tab_index = function(el) {
@@ -996,7 +1121,7 @@ MIT License, https://github.com/harvesthq/chosen/blob/master/LICENSE.md
             if(target.length) {
                 this.result_highlight = target;
                 this.result_select(evt);
-                // return this.search_field.focus(); // ZUI: bug: when user select a item by click, container scroll to left automaticly.
+                return this.search_field.focus();
             }
         };
 
@@ -1059,12 +1184,19 @@ MIT License, https://github.com/harvesthq/chosen/blob/master/LICENSE.md
         };
 
         Chosen.prototype.results_reset = function() {
+            var oldValue = this.form_field_jq.val();
             this.reset_single_select_options();
             this.form_field.options[0].selected = true;
             this.single_set_selected_text();
             this.show_search_field_default();
             this.results_reset_cleanup();
-            this.form_field_jq.trigger("change");
+            var newValue = this.form_field_jq.val();
+            var changeData = {selected: newValue};
+            if (oldValue !== newValue && !newValue.length) {
+                changeData.deselected = oldValue;
+            }
+            this.form_field_jq.trigger("change", changeData);
+            this.sync_sort_field();
             if(this.active_field) {
                 return this.results_hide();
             }
@@ -1108,6 +1240,7 @@ MIT License, https://github.com/harvesthq/chosen/blob/master/LICENSE.md
                     this.form_field_jq.trigger("change", {
                         'selected': this.form_field.options[item.options_index].value
                     });
+                    this.sync_sort_field();
                 }
                 this.current_selectedIndex = this.form_field.selectedIndex;
                 return this.search_field_scale();
@@ -1127,8 +1260,29 @@ MIT License, https://github.com/harvesthq/chosen/blob/master/LICENSE.md
             /// ZUI change begin
             /// Change title with text
             ///         return this.selected_item.find("span").text(text); // old code
+            if (this.compact_search) {
+                this.search_field.attr('placeholder', text);
+            }
             return this.selected_item.find("span").attr('title', text).text(text);
             /// ZUI change end
+        };
+
+        Chosen.prototype.sync_sort_field = function() {
+            var that = this;
+            if (that.is_multiple && that.sort_field) {
+                var $sortField = $(that.sort_field);
+                if (!$sortField.length) return;
+                var sortedValues = [];
+                that.search_choices.find('li.search-choice').each(function() {
+                    var $choice = $(this);
+                    var optionIndex = $choice.children('.search-choice-close').first().data('optionArrayIndex');
+                    var optionData = that.results_data[optionIndex];
+                    if (optionData && optionData.selected) {
+                        sortedValues.push(optionData.value);
+                    }
+                });
+                $sortField.val(sortedValues.join(that.sort_value_splitter)).trigger('change');
+            }
         };
 
         Chosen.prototype.result_deselect = function(pos) {
@@ -1145,6 +1299,7 @@ MIT License, https://github.com/harvesthq/chosen/blob/master/LICENSE.md
                 this.form_field_jq.trigger("change", {
                     deselected: this.form_field.options[result_data.options_index].value
                 });
+                this.sync_sort_field();
                 this.search_field_scale();
                 return true;
             } else {
@@ -1309,5 +1464,8 @@ MIT License, https://github.com/harvesthq/chosen/blob/master/LICENSE.md
         return Chosen;
 
     })(AbstractChosen);
-}).call(this);
 
+    Chosen.DEFAULTS = DEFAULTS;
+    Chosen.LANGUAGES = LANGUAGES;
+    $.fn.chosen.Constructor = Chosen;
+}).call(this);

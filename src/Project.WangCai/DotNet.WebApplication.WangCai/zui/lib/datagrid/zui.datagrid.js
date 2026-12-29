@@ -1,8 +1,8 @@
 /*!
- * ZUI: 数据表格② - v1.8.1 - 2018-01-18
- * http://zui.sexy
+ * ZUI: 数据表格② - v1.10.0 - 2021-11-04
+ * http://openzui.com
  * GitHub: https://github.com/easysoft/zui.git 
- * Copyright (c) 2018 cnezsoft.com; Licensed MIT
+ * Copyright (c) 2021 cnezsoft.com; Licensed MIT
  */
 
 /*!
@@ -229,11 +229,10 @@
 
 /* ========================================================================
  * ZUI: datagrid.js
- * http://zui.sexy
+ * http://openzui.com
  * ========================================================================
  * Copyright (c) 2014-2016 cnezsoft.com; Licensed MIT
  * ======================================================================== */
-
 
 (function($, undefined) {
     'use strict';
@@ -249,7 +248,7 @@
                 width: $th.outerWidth()
             }, $th.data()));
             if ($th.attr('colspan') && $th.attr('colspan') !== '1') {
-                throw new Erorr('Table th element with colspan attribute is not support.');
+                throw new Error('Table th element with colspan attribute is not support.');
             }
         });
         var data = [];
@@ -274,8 +273,8 @@
     var DEFAULT_VALUE_OPERATOR = {
         date: {
             getter: function(dataValue, cell, dataGrid) {
-                var formater = dataGrid.options.defaultDateFormater;
-                return Date.create(dataValue).format(formater);
+                var formatter = dataGrid.options.defaultDateFormatter || dataGrid.options.defaultDateFormater;
+                return Date.create(dataValue).format(formatter);
             },
             setter: function(inputValue, cell, dataGrid) {
                 if (typeof inputValue === 'string') {
@@ -291,8 +290,7 @@
         }
     };
 
-    var DEFAULT_CONFIGS = {
-    };
+    var DEFAULT_CONFIGS = {};
 
     var DEFAULT_PAGER = {
         page: 0,        // current page index
@@ -381,8 +379,14 @@
         that.id        = 'zui-datagrid-' + that.uuid;
         options        = $.extend({}, DataGrid.DEFAULTS, that.$.data(), options);
 
-        var lang   = options.lang || 'zh_cn';
-        that.lang  = $.isPlainObject(lang) ? ($.extend(true, {}, LANG[lang.lang || $.zui.clientLang()], lang)) : LANG[lang];
+        var defaultLang = $.zui.clientLang ? $.zui.clientLang() : 'en';
+        var lang        = options.lang;
+        if ($.isPlainObject(lang)) {
+            that.lang = $.extend(true, {}, $.zui.getLangData ? $.zui.getLangData(NAME, defaultLang, LANG) : LANG[defaultLang], lang);
+        } else {
+            lang = lang || defaultLang;
+            that.lang = $.zui.getLangData ? $.zui.getLangData(NAME, lang, LANG) : (LANG[lang] || LANG[defaultLang]);
+        }
 
         options.valueOperator    = $.extend({}, DEFAULT_VALUE_OPERATOR, options.valueOperator);
         options.rowDefaultHeight = options.rowDefaultHeight || 30;
@@ -468,8 +472,16 @@
         var isWindows = window.navigator.userAgent.match(/Win/i);
         if (isWindows) mouseWheelFactor *= 20;
         $container.on('mousewheel', function(event) {
-            that.scroll(that.layout.scrollLeft - Math.round(event.deltaX * mouseWheelFactor), that.layout.scrollTop - Math.round(event.deltaY * mouseWheelFactor));
-            event.preventDefault();
+            // check whether need scroll
+            var layout = that.layout;
+            var scrollLeft = layout.scrollLeft - Math.round(event.deltaX * mouseWheelFactor);
+            var scrollTop = layout.scrollTop - Math.round(event.deltaY * mouseWheelFactor);
+            scrollLeft = Math.max(0, Math.min(scrollLeft, layout.width - layout.containerWidth));
+            scrollTop = Math.max(0, Math.min(scrollTop, layout.height - layout.containerHeight));
+            if (scrollLeft !== layout.scrollLeft || scrollTop !== layout.scrollTop) {
+                that.scroll(scrollLeft, scrollTop);
+                event.preventDefault();
+            }
         });
 
         that.$container = $container;
@@ -485,7 +497,7 @@
         that.$cells = $cells;
 
         // configs is an object
-        that.isFuncConfigs = $.isFunction(options.configs);
+        that.isFuncConfigs = typeof options.configs === 'function';
         that.configs = that.isFuncConfigs ? options.configs : $.extend({}, DEFAULT_CONFIGS, options.configs);
 
         that.layout       = {scrollLeft: 0, scrollTop: 0};
@@ -499,10 +511,7 @@
 
         that.setDataSource(options.dataSource);
 
-        that.render(true);
-
         if (options.responsive) {
-            var lastContainerWidth = $container.width();
             $container.on('resize', function() {
                 that.layout.cols = null;
                 that.render();
@@ -535,6 +544,14 @@
                     sortBy = '';
                 }
                 that.sortBy(sortBy, order);
+            });
+        }
+
+        if (options.onClickCell) {
+            $cells.on('click', '.datagrid-cell', function(e) {
+                var $cell = $(this);
+                var cell = that.getCell($cell.data('row'), $cell.data('col'));
+                that.$.callComEvent(that, 'onClickCell', [e, cell, $cell]);
             });
         }
 
@@ -589,6 +606,8 @@
                 });
             }
         }
+
+        that.render();
     };
 
     DataGrid.prototype.setPager = function(page, recTotal, recPerPage) {
@@ -628,13 +647,17 @@
         that.pager = pager;
 
         if (oldPager.page !== pager.page || oldPager.recTotal !== pager.recTotal || oldPager.recPerPage !== pager.recPerPage) {
-            that.layout.cols = null;
             that.scroll(0, 0);
+            that.layout.cols = null;
         }
         return that;
     };
 
     DataGrid.prototype.goToPage = function(page) {
+        return this.goToPage(page);
+    };
+
+    DataGrid.prototype.gotoPage = function(page) {
         return this.setPager(page).render();
     };
 
@@ -671,8 +694,8 @@
     DataGrid.prototype.setDataSource = function(data, cols) {
         var that = this;
         var dataSource = {};
-        var oldcols = that.dataSource && that.dataSource.cols;
-        if ($.isArray(data)) {
+        var oldCols = that.dataSource && that.dataSource.cols;
+        if (Array.isArray(data)) {
             dataSource.array = data;
             dataSource.length = data.length;
             that.setPager('', data.length);
@@ -688,17 +711,17 @@
             dataSource.cacheSize = dataSource.cache;
             dataSource.cache = [];
         }
-        if ($.isArray(dataSource.data)) {
+        if (Array.isArray(dataSource.data)) {
             dataSource.array = dataSource.data;
             dataSource.length = dataSource.array.length;
             that.setPager('', dataSource.length);
             delete dataSource.data;
-        } else if (!dataSource.data && $.isFunction(dataSource.getByIndex)) {
+        } else if (!dataSource.data && typeof dataSource.getByIndex === 'function') {
             that.setPager('', dataSource.length);
         }
         that.dataSource = dataSource;
 
-        cols = cols || dataSource.cols || oldcols || [];
+        cols = cols || dataSource.cols || oldCols || [];
         if (cols.length) {
             for (var i = 0; i < cols.length; ++i) {
                 var col = cols[i];
@@ -707,7 +730,7 @@
                 }
             }
         }
-        if (cols !== oldcols) {
+        if (cols !== oldCols) {
             that.layout.cols = null;
         }
         dataSource.cols = cols;
@@ -803,7 +826,7 @@
             var remote = dataSource.remote;
             if (!loadData && remote) {
                 loadData = function(params, onFinish) {
-                    var ajaxOptions = $.isFunction(remote) ? remote(params, that) : {url: remote};
+                    var ajaxOptions = typeof remote === 'function' ? remote(params, that) : {url: remote};
                     $.ajax($.extend({
                         type: 'GET',
                         data: params,
@@ -866,9 +889,9 @@
 
     DataGrid.prototype.showMessage = function(message, type, autoCloseTime) {
         var that = this;
-        if (that.msgerAutoCloseTimer) {
-            clearTimeout(that.msgerAutoCloseTimer);
-            that.msgerAutoCloseTimer = null;
+        if (that.messagerAutoCloseTimer) {
+            clearTimeout(that.messagerAutoCloseTimer);
+            that.messagerAutoCloseTimer = null;
         }
         var $messager = that.$container.find('.datagrid-messager');
         if (!message) {
@@ -882,18 +905,18 @@
         if (!$messager.length) {
             $messager = $('<div class="datagrid-messager" style="display: none"><div class="content"></div><button type="button" class="close">×</button></div>').appendTo(that.$container).on('click', '.close', function() {
                 $messager.slideUp();
-                if (that.msgerAutoCloseTimer) {
-                    clearTimeout(that.msgerAutoCloseTimer);
-                    that.msgerAutoCloseTimer = null;
+                if (that.messagerAutoCloseTimer) {
+                    clearTimeout(that.messagerAutoCloseTimer);
+                    that.messagerAutoCloseTimer = null;
                 }
             });
         }
         $messager.attr('class', 'datagrid-messager bg-' + type).find('.content').text(message);
         $messager.slideDown();
         if (autoCloseTime) {
-            that.msgerAutoCloseTimer = setTimeout(function() {
+            that.messagerAutoCloseTimer = setTimeout(function() {
                 $messager.slideUp();
-                that.msgerAutoCloseTimer = null;
+                that.messagerAutoCloseTimer = null;
             }, autoCloseTime);
         }
     };
@@ -997,7 +1020,7 @@
             });
         }
 
-        // Caculate cols layout
+        // Calculate cols layout
         if (!layout.cols) {
             var cols                = dataSource.cols;
             var colAutoMinWidth     = options.colAutoMinWidth;
@@ -1058,8 +1081,7 @@
             }
             var flexWidth    = containerWidth - fixedWidth;
             var autoOverflow = flexWidth < minGrowWidth;
-            var colsLenght   = colsLayout.length;
-            for (var j = 0; j < colsLenght; ++j) {
+            for (var j = 0; j < colsLayout.length; ++j) {
                 colLayout = colsLayout[j];
                 colWidth = colLayout.width;
                 if (!colWidth && colWidth !== 0) {
@@ -1146,6 +1168,7 @@
                 value = valueOperator.getter(value, cell, that);
             }
         }
+        if (value === undefined) value = '';
         cell.value = value;
         cell.type = type;
         var spanMap = that.layout.spanMap;
@@ -1179,7 +1202,9 @@
         }
         var dataItem = rowIndex > 0 ? that.getDataItem(rowIndex - 1) : null;
         config.data = dataItem;
-        var rowId = dataItem && (dataItem.rowId || dataItem.id);
+        if (dataItem) {
+            rowId = dataItem.rowId || dataItem.id;
+        }
         config.rowId = rowId !== undefined ? rowId : (rowIndex === 0 ? '#header' : rowIndex);
         return config;
     };
@@ -1215,6 +1240,9 @@
                 that.userConfigs[colId]
             );
             // that.configsCache[colId] = config;
+            if (colIndex === 0 && !that.options.showRowIndex) {
+                config.hidden = true;
+            }
         }
         return config;
     };
@@ -1241,7 +1269,7 @@
         return !!this.states.selections[rowId];
     };
 
-    DataGrid.prototype.checkRow = function(rowIndex, checked) {
+    DataGrid.prototype.checkRow = function(rowIndex, checked, holdEvents) {
         var that       = this;
         var selections = that.states.selections;
         var rowConfig  = that.getRowConfig(rowIndex);
@@ -1262,13 +1290,37 @@
             }
         }
         that.renderRow(rowIndex);
-        if (rowIndex === 0 && that.layout.rowsLength < 500) {
+        if (rowIndex === 0) {
+            that.toggleAnimation(false);
             for (var i = 1; i < that.layout.rowsLength; ++i) {
-                that.checkRow(i, checked);
+                that.checkRow(i, checked, true);
             }
+            that.toggleAnimation(true);
         }
         that.renderFixeds();
+        if (!holdEvents) {
+            that.$.callComEvent(that, 'onSelectRow', [rowId, checked, selections]);
+        }
         return checked;
+    };
+
+    DataGrid.prototype.toggleAnimation = function(toggle) {
+        var that = this;
+        if (toggle === undefined) {
+            toggle = that.$.hasClass('no-animation');
+        }
+        if (that.toggleAnimationTimer) {
+            clearTimeout(that.toggleAnimationTimer);
+            that.toggleAnimationTimer = null;
+        }
+        if (!toggle) {
+            that.$.addClass('no-animation');
+        } else {
+            that.toggleAnimationTimer = setTimeout(function() {
+                that.toggleAnimationTimer = null;
+                that.$.removeClass('no-animation');
+            }, 500);
+        }
     };
 
     DataGrid.prototype.getCheckItems = function() {
@@ -1308,13 +1360,12 @@
             if (isCheckbox) {
                 var $checkbox = $cell.find('.datagrid-checkbox');
                 if (!$checkbox.length) {
-                    $checkbox = $('<div class="checkbox-primary datagrid-checkbox"><label></label></div>').prependTo($cell.addClass('datagrid-has-checkbox'));
+                    $checkbox = $('<div class="checkbox-primary datagrid-checkbox"><label class="content"></label></div>').prependTo($cell.addClass('datagrid-has-checkbox'));
                 }
-                $cell.append('<span class="content"></span>');
             }
         }
 
-        // Caculate cell style
+        // Calculate cell style
         var borderWidth     = options.borderWidth;
         var layout          = that.layout;
         var colsLength      = layout.colsLength;
@@ -1338,14 +1389,15 @@
             }
         }
         var configStyle = config.style;
-        if ($.isFunction(configStyle)) {
+        if (typeof configStyle === 'function') {
             configStyle = configStyle(cell, cellBoundsStyle, that);
         }
         var style = $.extend({}, configStyle, cellBoundsStyle);
         $cell.css(style).toggleClass('datagrid-cell-span', !!config.span);
 
-        if (options.cellFormator) {
-            options.cellFormator($cell, cell, that);
+        var cellFormatter = options.cellFormatter || options.cellFormator;
+        if (cellFormatter) {
+            cellFormatter($cell, cell, that);
         } else {
             var $content = isCheckbox ? $cell.find('.content') : $cell;
             $content[cell.config.html ? 'html' : 'text'](cell.value);
@@ -1738,7 +1790,7 @@
         // cellCreator: null,
 
         // Format cell element
-        // cellFormator: null,
+        // cellFormatter: null,
 
         // Row creator
         // rowCreator: null,
@@ -1761,8 +1813,8 @@
         // Value operator
         // valueOperator: null,
 
-        // Default date formater
-        defaultDateFormater: 'yyyy-MM-dd hh:mm',
+        // Default date formatter
+        defaultDateFormatter: 'yyyy-MM-dd hh:mm',
 
         // Partial rendering can show large amount data in high efficiency
         partialRendering: 'auto',
@@ -1778,6 +1830,9 @@
 
         // On render datagrid
         // onRender: null,
+
+        // On click cell
+        // onClickCell: null,
 
         // Search filter function
         // searchFunc: null,
@@ -1800,7 +1855,7 @@
         mouseWheelFactor: 1,
     };
 
-    // Extense jquery element
+    // Extend jquery element
     $.fn.datagrid = function(option) {
         return this.each(function() {
             var $this = $(this);
@@ -1822,4 +1877,3 @@
         $('[data-ride="datagrid"]').datagrid();
     });
 }(jQuery, undefined));
-

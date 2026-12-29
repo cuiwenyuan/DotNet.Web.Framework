@@ -1,13 +1,13 @@
 /*!
- * ZUI: 图片裁剪工具 - v1.8.1 - 2018-01-18
- * http://zui.sexy
+ * ZUI: 图片裁剪工具 - v1.10.0 - 2021-11-04
+ * http://openzui.com
  * GitHub: https://github.com/easysoft/zui.git 
- * Copyright (c) 2018 cnezsoft.com; Licensed MIT
+ * Copyright (c) 2021 cnezsoft.com; Licensed MIT
  */
 
 /* ========================================================================
  * ZUI: img-cutter.js
- * http://zui.sexy
+ * http://openzui.com
  * ========================================================================
  * Copyright (c) 2014-2016 cnezsoft.com; Licensed MIT
  * ======================================================================== */
@@ -34,7 +34,8 @@
         defaultWidth: 128,
         defaultHeight: 128,
         minWidth: 48,
-        minHeight: 48
+        minHeight: 48,
+        // onSizeError: null
     }; // default options
 
     ImgCutter.prototype.callEvent = function(name, params) {
@@ -92,6 +93,14 @@
             $.zui.imgReady(that.options.img, function() {
                 that.imgWidth = this.width;
                 that.imgHeight = this.height;
+
+                if (this.width < that.options.minWidth || this.height < that.options.minHeight) {
+                    if (that.options.onSizeError) {
+                        that.options.onSizeError({width: this.width, height: this.height});
+                    }
+                    that.options.minWidth = Math.min(this.width, that.options.minWidth);
+                    that.options.minHeight = Math.min(this.height, that.options.minHeight);
+                }
                 that.callEvent('ready');
             });
         }
@@ -177,7 +186,7 @@
     ImgCutter.prototype.bindEvents = function() {
         var that = this,
             options = this.options;
-        this.$.resize($.proxy(this.initSize, this));
+        this.$.resize(this.initSize.bind(this));
         this.$btn.hover(function() {
             that.$.toggleClass('hover');
         }).click(function() {
@@ -277,4 +286,3 @@
         $('[data-toggle="imgCutter"]').imgCutter();
     });
 }(jQuery, Math, undefined));
-

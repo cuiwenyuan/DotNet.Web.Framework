@@ -1,13 +1,13 @@
 /*!
- * ZUI: 仪表盘 - v1.8.1 - 2018-01-18
- * http://zui.sexy
+ * ZUI: 仪表盘 - v1.10.0 - 2021-11-04
+ * http://openzui.com
  * GitHub: https://github.com/easysoft/zui.git 
- * Copyright (c) 2018 cnezsoft.com; Licensed MIT
+ * Copyright (c) 2021 cnezsoft.com; Licensed MIT
  */
 
 /* ========================================================================
  * ZUI: dashboard.js
- * http://zui.sexy
+ * http://openzui.com
  * ========================================================================
  * Copyright (c) 2014-2016 cnezsoft.com; Licensed MIT
  * ======================================================================== */
@@ -52,7 +52,7 @@
 
             if(tip === undefined || tip === false || confirm(tip.format(name))) {
                 panel.parent().remove();
-                if(afterPanelRemoved && $.isFunction(afterPanelRemoved)) {
+                if(afterPanelRemoved && typeof afterPanelRemoved === 'function') {
                     afterPanelRemoved(index);
                 }
             }
@@ -90,18 +90,18 @@
             var dPanel = panel.clone().addClass('panel-dragging-shadow');
             var pos = panel.offset();
             var dPos = dashboard.offset();
-            var dColShadow = row.find('.dragging-col-holder');
+            var $dColShadow = row.find('.dragging-col-holder');
             var sWidth = panel.width(),
                 sHeight = panel.height(),
                 sX1, sY1, sX2, sY2, moveFn, dropCol, dropBefore, nextDropCol;
-            if(!dColShadow.length) {
-                dColShadow = $('<div class="dragging-col-holder"><div class="panel"></div></div>').removeClass('dragging-col').appendTo(row);
+            if(!$dColShadow.length) {
+                $dColShadow = $('<div class="dragging-col-holder"><div class="panel"></div></div>').removeClass('dragging-col').appendTo(row);
             }
 
-            if(pColClass) dColShadow.removeClass(pColClass);
-            dColShadow.addClass(pColClass = pCol.attr('class'));
+            if(pColClass) $dColShadow.removeClass(pColClass);
+            $dColShadow.addClass(pColClass = pCol.attr('class'));
 
-            dColShadow.insertBefore(pCol).find('.panel').replaceWith(panel.clone().addClass('panel-dragging panel-dragging-holder'));
+            $dColShadow.insertBefore(pCol).find('.panel').replaceWith(panel.clone().addClass('panel-dragging panel-dragging-holder'));
 
             dashboard.addClass('dashboard-dragging');
             panel.addClass('panel-dragging').parent().addClass('dragging-col');
@@ -194,8 +194,8 @@
             function movePanel() {
                 if(nextDropCol) {
                     nextDropCol.addClass('dragging-in');
-                    if(dropBefore) dColShadow.insertAfter(nextDropCol);
-                    else dColShadow.insertBefore(nextDropCol);
+                    if(dropBefore) $dColShadow.insertAfter(nextDropCol);
+                    else $dColShadow.insertBefore(nextDropCol);
                     dashboard.addClass('dashboard-holding');
                     moveFn = null;
                     nextDropCol = null;
@@ -206,7 +206,7 @@
                 if(moveFn) clearTimeout(moveFn);
 
                 var oldOrder = panel.data('order');
-                panel.parent().insertAfter(dColShadow);
+                panel.parent().insertAfter($dColShadow);
                 var newOrder = 0;
                 var newOrders = {};
 
@@ -220,12 +220,13 @@
                 if(oldOrder != newOrders[panel.data('id') || panel.attr('id')]) {
                     row.data('orders', newOrders);
 
-                    if(afterOrdered && $.isFunction(afterOrdered)) {
+                    if(afterOrdered && typeof afterOrdered === 'function') {
                         afterOrdered(newOrders);
                     }
                 }
 
                 dPanel.remove();
+                $dColShadow.remove();
 
                 dashboard.removeClass('dashboard-holding');
                 dashboard.find('.dragging-col').removeClass('dragging-col');
@@ -355,7 +356,7 @@
                     var newHeight = Math.max(minHeight, startHeight + (event.pageY - startY));
                     if(newHeight !== startHeight)
                     {
-                        if($.isFunction(onResize))
+                        if(typeof onResize === 'function')
                         {
                             var revert = function() {
                                 $panel.css('height', startHeight).data('height', startHeight);
@@ -369,7 +370,7 @@
                 } else {
                     var lastGrid = $col.attr('data-grid');
                     if(oldGrid != lastGrid) {
-                        if($.isFunction(onResize)) {
+                        if(typeof onResize === 'function') {
                             var revert = function() {
                                 $col.attr('data-grid', oldGrid).css('width', null);
                                 that.updatePanelHeight();
@@ -422,7 +423,7 @@
             } else {
                 $panel.html(data);
             }
-            if($.isFunction(afterRefresh)) {
+            if(typeof afterRefresh === 'function') {
                 afterRefresh.call(this, {
                     result: true,
                     data: data,
@@ -431,7 +432,7 @@
             }
         }).fail(function() {
             $panel.addClass('panel-error');
-            if($.isFunction(afterRefresh)) {
+            if(typeof afterRefresh === 'function') {
                 afterRefresh.call(this, {
                     result: false,
                     $panel: $panel
@@ -474,7 +475,7 @@
                 if(config.panelAttrs) $panel.attr(config.panelAttrs);
                 if(config.height !== undefined) $panel.data('height', config.height);
                 if(config.content !== undefined) {
-                    if($.isFunction(config.content)) {
+                    if(typeof config.content === 'function') {
                         var content = config.content($panel);
                         if(content !== true) {
                             $panel.html(content);
@@ -526,4 +527,3 @@
 
     $.fn.dashboard.Constructor = Dashboard;
 }(jQuery, Math, undefined));
-

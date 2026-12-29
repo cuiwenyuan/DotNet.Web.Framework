@@ -1,5 +1,6 @@
 /*!
  * ZUI: 标签页管理器 - v1.8.1 - 2018-01-18
+ * 本地定制版（MainTabs.aspx 加载）：已适配 ZUI 1.10.0 核心 contextmenu 接口
  * http://zui.sexy
  * GitHub: https://github.com/easysoft/zui.git 
  * Copyright (c) 2018 cnezsoft.com; Licensed MIT
@@ -57,6 +58,7 @@
     Tab.prototype.close = function() {
         var that = this;
         that.openTime = 0;
+        that.loaded = 0;
         that.onClose && that.onClose.call(that);
     };
 
@@ -170,10 +172,20 @@
         });
 
         if (options.contextMenu) {
+            // ZUI 1.10.0 的 contextmenu 使用 items(options) 动态生成菜单项，
+            // 旧版 itemsCreator 已不再被识别；同时保留 itemsCreator 以兼容旧核心。
+            var getContextMenuItems = function (e) {
+                var $link = $(e && e.target ? e.target : this).closest('.tab-nav-link');
+                var tab = that.getTab($link.data('id'));
+                return tab ? that.createMenuItems(tab) : [];
+            };
             $nav.contextmenu({
                 selector: '.tab-nav-link',
                 itemsCreator: function (e) {
-                    return that.createMenuItems(that.getTab($(this).data('id')));
+                    return getContextMenuItems.call(this, e);
+                },
+                items: function (opts) {
+                    return getContextMenuItems(opts && opts.event);
                 },
                 onShow: function () {
                     that.$.addClass('tabs-show-contextmenu');
@@ -187,6 +199,7 @@
 
     Tabs.prototype.createMenuItems = function (tab) {
         var that = this;
+        if (!tab) return [];
         var lang = that.lang;
         return [{
             label: lang.reload,
@@ -528,7 +541,7 @@
     Tabs.prototype.reopen = function() {
         var that = this;
         if(that.closedTabs.length) {
-            that.open(that.closedTabs.pop());
+            that.open(that.closedTabs.pop(), true);
         }
     };
 

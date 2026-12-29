@@ -1,13 +1,13 @@
 /*!
- * ZUI: 颜色选择器 - v1.8.1 - 2018-01-18
- * http://zui.sexy
+ * ZUI: 颜色选择器 - v1.10.0 - 2021-11-04
+ * http://openzui.com
  * GitHub: https://github.com/easysoft/zui.git 
- * Copyright (c) 2018 cnezsoft.com; Licensed MIT
+ * Copyright (c) 2021 cnezsoft.com; Licensed MIT
  */
 
 /* ========================================================================
  * ZUI: ColorPicker.js [1.5.0+]
- * http://zui.sexy
+ * http://openzui.com
  * ========================================================================
  * Copyright (c) 2016 cnezsoft.com; Licensed MIT
  * ======================================================================== */
@@ -16,7 +16,7 @@
 (function($) {
     'use strict';
 
-    var name = 'zui.colorPicker'; // modal name
+    var NAME = 'zui.colorPicker'; // modal name
     var TEAMPLATE = '<div class="colorpicker"><button type="button" class="btn dropdown-toggle" data-toggle="dropdown"><span class="cp-title"></span><i class="ic"></i></button><ul class="dropdown-menu clearfix"></ul></div>';
     var LANG = {
         zh_cn: {
@@ -32,55 +32,51 @@
 
     // The ColorPicker modal class
     var ColorPicker = function(element, options) {
-        this.name = name;
+        this.name = NAME;
         this.$ = $(element);
 
         this.getOptions(options);
         this.init();
     };
 
-    // default options
-    ColorPicker.DEFAULTS = {
-        colors: ['#00BCD4', '#388E3C', '#3280fc', '#3F51B5', '#9C27B0', '#795548', '#F57C00', '#F44336', '#E91E63'],
-        pullMenuRight: true,
-        wrapper: 'btn-wrapper',
-        tileSize: 30,
-        lineCount: 5,
-        optional: true,
-        tooltip: 'top',
-        icon: 'caret-down',
-        // btnTip: 'Tool tip in button'
-    };
-
     ColorPicker.prototype.init = function() {
-        var options = this.options,
-            that = this;
-        
-        this.$picker = $(TEAMPLATE).addClass(options.wrapper);
-        this.$picker.find('.cp-title').toggle(options.title !== undefined).text(options.title);
-        this.$menu = this.$picker.find('.dropdown-menu').toggleClass('pull-right', options.pullMenuRight);
-        this.$btn = this.$picker.find('.btn.dropdown-toggle');
-        this.$btn.find('.ic').addClass('icon-' + options.icon);
-        if(options.btnTip) {
-            this.$picker.attr('data-toggle', 'tooltip').tooltip({title: options.btnTip, placement: options.tooltip, container: 'body'});
+        var that = this;
+        var options = that.options;
+        var $input = that.$;
+        var $parent = $input.parent();
+        var createdPicker = false;
+        if ($parent.hasClass('colorpicker')) {
+            that.$picker = $parent;
+        } else {
+            that.$picker = $(options.template || TEAMPLATE);
+            createdPicker = true;
         }
-        this.$.attr('data-provide', null).after(this.$picker);
+        that.$picker.addClass(options.wrapper).find('.cp-title').toggle(options.title !== undefined).text(options.title);
+        that.$menu = that.$picker.find('.dropdown-menu').toggleClass('pull-right', options.pullMenuRight);
+        that.$btn = that.$picker.find('.btn.dropdown-toggle');
+        that.$btn.find('.ic').addClass('icon-' + options.icon);
+        if(options.btnTip) {
+            that.$picker.attr('data-toggle', 'tooltip').tooltip({title: options.btnTip, placement: options.tooltip, container: 'body'});
+        }
+        $input.attr('data-provide', null);
+        if (createdPicker) {
+            $input.after(that.$picker);
+        }
 
         // init colors
-        this.colors = {};
-        $.each(this.options.colors, function(idx, rawColor) {
+        that.colors = {};
+        $.each(options.colors, function(idx, rawColor) {
             if($.zui.Color.isColor(rawColor)) {
                 var color = new $.zui.Color(rawColor);
                 that.colors[color.toCssStr()] = color;
             }
         });
 
-        this.updateColors();
-        var that = this;
-        this.$picker.on('click', '.cp-tile', function() {
+        that.updateColors();
+        that.$picker.on('click', '.cp-tile', function() {
             that.setValue($(this).data('color'));
         });
-        var $input = this.$;
+
         var setInputColor = function() {
             var val = $input.val();
             var isColor = $.zui.Color.isColor(val);
@@ -101,7 +97,7 @@
             }
             $input.on('keyup paste input change', setInputColor);
         } else {
-            $input.appendTo(this.$picker);
+            $input.appendTo(that.$picker);
         }
         setInputColor();
     };
@@ -131,12 +127,12 @@
     };
 
     ColorPicker.prototype.updateColors = function(colors) {
-        var $picker = this.$picker, 
-            $menu = this.$menu.empty(), 
+        var $menu   = this.$menu,
             options = this.options,
-            colors = colors || this.colors,
-            that = this;
+            colors  = colors || this.colors,
+            that    = this;
         var bestLineCount = 0;
+        $menu.children('li:not(.heading)').remove();
         $.each(colors, function(idx, color) {
             that.addColor(color);
             bestLineCount++;
@@ -150,36 +146,57 @@
     };
 
     ColorPicker.prototype.setValue = function(color, notSetInput) {
-        var options = this.options;
-        this.$menu.find('.cp-tile.active').removeClass('active');
-        var hex = '';
+        var that    = this;
+        var options = that.options;
+        var $btn    = that.$btn;
+        var hex     = '';
+        that.$menu.find('.cp-tile.active').removeClass('active');
+        var updateBtn = options.updateBtn;
+        if (updateBtn === 'auto') {
+            var $btnBar = $btn.find('.color-bar');
+            updateBtn = $btnBar.length ? function(hexColor) {
+                $btnBar.css('background', hexColor || '');
+            } : true;
+        }
         if(color) {
             var c = new $.zui.Color(color);
             hex = c.toCssStr().toLowerCase();
-            this.$btn.css({
-                background: hex,
-                color: c.contrast().toCssStr(),
-                borderColor: c.luma() > 0.43 ? '#ccc' : hex
-            });
-            if(!this.colors[hex]) {
-                this.addColor(c);
+            if (updateBtn) {
+                if (typeof updateBtn === 'function') {
+                    updateBtn(hex, $btn, that);
+                } else {
+                    $btn.css({
+                        background: hex,
+                        color: c.contrast().toCssStr(),
+                        borderColor: c.luma() > 0.43 ? '#ccc' : hex
+                    });
+                }
             }
-            if(!notSetInput && this.$.val().toLowerCase() !== hex) {
-                this.$.val(hex).trigger('change');
+            if(!that.colors[hex]) {
+                that.addColor(c);
             }
-            this.$menu.find('.cp-tile[data-color="' + hex + '"]').addClass('active');
-            this.$.tooltip('hide');
-            this.$.trigger('colorchange', c);
+            if(!notSetInput && that.$.val().toLowerCase() !== hex) {
+                that.$.val(hex).trigger('change');
+            }
+            that.$menu.find('.cp-tile[data-color="' + hex + '"]').addClass('active');
+            that.$.tooltip('hide');
+            that.$.trigger('colorchange', c);
         } else {
-            this.$btn.attr('style', null);
-            if(!notSetInput && this.$.val() !== '') {
-                this.$.val(hex).trigger('change');
+            if (updateBtn) {
+                if (typeof updateBtn === 'function') {
+                    updateBtn(null, $btn, that);
+                } else {
+                    $btn.attr('style', null);
+                }
+            }
+            if(!notSetInput && that.$.val() !== '') {
+                that.$.val(hex).trigger('change');
             }
             if(options.optional) {
-                this.$.tooltip('hide');
+                that.$.tooltip('hide');
             }
-            this.$menu.find('.cp-tile.empty').addClass('active');
-            this.$.trigger('colorchange', null);
+            that.$menu.find('.cp-tile.empty').addClass('active');
+            that.$.trigger('colorchange', null);
         }
 
         if(options.updateBorder) {
@@ -189,7 +206,7 @@
             $(options.updateBackground).css('background-color', hex);
         }
         if(options.updateColor) {
-            $(options.updateText).css('color', hex);
+            $(options.updateColor).css('color', hex);
         }
         if(options.updateText) {
             $(options.updateText).text(hex);
@@ -200,13 +217,30 @@
     ColorPicker.prototype.getOptions = function(options) {
         var thisOptions = $.extend({}, ColorPicker.DEFAULTS, this.$.data(), options);
         if(typeof thisOptions.colors === 'string') thisOptions.colors = thisOptions.colors.split(',');
-        var lang = (thisOptions.lang || $.zui.clientLang()).toLowerCase();
+        var langName = thisOptions.lang || $.zui.clientLang();
+        var lang = this.lang = $.zui.getLangData ? $.zui.getLangData(NAME, langName, LANG) : (LANG[langName] || LANG.en);
         if(!thisOptions.errorTip) {
-            thisOptions.errorTip = LANG[lang].errorTip;
+            thisOptions.errorTip = lang.errorTip;
         }
         if(!$.fn.tooltip) thisOptions.btnTip = false;
         this.options = thisOptions;
     };
+
+    // default options
+    ColorPicker.DEFAULTS = {
+        colors: ['#00BCD4', '#388E3C', '#3280fc', '#3F51B5', '#9C27B0', '#795548', '#F57C00', '#F44336', '#E91E63'],
+        pullMenuRight: true,
+        wrapper: 'btn-wrapper',
+        tileSize: 30,
+        lineCount: 5,
+        optional: true,
+        tooltip: 'top',
+        icon: 'caret-down',
+        updateBtn: 'auto'
+        // btnTip: 'Tool tip in button'
+    };
+
+    ColorPicker.LANG = LANG;
 
     // Extense jquery element
     $.fn.colorPicker = function(option) {

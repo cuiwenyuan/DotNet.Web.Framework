@@ -11,6 +11,7 @@
 
 ## [Unreleased]
 
+- 将 `DotNet.WebApplication.WangCai/zui` 从 ZUI 1.8.1 升级至官方 1.10.0（93 个官方文件更新、28 个新增组件文件并同步 `.csproj`）；保留项目本地定制（`dashboard.css`、`global.css`、`gridview.js`、`iframe.js`、`lib/tabs/zui.tabs.2018.js` 等），并为 tabs 插件适配 1.10.0 的 `contextmenu.items` 新接口、修复恢复上次关闭标签页内容空白的问题
 - 移除从未被页面或代码引用的闲置前端组件 `js/ion.tabs` 目录及其在 `.csproj` 中的 8 项文件清单（纯静态死资源清理，无功能影响）
 - 新增两个独立分页存储过程升级脚本，按数据库引擎版本二选一执行：`docs/GetRecordByPage_SQL2008.sql`（`ROW_NUMBER()`，2008/R2 及以上通用）与 `docs/GetRecordByPage_SQL2012.sql`（原生 `OFFSET/FETCH`，SQL Server 2012+ 专用，深分页实测快约 2–3 倍）；两者结果完全一致，统一各页与空结果集返回列（不再多出 `ROWS` 列）、修正总页数取整与 `@PageSize<=0` 除零、支持带中括号表名列名并防标识符注入；保持原有参数签名不变
 - 新增 `UserCenter5_WangCai` 用户权限库脚本 `docs/UserCenter5_WangCai.sql`（34 张表、菜单/字典种子数据与脱敏演示账号，默认密码 `123456`，统一改为 PBKDF2 哈希），至此两个数据库脚本均已提供，并同步更新导入说明与中英文 README

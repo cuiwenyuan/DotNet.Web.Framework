@@ -1,15 +1,15 @@
 /*!
- * ZUI: JS配色表 - v1.8.1 - 2018-01-18
- * http://zui.sexy
+ * ZUI: JS配色表 - v1.10.0 - 2021-11-04
+ * http://openzui.com
  * GitHub: https://github.com/easysoft/zui.git 
- * Copyright (c) 2018 cnezsoft.com; Licensed MIT
+ * Copyright (c) 2021 cnezsoft.com; Licensed MIT
  */
 
 /*!
- * ZUI: Generated from less code - v1.8.1 - 2018-01-18
- * http://zui.sexy
+ * ZUI: Generated from less code - v1.10.0 - 2021-11-04
+ * http://openzui.com
  * GitHub: https://github.com/easysoft/zui.git 
- * Copyright (c) 2018 cnezsoft.com; Licensed MIT
+ * Copyright (c) 2021 cnezsoft.com; Licensed MIT
  */
 
 (function($) {
@@ -58,7 +58,7 @@
         importantPale: '#f7ebe1',
         specialPale: '#f5eeff'
     };
-    
+
     colorset.get = function(colorName) {
         if(typeof colorName === 'undefined' || colorName === 'random') {
             colorName = presetColors[(nextColorIndex++) % presetColors.length];

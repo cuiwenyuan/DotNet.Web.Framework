@@ -1,14 +1,14 @@
 /*!
- * ZUI: 数组辅助方法 - v1.8.1 - 2018-01-18
- * http://zui.sexy
+ * ZUI: 数组辅助方法 - v1.10.0 - 2021-11-04
+ * http://openzui.com
  * GitHub: https://github.com/easysoft/zui.git 
- * Copyright (c) 2018 cnezsoft.com; Licensed MIT
+ * Copyright (c) 2021 cnezsoft.com; Licensed MIT
  */
 
 /* ========================================================================
  * ZUI: array.js
- * Array Polyfill.
- * http://zui.sexy
+ * Array polyfills.
+ * http://openzui.com
  * ========================================================================
  * Copyright (c) 2014-2016 cnezsoft.com; Licensed MIT
  * ======================================================================== */
@@ -19,33 +19,6 @@
     'use strict';
 
     var STR_FUNCTION = 'function';
-
-    /**
-     *  Calls a function for each element in the array.
-     */
-    if(!Array.prototype.forEach) {
-        Array.prototype.forEach = function(fun /*, thisp*/ ) {
-            var len = this.length;
-            if(typeof fun != STR_FUNCTION)
-                throw new TypeError();
-
-            var thisp = arguments[1];
-            for(var i = 0; i < len; i++) {
-                if(i in this) {
-                    fun.call(thisp, this[i], i, this);
-                }
-            }
-        };
-    }
-
-    /**
-     * Judge an object is an real array
-     */
-    if(!Array.isArray) {
-        Array.isArray = function(obj) {
-            return Object.toString.call(obj) === '[object Array]';
-        };
-    }
 
     /**
      * Returns the last (greatest) index of an element within the array equal to the specified value, or -1 if none is found.
@@ -210,34 +183,93 @@
         };
     }
 
-    /**
-     * Returns true if at least one element in this array satisfies the provided testing conditions.
-     * @param  {function or plain object}  conditions
-     * @return {Boolean}
-     */
-    if(!Array.prototype.has) {
-        Array.prototype.has = function(conditions) {
-            var result = false,
-                cdt, ok, objVal;
-            this.forEach(function(val) {
-                ok = true;
-                for(var key in conditions) {
-                    cdt = conditions[key];
-                    if(typeof cdt === STR_FUNCTION) {
-                        ok = cdt(val);
-                    } else {
-                        objVal = val[key];
-                        ok = (objVal && objVal === cdt);
-                    }
-                    if(!ok) break;
+    // https://tc39.github.io/ecma262/#sec-array.prototype.find
+    if (!Array.prototype.find) {
+        Object.defineProperty(Array.prototype, 'find', {
+            value: function (predicate) {
+                // 1. Let O be ? ToObject(this value).
+                if (this == null) {
+                    throw new TypeError('"this" is null or not defined');
                 }
-                if(ok) {
-                    result = true;
-                    return false;
-                }
-            });
 
-            return result;
-        };
+                var o = Object(this);
+
+                // 2. Let len be ? ToLength(? Get(O, "length")).
+                var len = o.length >>> 0;
+
+                // 3. If IsCallable(predicate) is false, throw a TypeError exception.
+                if (typeof predicate !== 'function') {
+                    throw new TypeError('predicate must be a function');
+                }
+
+                // 4. If thisArg was supplied, let T be thisArg; else let T be undefined.
+                var thisArg = arguments[1];
+
+                // 5. Let k be 0.
+                var k = 0;
+
+                // 6. Repeat, while k < len
+                while (k < len) {
+                    // a. Let Pk be ! ToString(k).
+                    // b. Let kValue be ? Get(O, Pk).
+                    // c. Let testResult be ToBoolean(? Call(predicate, T, « kValue, k, O »)).
+                    // d. If testResult is true, return kValue.
+                    var kValue = o[k];
+                    if (predicate.call(thisArg, kValue, k, o)) {
+                        return kValue;
+                    }
+                    // e. Increase k by 1.
+                    k++;
+                }
+
+                // 7. Return undefined.
+                return undefined;
+            }
+        });
+    }
+
+    // https://tc39.github.io/ecma262/#sec-array.prototype.findIndex
+    if (!Array.prototype.findIndex) {
+        Object.defineProperty(Array.prototype, 'findIndex', {
+            value: function (predicate) {
+                // 1. Let O be ? ToObject(this value).
+                if (this == null) {
+                    throw new TypeError('"this" is null or not defined');
+                }
+
+                var o = Object(this);
+
+                // 2. Let len be ? ToLength(? Get(O, "length")).
+                var len = o.length >>> 0;
+
+                // 3. If IsCallable(predicate) is false, throw a TypeError exception.
+                if (typeof predicate !== 'function') {
+                    throw new TypeError('predicate must be a function');
+                }
+
+                // 4. If thisArg was supplied, let T be thisArg; else let T be undefined.
+                var thisArg = arguments[1];
+
+                // 5. Let k be 0.
+                var k = 0;
+
+                // 6. Repeat, while k < len
+                while (k < len) {
+                    // a. Let Pk be ! ToString(k).
+                    // b. Let kValue be ? Get(O, Pk).
+                    // c. Let testResult be ToBoolean(? Call(predicate, T, « kValue, k, O »)).
+                    // d. If testResult is true, return k.
+                    var kValue = o[k];
+                    if (predicate.call(thisArg, kValue, k, o)) {
+                        return k;
+                    }
+                    // e. Increase k by 1.
+                    k++;
+                }
+
+                // 7. Return -1.
+                return -1;
+            }
+        });
     }
 }());

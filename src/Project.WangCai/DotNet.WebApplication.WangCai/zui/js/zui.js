@@ -1,15 +1,15 @@
 /*!
- * ZUI: Standard edition - v1.8.1 - 2018-01-18
- * http://zui.sexy
+ * ZUI: Standard edition - v1.10.0 - 2021-11-04
+ * http://openzui.com
  * GitHub: https://github.com/easysoft/zui.git 
- * Copyright (c) 2018 cnezsoft.com; Licensed MIT
+ * Copyright (c) 2021 cnezsoft.com; Licensed MIT
  */
 
 /*! Some code copy from Bootstrap v3.0.0 by @fat and @mdo. (Copyright 2013 Twitter, Inc. Licensed under http://www.apache.org/licenses/)*/
 
 /* ========================================================================
  * ZUI: jquery.extensions.js
- * http://zui.sexy
+ * http://openzui.com
  * ========================================================================
  * Copyright (c) 2014-2016 cnezsoft.com; Licensed MIT
  * ======================================================================== */
@@ -21,7 +21,7 @@
     /* Check jquery */
     if(typeof($) === 'undefined') throw new Error('ZUI requires jQuery');
 
-    // ZUI shared object
+    /* ZUI shared object */
     if(!$.zui) $.zui = function(obj) {
         if($.isPlainObject(obj)) {
             $.extend($.zui, obj);
@@ -37,14 +37,15 @@
 
     var lastUuidAmend = 0;
     $.zui({
-        uuid: function() {
-            return(new Date()).getTime() * 1000 + (lastUuidAmend++) % 1000;
+        uuid: function(asNumber) {
+            var uuidNumber = (Date.now() - 1580890015292) * 10e4 + Math.floor(Math.random() * 10e3) * 10 + (lastUuidAmend++) % 10;
+            return asNumber ? uuidNumber : uuidNumber.toString(36);
         },
 
         callEvent: function(func, event, proxy) {
-            if($.isFunction(func)) {
+            if(typeof func === 'function') {
                 if(proxy !== undefined) {
-                    func = $.proxy(func, proxy);
+                    func = func.bind(proxy);
                 }
                 var result = func(event);
                 if(event) event.result = result;
@@ -53,24 +54,12 @@
             return 1;
         },
 
-        clientLang: function() {
-            var lang;
-            var config = window.config;
-            if(typeof(config) != 'undefined' && config.clientLang) {
-                lang = config.clientLang;
-            }
-            if(!lang) {
-                var hl = $('html').attr('lang');
-                lang = hl ? hl : (navigator.userLanguage || navigator.userLanguage || 'zh_cn');
-            }
-            return lang.replace('-', '_').toLowerCase();
-        },
-
         strCode: function(str) {
             var code = 0;
+            if (typeof str !== 'string') str = String(str);
             if(str && str.length) {
                 for(var i = 0; i < str.length; ++i) {
-                    code += i * str.charCodeAt(i);
+                    code += (i + 1) * str.charCodeAt(i);
                 }
             }
             return code;
@@ -82,7 +71,176 @@
             }
             if(mouseButton === undefined || mouseButton === null) mouseButton = -1;
             return mouseButton;
-        }
+        },
+
+        /**
+         * default language name
+         * @type {string}
+         */
+        defaultLang: 'en',
+
+        /**
+         * Get client language name
+         * @return {string}
+         */
+        clientLang: function() {
+            var lang;
+            var config = window.config;
+            if(typeof(config) != 'undefined' && config.clientLang) {
+                lang = config.clientLang;
+            }
+            if(!lang) {
+                var hl = $('html').attr('lang');
+                lang = hl ? hl : (navigator.userLanguage || navigator.userLanguage || $.zui.defaultLang);
+            }
+            return lang.replace('-', '_').toLowerCase();
+        },
+
+        /**
+         * @type {object}
+         * @example
+         * {
+         *      'zui.pager': {
+         *          'zh-cn': {
+         *              prev: '上一页',
+         *          }
+         *      }
+         * }
+         */
+        langDataMap: {},
+
+        /**
+         * Add lang data for components
+         * @param {string} [langName]
+         * @param {string} [componentName]
+         * @param {object} data
+         * @example
+         * // Add lang data to specify language and specify component
+         * $.zui.addLangData('zh-cn', 'zui.pager', {
+         *      prev: '上一页',
+         *      next: '下一页',
+         * });
+         *
+         * // Add lang data to specify language and multiple components
+         * $.zui.addLangData('zh-cn', {
+         *      'zui.pager': {
+         *          prev: '上一页',
+         *          next: '下一页',
+         *      },
+         *      'chosen': {
+         *      }
+         * });
+         *
+         * // Add lang data to multiple languages and multiple components
+         * $.zui.addLangData({
+         *      'zh-cn': {
+         *          'zui.pager': {
+         *              prev: '上一页',
+         *              next: '下一页',
+         *          },
+         *          'chosen': {
+         *          }
+         *      },
+         *      'zh-tw': {
+         *          'zui.pager': {
+         *              prev: '上一页',
+         *              next: '下一页',
+         *          }
+         *      }
+         * });
+         */
+        addLangData: function(langName, componentName, data) {
+            var langData = {};
+            if (data && componentName && langName) {
+                langData[componentName] = {};
+                langData[componentName][langName] = data;
+            } else if (langName && componentName && !data) {
+                data = componentName;
+                $.each(data, function(comName) {
+                    langData[comName] = {};
+                    langData[comName][langName] = data[comName];
+                });
+            } else if (langName && !componentName && !data) {
+                $.each(data, function(theLangName) {
+                    var comsData = data[theLangName];
+                    $.each(comsData, function(comName) {
+                        if (!langData[comName]) {
+                            langData[comName] = {};
+                        }
+                        langData[comName][theLangName] = comsData[comName];
+                    });
+                });
+            }
+            $.extend(true, $.zui.langDataMap, langData);
+        },
+
+        /**
+         * Get lang data
+         * @example
+         * $.zui.getLangData('zui.pager');
+         *
+         * $.zui.getLangData('zui.pager', 'zh-cn');
+         *
+         * $.zui.getLangData('zui.pager', 'zh-cn', {
+         *      prev: '上一页',
+         *      next: '下一页',
+         * });
+         */
+        getLangData: function(componentName, langName, initialData) {
+            if (!arguments.length) {
+                return $.extend({}, $.zui.langDataMap);
+            }
+            if (arguments.length === 1) {
+                return $.extend({}, $.zui.langDataMap[componentName]);
+            }
+            if (arguments.length === 2) {
+                var comData = $.zui.langDataMap[componentName];
+                if (comData) {
+                    return langName ? comData[langName] : comData;
+                }
+                return {};
+            }
+            if (arguments.length === 3) {
+                langName = langName || $.zui.clientLang();
+                var comData = $.zui.langDataMap[componentName];
+                var langData = comData ? comData[langName] : {};
+                return $.extend(true, {}, initialData[langName] || initialData.en || initialData.zh_cn, langData);
+            }
+            return null;
+        },
+
+        lang: function() {
+            if (arguments.length && $.isPlainObject(arguments[arguments.length - 1])) {
+                return $.zui.addLangData.apply(null, arguments);
+            }
+            return $.zui.getLangData.apply(null, arguments);
+        },
+
+        _scrollbarWidth: 0,
+        checkBodyScrollbar: function() {
+            if(document.body.clientWidth >= window.innerWidth) return 0;
+            if(!$.zui._scrollbarWidth) {
+                var scrollDiv = document.createElement('div');
+                scrollDiv.className = 'scrollbar-measure';
+                document.body.appendChild(scrollDiv);
+                $.zui._scrollbarWidth = scrollDiv.offsetWidth - scrollDiv.clientWidth;
+                document.body.removeChild(scrollDiv);
+            }
+            return $.zui._scrollbarWidth;
+        },
+        fixBodyScrollbar: function() {
+            if($.zui.checkBodyScrollbar()) {
+                var $body = $('body');
+                var bodyPad = parseInt(($body.css('padding-right') || 0), 10);
+                if($.zui._scrollbarWidth) {
+                    $body.css({paddingRight: bodyPad + $.zui._scrollbarWidth, overflowY: 'hidden'});
+                }
+                return true;
+            }
+        },
+        resetBodyScrollbar: function() {
+            $('body').css({paddingRight: '', overflowY: ''});
+        },
     });
 
     $.fn.callEvent = function(name, event, model) {
@@ -97,7 +255,7 @@
 
         if(model && model.options) {
             var func = model.options[shortName];
-            if($.isFunction(func)) {
+            if(typeof func === 'function') {
                 e.result = $.zui.callEvent(func, e, model);
             }
         }
@@ -106,11 +264,12 @@
     };
 
     $.fn.callComEvent = function(component, eventName, params) {
-        if (params !== undefined && !$.isArray(params)) {
+        if (params !== undefined && !Array.isArray(params)) {
             params = [params];
         }
         var $this = this;
-        var result = $this.triggerHandler(eventName, params);
+        var result;
+        $this.trigger(eventName, params);
 
         var eventCallback = component.options[eventName];
         if (eventCallback) {
@@ -120,10 +279,9 @@
     };
 }(jQuery, window, undefined));
 
-
 /* ========================================================================
  * ZUI: typography.js
- * http://zui.sexy
+ * http://openzui.com
  * ========================================================================
  * Copyright (c) 2014-2016 cnezsoft.com; Licensed MIT
  * ======================================================================== */
@@ -145,14 +303,13 @@
     });
 }(jQuery));
 
-
 /* ========================================================================
  * Bootstrap: button.js v3.0.3
  * http://getbootstrap.com/javascript/#buttons
- * 
+ *
  * ZUI: The file has been changed in ZUI. It will not keep update with the
  * Bootsrap version in the future.
- * http://zui.sexy
+ * http://openzui.com
  * ========================================================================
  * Copyright 2011-2014 Twitter, Inc.
  * Licensed under MIT (https://github.com/twbs/bootstrap/blob/master/LICENSE)
@@ -188,7 +345,7 @@
         $el[val](data[state] || this.options[state])
 
         // push to event loop to allow forms to submit
-        setTimeout($.proxy(function() {
+        setTimeout((function() {
             if(state == 'loadingText') {
                 this.isLoading = true
                 $el.addClass(d).attr(d, d)
@@ -196,7 +353,7 @@
                 this.isLoading = false
                 $el.removeClass(d).removeAttr(d)
             }
-        }, this), 0)
+        }).bind(this), 0)
     }
 
     Button.prototype.toggle = function() {
@@ -258,7 +415,6 @@
 
 }(jQuery);
 
-
 /* ========================================================================
  * Bootstrap: alert.js v3.0.0
  * http://twbs.github.com/bootstrap/javascript.html#alerts
@@ -279,7 +435,7 @@
  *
  * ZUI: The file has been changed in ZUI. It will not keep update with the
  * Bootsrap version in the future.
- * http://zui.sexy
+ * http://openzui.com
  * ======================================================================== */
 
 
@@ -367,25 +523,26 @@
 
 /* ========================================================================
  * ZUI: pager.js
- * http://zui.sexy
+ * http://openzui.com
  * ========================================================================
- * Copyright (c) 2017-2018 cnezsoft.com; Licensed MIT
+ * Copyright (c) 2017-2019 cnezsoft.com; Licensed MIT
  * ======================================================================== */
 
 
-(function($) {
+(function($, undefined) {
     'use strict';
 
     var NAME = 'zui.pager'; // model name
 
     var DEFAULT_PAGER = {
-        page: 0,        // current page index
+        page: 1,        // current page index
         recTotal: 0,    // records total count
         recPerPage: 10, // records count per page
     };
 
     var LANG = {
         zh_cn: {
+            pageOfText: '第 {0} 页',
             prev: '上一页',
             next: '下一页',
             first: '第一页',
@@ -399,6 +556,7 @@
             pageOfTotal: '第 <strong>{page}</strong>/<strong>{totalPage}</strong> 页'
         },
         zh_tw: {
+            pageOfText: '第 {0} 頁',
             prev: '上一頁',
             next: '下一頁',
             first: '第一頁',
@@ -412,6 +570,7 @@
             pageOfTotal: '第 <strong>{page}</strong>/<strong>{totalPage}</strong> 頁'
         },
         en: {
+            pageOfText: 'Page {0}',
             prev: 'Prev',
             next: 'Next',
             first: 'First',
@@ -419,8 +578,8 @@
             goto: 'Goto',
             pageOf: 'Page <strong>{page}</strong>',
             totalPage: '<strong>{totalPage}</strong> pages',
-            totalCount: '<strong>{recTotal}</strong> items',
-            pageSize: '<strong>{recPerPage}</strong> items per page',
+            totalCount: 'Total: <strong>{recTotal}</strong> items',
+            pageSize: '<strong>{recPerPage}</strong> per page',
             itemsRange: 'From <strong>{start}</strong> to <strong>{end}</strong>',
             pageOfTotal: 'Page <strong>{page}</strong> of <strong>{totalPage}</strong>'
         }
@@ -434,12 +593,12 @@
 
         options = that.options = $.extend({}, Pager.DEFAULTS, this.$.data(), options);
 
-        var lang   = options.lang || 'zh_cn';
-        that.lang  = $.isPlainObject(lang) ? ($.extend(true, {}, LANG[lang.lang || $.zui.clientLang()], lang)) : LANG[lang];
+        that.langName = options.lang || $.zui.clientLang();
+        that.lang     = $.zui.getLangData(NAME, that.langName, LANG);
 
         that.state = {};
 
-        that.set(options.page, options.recTotal, options.recPerPage);
+        that.set(options.page, options.recTotal, options.recPerPage, true);
 
         that.$.on('click', '.pager-goto-btn', function() {
             var $goto = $(this).closest('.pager-goto');
@@ -460,7 +619,7 @@
         });
     };
 
-    Pager.prototype.set = function(page, recTotal, recPerPage) {
+    Pager.prototype.set = function(page, recTotal, recPerPage, notTiggerChange) {
         var that = this;
         if (typeof page === 'object' && page !== null) {
             recPerPage = page.recPerPage;
@@ -498,7 +657,7 @@
         state.prev  = state.page > 1 ? (state.page - 1) : 0;
         state.next  = state.page < state.totalPage ? (state.page + 1) : 0;
         that.state  = state;
-        if (oldState.page !== state.page || oldState.recTotal !== state.recTotal || oldState.recPerPage !== state.recPerPage) {
+        if (!notTiggerChange && (oldState.page !== state.page || oldState.recTotal !== state.recTotal || oldState.recPerPage !== state.recPerPage)) {
             that.$.callComEvent(that, 'onPageChange', [state, oldState]);
         }
         return that.render();
@@ -509,9 +668,9 @@
         if (text === undefined) {
             text = page;
         }
-        var $ele = $('<a class="pager-item" data-page="' + page + '"/>').attr('href', page ? that.createLink(page, that.state) : '###').html(text);
+        var $ele = $('<a title="' + that.lang.pageOfText.format(page) + '" class="pager-item" data-page="' + page + '"/>').attr('href', page ? that.createLink(page, that.state) : '###').html(text);
         if (!asAElement) {
-            $ele = $('<li />').append($ele).toggleClass('active', page === that.state.page).toggleClass('disabled', !page);
+            $ele = $('<li />').append($ele).toggleClass('active', page === that.state.page).toggleClass('disabled', !page || page === that.state.page);
         }
         return $ele;
     };
@@ -524,7 +683,7 @@
         var page = pager.page;
         var appendItem = function(p, to) {
             if(p === false) {
-                $nav.append(that.createLinkItem(0, to || '<i class="icon icon-ellipsis-h"></i>'));
+                $nav.append(that.createLinkItem(0, to || that.options.navEllipsisItem));
                 return;
             }
             if(to === undefined) to = p;
@@ -581,12 +740,12 @@
             var $li = $('<li><a href="###" data-size="' + size + '">' + size + '</a></li>').toggleClass('active', size === pager.recPerPage);
             $menu.append($li);
         }
-        return $('<div class="btn-group pager-size-menu"><button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown">' + that.lang.pageSize.format(pager) + ' <span class="caret"></span></button></div>').addClass(that.options.menuDirection).append($menu);
+        return $('<div class="btn-group pager-size-menu"><button type="button" class="btn dropdown-toggle" data-toggle="dropdown">' + that.lang.pageSize.format(pager) + ' <span class="caret"></span></button></div>').addClass(that.options.menuDirection).append($menu);
     };
 
     Pager.prototype.createElement = function(element, $pager, pager) {
         var that = this;
-        var createLinkItem= $.proxy(that.createLinkItem, that);
+        var createLinkItem= that.createLinkItem.bind(that);
         var lang = that.lang;
         switch (element) {
             case 'prev':
@@ -598,13 +757,13 @@
             case 'next_icon':
                 return createLinkItem(pager.next, '<i class="icon ' + that.options.nextIcon + '"></i>');
             case 'first':
-                return createLinkItem(1, lang.first, true);
+                return createLinkItem(1, lang.first);
             case 'first_icon':
-                return createLinkItem(1, '<i class="icon ' + that.options.firstIcon + '"></i>', true);
+                return createLinkItem(1, '<i class="icon ' + that.options.firstIcon + '"></i>');
             case 'last':
-                return createLinkItem(pager.totalPage, lang.last, true);
+                return createLinkItem(pager.totalPage, lang.last);
             case 'last_icon':
-                return createLinkItem(pager.totalPage, '<i class="icon ' + that.options.lastIcon + '"></i>', true);
+                return createLinkItem(pager.totalPage, '<i class="icon ' + that.options.lastIcon + '"></i>');
             case 'space':
             case '|':
                 return $('<li class="space" />');
@@ -629,15 +788,21 @@
             case 'size_menu':
                 return that.createSizeMenu();
             default:
-                return $('<li/>').html(element);
+                return $('<li/>').html(element.format(pager));
         }
     };
 
     Pager.prototype.createLink = function(page, pager) {
+        if (page === undefined) {
+            page = this.state.page;
+        }
+        if (pager === undefined) {
+            pager = this.state;
+        }
         var linkCreator = this.options.linkCreator;
         if (typeof linkCreator === 'string') {
             return linkCreator.format($.extend({}, pager, {page: page}));
-        } else if ($.isFunction(linkCreator)) {
+        } else if (typeof linkCreator === 'function') {
             return linkCreator(page, pager);
         }
         return '#page=' + page;
@@ -686,6 +851,9 @@
             }
             $lastItem = isItem ? $li : null;
         });
+        if ($lastItem) {
+            $lastItem.addClass('pager-item-right');
+        }
 
         that.$.callComEvent(that, 'onRender', [state]);
         return that;
@@ -698,6 +866,7 @@
         nextIcon: 'icon-double-angle-right',
         firstIcon: 'icon-step-backward',
         lastIcon: 'icon-step-forward',
+        navEllipsisItem: '<i class="icon icon-ellipsis-h"></i>',
         maxNavCount: 10,
         menuDirection: 'dropdown', // or dropup
         pageSizeOptions: [10, 20, 30, 50, 100],
@@ -718,6 +887,7 @@
     };
 
     Pager.NAME = NAME;
+    Pager.LANG = LANG;
 
     $.fn.pager.Constructor = Pager;
 
@@ -725,16 +895,15 @@
     $(function() {
         $('[data-ride="pager"]').pager();
     });
-}(jQuery));
-
+}(jQuery, undefined));
 
 /* ========================================================================
  * Bootstrap: tab.js v3.0.0
  * http://twbs.github.com/bootstrap/javascript.html#tabs
- *  
+ *
  * ZUI: The file has been changed in ZUI. It will not keep update with the
  * Bootsrap version in the future.
- * http://zui.sexy
+ * http://openzui.com
  * ========================================================================
  * Copyright 2012 Twitter, Inc.
  *
@@ -868,14 +1037,13 @@
 
 }(window.jQuery);
 
-
 /* ========================================================================
  * Bootstrap: transition.js v3.2.0
  * http://getbootstrap.com/javascript/#transitions
- *  
+ *
  * ZUI: The file has been changed in ZUI. It will not keep update with the
  * Bootsrap version in the future.
- * http://zui.sexy
+ * http://openzui.com
  * ========================================================================
  * Copyright 2011-2014 Twitter, Inc.
  * Licensed under MIT (https://github.com/twbs/bootstrap/blob/master/LICENSE)
@@ -939,14 +1107,13 @@
 
 }(jQuery);
 
-
 /* ========================================================================
  * Bootstrap: collapse.js v3.0.0
  * http://twbs.github.com/bootstrap/javascript.html#collapse
- * 
+ *
  * ZUI: The file has been changed in ZUI. It will not keep update with the
  * Bootsrap version in the future.
- * http://zui.sexy
+ * http://openzui.com
  * ========================================================================
  * Copyright 2012 Twitter, Inc.
  *
@@ -1027,7 +1194,7 @@
         var scrollSize = $.camelCase(['scroll', dimension].join('-'))
 
         this.$element
-            .one($.support.transition.end, $.proxy(complete, this))
+            .one($.support.transition.end, complete.bind(this))
             .emulateTransitionEnd(350)[dimension](this.$element[0][scrollSize])
     }
 
@@ -1060,7 +1227,7 @@
         if(!$.support.transition) return complete.call(this)
 
         this.$element[dimension](0)
-            .one($.support.transition.end, $.proxy(complete, this))
+            .one($.support.transition.end, complete.bind(this))
             .emulateTransitionEnd(350)
     }
 
@@ -1120,10 +1287,9 @@
 
 }(window.jQuery);
 
-
 /* ========================================================================
  * ZUI: device.js
- * http://zui.sexy
+ * http://openzui.com
  * ========================================================================
  * Copyright (c) 2014-2016 cnezsoft.com; Licensed MIT
  * ======================================================================== */
@@ -1171,33 +1337,30 @@
     resetCssClass();
 }(window, jQuery));
 
-
 /* ========================================================================
  * ZUI: browser.js
- * http://zui.sexy
+ * http://openzui.com
  * ========================================================================
- * Copyright (c) 2014 cnezsoft.com; Licensed MIT
+ * Copyright 2014-2020 cnezsoft.com; Licensed MIT
  * ======================================================================== */
 
 
-(function($) {
+(function ($) {
     'use strict';
 
     var browseHappyTip = {
-        'zh_cn': '您的浏览器版本过低，无法体验所有功能，建议升级或者更换浏览器。 <a href="http://browsehappy.com/" target="_blank" class="alert-link">了解更多...</a>',
-        'zh_tw': '您的瀏覽器版本過低，無法體驗所有功能，建議升級或者更换瀏覽器。<a href="http://browsehappy.com/" target="_blank" class="alert-link">了解更多...</a>',
-        'en': 'Your browser is too old, it has been unable to experience the colorful internet. We strongly recommend that you upgrade a better one. <a href="http://browsehappy.com/" target="_blank" class="alert-link">Learn more...</a>'
+        'zh_cn': '您的浏览器版本过低，无法体验所有功能，建议升级或者更换浏览器。 <a href="https://browsehappy.com/" target="_blank" class="alert-link">了解更多...</a>',
+        'zh_tw': '您的瀏覽器版本過低，無法體驗所有功能，建議升級或者更换瀏覽器。<a href="https://browsehappy.com/" target="_blank" class="alert-link">了解更多...</a>',
+        'en': 'Your browser is too old, it has been unable to experience the colorful internet. We strongly recommend that you upgrade a better one. <a href="https://browsehappy.com/" target="_blank" class="alert-link">Learn more...</a>'
     };
 
     // The browser modal class
-    var Browser = function() {
-        var ie = this.isIE() || this.isIE10() || false;
-        if(ie) {
-            for(var i = 10; i > 5; i--) {
-                if(this.isIE(i)) {
-                    ie = i;
-                    break;
-                }
+    var Browser = function () {
+        var ie = false;
+        for (var i = 11; i > 5; i--) {
+            if (this.isIE(i)) {
+                ie = i;
+                break;
             }
         }
 
@@ -1207,403 +1370,621 @@
     };
 
     // Append CSS class to html tag
-    Browser.prototype.cssHelper = function() {
+    Browser.prototype.cssHelper = function () {
         var ie = this.ie,
             $html = $('html');
         $html.toggleClass('ie', ie)
             .removeClass('ie-6 ie-7 ie-8 ie-9 ie-10');
-        if(ie) {
+        if (ie) {
             $html.addClass('ie-' + ie)
                 .toggleClass('gt-ie-7 gte-ie-8 support-ie', ie >= 8)
                 .toggleClass('lte-ie-7 lt-ie-8 outdated-ie', ie < 8)
                 .toggleClass('gt-ie-8 gte-ie-9', ie >= 9)
                 .toggleClass('lte-ie-8 lt-ie-9', ie < 9)
                 .toggleClass('gt-ie-9 gte-ie-10', ie >= 10)
-                .toggleClass('lte-ie-9 lt-ie-10', ie < 10);
+                .toggleClass('lte-ie-9 lt-ie-10', ie < 10)
+                .toggleClass('gt-ie-10 gte-ie-11', ie >= 11)
+                .toggleClass('lte-ie-10 lt-ie-11', ie < 11);
         }
     };
 
     // Show browse happy tip
-    Browser.prototype.tip = function(showCoontent) {
+    Browser.prototype.tip = function (showContent) {
         var $browseHappy = $('#browseHappyTip');
-        if(!$browseHappy.length) {
+        if (!$browseHappy.length) {
             $browseHappy = $('<div id="browseHappyTip" class="alert alert-dismissable alert-danger-inverse alert-block" style="position: relative; z-index: 99999"><button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button><div class="container"><div class="content text-center"></div></div></div>');
             $browseHappy.prependTo('body');
         }
-
-        $browseHappy.find('.content').html(showCoontent || this.browseHappyTip || browseHappyTip[$.zui.clientLang() || 'zh_cn']);
+        if (!showContent) {
+            showContent = $.zui.getLangData('zui.browser', $.zui.clientLang(), browseHappyTip);
+            if (typeof showContent === 'object') {
+                showContent = showContent.tip;
+            }
+        }
+        $browseHappy.find('.content').html(showContent);
     };
 
     // Detect it is IE, can given a version
-    Browser.prototype.isIE = function(version) {
-        if(version === 10) return this.isIE10();
+    Browser.prototype.isIE = function (version) {
+        if (version === 11) return this.isIE11();
+        if (version === 10) return this.isIE10();
+        if (!version && (this.isIE11() || this.isIE10())) return true;
         var b = document.createElement('b');
         b.innerHTML = '<!--[if IE ' + (version || '') + ']><i></i><![endif]-->';
         return b.getElementsByTagName('i').length === 1;
     };
 
     // Detect ie 10 with hack
-    Browser.prototype.isIE10 = function() {
-        return (/*@cc_on!@*/false);
+    Browser.prototype.isIE10 = function () {
+        return navigator.appVersion.indexOf("MSIE 10") !== -1;
+    };
+
+    // Detect ie 10 with hack
+    Browser.prototype.isIE11 = function () {
+        var userAgentStr = navigator.userAgent;
+        return userAgentStr.indexOf("Trident") !== -1 && userAgentStr.indexOf("rv:11") !== -1;
     };
 
     $.zui({
         browser: new Browser()
     });
 
-    $(function() {
-        if(!$('body').hasClass('disabled-browser-tip')) {
-            if($.zui.browser.ie && $.zui.browser.ie < 8) {
+    $(function () {
+        if (!$('body').hasClass('disabled-browser-tip')) {
+            if ($.zui.browser.ie && $.zui.browser.ie < 8) {
                 $.zui.browser.tip();
             }
         }
     });
 }(jQuery));
 
-
 /* ========================================================================
  * ZUI: date.js
  * Date polyfills
- * http://zui.sexy
+ * http://openzui.com
  * ========================================================================
- * Copyright (c) 2014 cnezsoft.com; Licensed MIT
+ * Copyright 2014-2020 cnezsoft.com; Licensed MIT
  * ======================================================================== */
-
-
-(function() {
+(function(window) {
     'use strict';
 
     /**
      * Ticks of a whole day
      * @type {number}
      */
-    Date.ONEDAY_TICKS = 24 * 3600 * 1000;
+    var ONEDAY_TICKS = 24 * 3600 * 1000;
+
+    /**
+     * Create a Date instance
+     * @param {Date|String|Number} date Date expression
+     * @return {Date}
+     */
+    var createDate = function(date) {
+        if (!(date instanceof Date)) {
+            if (typeof date === 'number' && date < 10000000000) {
+                date *= 1000;
+            }
+            date = new Date(date);
+        }
+        return date;
+    };
+
+    /**
+     * Get timestamp of a Date
+     * @param {Date|String|Number} date Date expression
+     * @return {number}
+     */
+    var getTimestamp = function(date) {
+        return createDate(date).getTime();
+    };
 
     /**
      * Format date to a string
      *
-     * @param  string   format
-     * @return string
+     * @param  {Date|String|Number} Date date expression
+     * @param  {string}             [format='yyyy-MM-dd hh:mm:ss'] Date format string
+     * @return {string}
      */
-    if(!Date.prototype.format) {
-        Date.prototype.format = function(format) {
-            var date = {
-                'M+': this.getMonth() + 1,
-                'd+': this.getDate(),
-                'h+': this.getHours(),
-                'm+': this.getMinutes(),
-                's+': this.getSeconds(),
-                'q+': Math.floor((this.getMonth() + 3) / 3),
-                'S+': this.getMilliseconds()
-            };
-            if(/(y+)/i.test(format)) {
-                format = format.replace(RegExp.$1, (this.getFullYear() + '').substr(4 - RegExp.$1.length));
-            }
-            for(var k in date) {
-                if(new RegExp('(' + k + ')').test(format)) {
-                    format = format.replace(RegExp.$1, RegExp.$1.length == 1 ? date[k] : ('00' + date[k]).substr(('' + date[k]).length));
-                }
-            }
-            return format;
+    var formatDate = function(date, format) {
+        date = createDate(date);
+        if (format === undefined) {
+            format = 'yyyy-MM-dd hh:mm:ss';
+        }
+        var map = {
+            'M+': date.getMonth() + 1,
+            'd+': date.getDate(),
+            'h+': date.getHours(),
+            'm+': date.getMinutes(),
+            's+': date.getSeconds(),
+            'q+': Math.floor((date.getMonth() + 3) / 3),
+            'S+': date.getMilliseconds()
         };
-    }
+        if(/(y+)/i.test(format)) {
+            format = format.replace(RegExp.$1, (date.getFullYear() + '').substr(4 - RegExp.$1.length));
+        }
+        for(var k in map) {
+            if(new RegExp('(' + k + ')').test(format)) {
+                format = format.replace(RegExp.$1, RegExp.$1.length == 1 ? map[k] : ('00' + map[k]).substr(('' + map[k]).length));
+            }
+        }
+        return format;
+    };
 
     /**
      * Add milliseconds to the date
-     * @param {number} value
-     */
-    if(!Date.prototype.addMilliseconds) {
-        Date.prototype.addMilliseconds = function(value) {
-            this.setTime(this.getTime() + value);
-            return this;
-        };
-    }
-
-
-    /**
-     * Add days to the date
-     * @param {number} days
-     */
-    if(!Date.prototype.addDays) {
-        Date.prototype.addDays = function(days) {
-            this.addMilliseconds(days * Date.ONEDAY_TICKS);
-            return this;
-        };
-    }
-
-
-    /**
-     * Clone a new date instane from the date
+     * @param {Date}   Date         date
+     * @param {number} milliseconds milliseconds value
      * @return {Date}
      */
-    if(!Date.prototype.clone) {
-        Date.prototype.clone = function() {
-            var date = new Date();
-            date.setTime(this.getTime());
-            return date;
-        };
-    }
+    var addMilliseconds = function(date, milliseconds) {
+        date.setTime(date.getTime() + milliseconds);
+        return date;
+    };
 
+    /**
+     * Add milliseconds to the date
+     * @param {Date}   date date
+     * @param {number} days days value
+     * @return {Date}
+     */
+    var addDays = function(date, days) {
+        return addMilliseconds(date, days * ONEDAY_TICKS);
+    };
+
+    /**
+     * Clone date to a new instance
+     * @param {Date|String|Number} date date expression
+     */
+    var cloneDate = function(date) {
+        return new Date(createDate(date).getTime());
+    };
 
     /**
      * Judge the year is in a leap year
-     * @param  {integer}  year
-     * @return {Boolean}
+     * @param {number} year
+     * @return {boolean}
      */
-    if(!Date.isLeapYear) {
-        Date.isLeapYear = function(year) {
-            return(((year % 4 === 0) && (year % 100 !== 0)) || (year % 400 === 0));
-        };
-    }
-
-    if(!Date.getDaysInMonth) {
-        /**
-         * Get days number of the date
-         * @param  {integer} year
-         * @param  {integer} month
-         * @return {integer}
-         */
-        Date.getDaysInMonth = function(year, month) {
-            return [31, (Date.isLeapYear(year) ? 29 : 28), 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month];
-        };
-    }
-
+    var isLeapYear = function(year) {
+        return ((year % 4 === 0) && (year % 100 !== 0)) || (year % 400 === 0);
+    };
 
     /**
-     * Judge the date is in a leap year
-     * @return {Boolean}
+     * Get days number of the date
+     * @param  {number} year
+     * @param  {number} month
+     * @return {number}
      */
-    if(!Date.prototype.isLeapYear) {
-        Date.prototype.isLeapYear = function() {
-            return Date.isLeapYear(this.getFullYear());
-        };
-    }
+    var getDaysInMonth = function(year, month) {
+        return [31, (isLeapYear(year) ? 29 : 28), 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month];
+    };
 
+    /**
+     * Get days number of the date
+     * @param {Date}   date date
+     * @return {number}
+     */
+    var getDaysOfThisMonth = function(date) {
+        return getDaysInMonth(date.getFullYear(), date.getMonth());
+    };
 
     /**
      * Clear time part of the date
-     * @return {date}
+     * @param {Date}   date date
+     * @return {Date}
      */
-    if(!Date.prototype.clearTime) {
-        Date.prototype.clearTime = function() {
-            this.setHours(0);
-            this.setMinutes(0);
-            this.setSeconds(0);
-            this.setMilliseconds(0);
-            return this;
-        };
-    }
-
-
-    /**
-     * Get days of this month of the date
-     * @return {integer}
-     */
-    if(!Date.prototype.getDaysInMonth) {
-        Date.prototype.getDaysInMonth = function() {
-            return Date.getDaysInMonth(this.getFullYear(), this.getMonth());
-        };
-    }
-
+    var clearTime = function(date) {
+        date.setHours(0);
+        date.setMinutes(0);
+        date.setSeconds(0);
+        date.setMilliseconds(0);
+        return date;
+    };
 
     /**
      * Add months to the date
-     * @param {date} value
+     * @param {Date}   date date
+     * @param {number} monthsCount
+     * @return {Date}
      */
-    if(!Date.prototype.addMonths) {
-        Date.prototype.addMonths = function(value) {
-            var n = this.getDate();
-            this.setDate(1);
-            this.setMonth(this.getMonth() + value);
-            this.setDate(Math.min(n, this.getDaysInMonth()));
-            return this;
-        };
-    }
-
+    var addMonths = function(date, monthsCount) {
+        var n = date.getDate();
+        date.setDate(1);
+        date.setMonth(date.getMonth() + monthsCount);
+        date.setDate(Math.min(n, getDaysOfThisMonth(date)));
+        return date;
+    };
 
     /**
      * Get last week day of the date
-     * @param  {integer} day
-     * @return {date}
-     */
-    if(!Date.prototype.getLastWeekday) {
-        Date.prototype.getLastWeekday = function(day) {
-            day = day || 1;
-
-            var d = this.clone();
-            while(d.getDay() != day) {
-                d.addDays(-1);
-            }
-            d.clearTime();
-            return d;
-        };
-    }
-
-
-    /**
-     * Judge the date is same day as another date
-     * @param  {date}  date
-     * @return {Boolean}
-     */
-    if(!Date.prototype.isSameDay) {
-        Date.prototype.isSameDay = function(date) {
-            return date.toDateString() === this.toDateString();
-        };
-    }
-
-
-    /**
-     * Judge the date is in same week as another date
-     * @param  {date}  date
-     * @return {Boolean}
-     */
-    if(!Date.prototype.isSameWeek) {
-        Date.prototype.isSameWeek = function(date) {
-            var weekStart = this.getLastWeekday();
-            var weekEnd = weekStart.clone().addDays(7);
-            return date >= weekStart && date < weekEnd;
-        };
-    }
-
-
-    /**
-     * Judge the date is in same year as another date
-     * @param  {date}  date
-     * @return {Boolean}
-     */
-    if(!Date.prototype.isSameYear) {
-        Date.prototype.isSameYear = function(date) {
-            return this.getFullYear() === date.getFullYear();
-        };
-    }
-
-    /**
-     * Create an date instance with string, timestamp or date instance
-     * @param  {Date|String|Number}  date
+     * @param {Date}   date date
+     * @param  {number} [day=1] 1 ~ 7
      * @return {Date}
      */
-    if (!Date.create) {
-        Date.create = function(date) {
-            if (!(date instanceof Date)) {
-                if (typeof date === 'number' && date < 10000000000) {
-                    date *= 1000;
-                }
-                date = new Date(date);
-            }
-            return date;
-        };
+    var getLastWeekday = function(date, day) {
+        day = day || 1;
+
+        var d = new Date(date.getTime());
+        while(d.getDay() != day) {
+            d = addDays(d, -1);
+        }
+        return clearTime(d);
+    };
+
+    /**
+     * Judge the date is same day with another date
+     * @param {Date} date1
+     * @param {Date} date2
+     * @return {boolean}
+     */
+    var isSameDay = function(date1, date2) {
+        return date1.toDateString() === date2.toDateString();
+    };
+
+    /**
+     * Judge the date is in same week with another date
+     * @param {Date} date1
+     * @param {Date} date2
+     * @return {boolean}
+     */
+    var isSameWeek = function(date1, date2) {
+        var weekStart = getLastWeekday(date1);
+        var weekEnd = addDays(cloneDate(weekStart), 7);
+        return date2 >= weekStart && date2 < weekEnd;
+    };
+
+    /**
+     * Judge the date is in same year with another date
+     * @param {Date} date1
+     * @param {Date} date2
+     * @return {boolean}
+     */
+    var isSameYear = function(date1, date2) {
+        return date1.getFullYear() === date2.getFullYear();
+    };
+
+    var exports = {
+        formatDate: formatDate,
+        createDate: createDate,
+        date: {
+            ONEDAY_TICKS: ONEDAY_TICKS,
+            create: createDate,
+            getTimestamp: getTimestamp,
+            format: formatDate,
+            addMilliseconds: addMilliseconds,
+            addDays: addDays,
+            cloneDate: cloneDate,
+            isLeapYear: isLeapYear,
+            getDaysInMonth: getDaysInMonth,
+            getDaysOfThisMonth: getDaysOfThisMonth,
+            clearTime: clearTime,
+            addMonths: addMonths,
+            getLastWeekday: getLastWeekday,
+            isSameDay: isSameDay,
+            isSameWeek: isSameWeek,
+            isSameYear: isSameYear,
+        }
+    };
+
+    if (window.$ && window.$.zui) {
+        $.zui(exports);
+    } else {
+        window.dateHelper = exports.date;
     }
 
-    if (!Date.timestamp) {
-        Date.timestamp = function(date) {
-            if (typeof date === 'number') {
-                if (date < 10000000000) {
-                    date *= 1000;
-                }
-            } else {
-                date = Date.create(date).getTime();
-            }
-            return date;
-        };
-    }
-}());
+    if (!window.noDatePrototypeHelper) {
+        /**
+         * Ticks of a whole day
+         * @type {number}
+         */
+        Date.ONEDAY_TICKS = ONEDAY_TICKS;
 
+        /**
+         * Format date to a string
+         *
+         * @param  string   format
+         * @return string
+         */
+        if(!Date.prototype.format) {
+            Date.prototype.format = function(format) {
+                return formatDate(this, format);
+            };
+        }
+
+        /**
+         * Add milliseconds to the date
+         * @param {number} value
+         */
+        if(!Date.prototype.addMilliseconds) {
+            Date.prototype.addMilliseconds = function(value) {
+                return addMilliseconds(this, value);
+            };
+        }
+
+        /**
+         * Add days to the date
+         * @param {number} days
+         */
+        if(!Date.prototype.addDays) {
+            Date.prototype.addDays = function(days) {
+                return addDays(this, days);
+            };
+        }
+
+        /**
+         * Clone a new date instane from the date
+         * @return {Date}
+         */
+        if(!Date.prototype.clone) {
+            Date.prototype.clone = function() {
+                return cloneDate(this);
+            };
+        }
+
+        /**
+         * Judge the year is in a leap year
+         * @param  {integer}  year
+         * @return {Boolean}
+         */
+        if(!Date.isLeapYear) {
+            Date.isLeapYear = function(year) {
+                return isLeapYear(year);
+            };
+        }
+
+        if(!Date.getDaysInMonth) {
+            /**
+             * Get days number of the date
+             * @param  {integer} year
+             * @param  {integer} month
+             * @return {integer}
+             */
+            Date.getDaysInMonth = function(year, month) {
+                return getDaysInMonth(year, month);
+            };
+        }
+
+
+        /**
+         * Judge the date is in a leap year
+         * @return {Boolean}
+         */
+        if(!Date.prototype.isLeapYear) {
+            Date.prototype.isLeapYear = function() {
+                return isLeapYear(this.getFullYear());
+            };
+        }
+
+
+        /**
+         * Clear time part of the date
+         * @return {date}
+         */
+        if(!Date.prototype.clearTime) {
+            Date.prototype.clearTime = function() {
+                return clearTime(this);
+            };
+        }
+
+
+        /**
+         * Get days of this month of the date
+         * @return {integer}
+         */
+        if(!Date.prototype.getDaysInMonth) {
+            Date.prototype.getDaysInMonth = function() {
+                return getDaysOfThisMonth(this);
+            };
+        }
+
+
+        /**
+         * Add months to the date
+         * @param {number} monthsCount
+         */
+        if(!Date.prototype.addMonths) {
+            Date.prototype.addMonths = function(monthsCount) {
+                return addMonths(this, monthsCount);
+            };
+        }
+
+
+        /**
+         * Get last week day of the date
+         * @param  {integer} day
+         * @return {date}
+         */
+        if(!Date.prototype.getLastWeekday) {
+            Date.prototype.getLastWeekday = function(day) {
+                return getLastWeekday(this, day);
+            };
+        }
+
+
+        /**
+         * Judge the date is same day as another date
+         * @param  {Date}  date
+         * @return {Boolean}
+         */
+        if(!Date.prototype.isSameDay) {
+            Date.prototype.isSameDay = function(date) {
+                return isSameDay(date, this);
+            };
+        }
+
+
+        /**
+         * Judge the date is in same week as another date
+         * @param  {Date}  date
+         * @return {Boolean}
+         */
+        if(!Date.prototype.isSameWeek) {
+            Date.prototype.isSameWeek = function(date) {
+                return isSameWeek(date, this);
+            };
+        }
+
+
+        /**
+         * Judge the date is in same year as another date
+         * @param  {Date}  date
+         * @return {Boolean}
+         */
+        if(!Date.prototype.isSameYear) {
+            Date.prototype.isSameYear = function(date) {
+                return isSameYear(this, date);
+            };
+        }
+
+        /**
+         * Create an date instance with string, timestamp or date instance
+         * @param  {Date|String|Number}  date
+         * @return {Date}
+         */
+        if (!Date.create) {
+            Date.create = function(date) {
+                return createDate(date);
+            };
+        }
+
+        if (!Date.timestamp) {
+            Date.timestamp = function(date) {
+                return getTimestamp(date);
+            };
+        }
+    }
+}(window));
 
 /* ========================================================================
  * ZUI: string.js
  * String Polyfill.
- * http://zui.sexy
+ * http://openzui.com
  * ========================================================================
  * Copyright (c) 2014-2016 cnezsoft.com; Licensed MIT
  * ======================================================================== */
-
 
 (function() {
     'use strict';
 
     /**
      * Format string with argument list or object
+     * @param  {String}             str
      * @param  {object | arguments} args
      * @return {String}
      */
-    if(!String.prototype.format) {
-        String.prototype.format = function(args) {
-            var result = this;
-            if(arguments.length > 0) {
-                var reg;
-                if(arguments.length <= 2 && typeof(args) == 'object') {
-                    for(var key in args) {
-                        if(args[key] !== undefined) {
-                            reg = new RegExp('(' + (arguments[1] ? arguments[1].replace('0', key) : '{' + key + '}') + ')', 'g');
-                            result = result.replace(reg, args[key]);
-                        }
+    var formatString = function(str, args) {
+        if(arguments.length > 1) {
+            var reg;
+            if(arguments.length == 2 && typeof(args) == "object") {
+                for(var key in args) {
+                    if(args[key] !== undefined) {
+                        reg = new RegExp("({" + key + "})", "g");
+                        str = str.replace(reg, args[key]);
                     }
-                } else {
-                    for(var i = 0; i < arguments.length; i++) {
-                        if(arguments[i] !== undefined) {
-                            reg = new RegExp('({[' + i + ']})', 'g');
-                            result = result.replace(reg, arguments[i]);
-                        }
+                }
+            } else {
+                for(var i = 1; i < arguments.length; i++) {
+                    if(arguments[i] !== undefined) {
+                        reg = new RegExp("({[" + (i - 1) + "]})", "g");
+                        str = str.replace(reg, arguments[i]);
                     }
                 }
             }
-            return result;
-        };
-    }
+        }
+        return str;
+    };
 
     /**
      * Judge the string is a integer number
      *
+     * @param {String} str
      * @access public
-     * @return bool
+     * @return {Boolean}
      */
-    if(!String.prototype.isNum) {
-        String.prototype.isNum = function(s) {
-            if(s !== null) {
-                var r, re;
-                re = /\d*/i;
-                r = s.match(re);
-                return(r == s) ? true : false;
-            }
-            return false;
-        };
+    var isNum = function(str) {
+        if(str !== null) {
+            var r, re;
+            re = /\d*/i;
+            r = str.match(re);
+            return(r == str) ? true : false;
+        }
+        return false;
+    };
+
+    var exports = {
+        formatString: formatString,
+        string: {
+            format: formatString,
+            isNum: isNum,
+        }
+    };
+
+    if (window.$ && window.$.zui) {
+        $.zui(exports);
+    } else {
+        window.stringHelper = exports.string;
     }
 
-    if(!String.prototype.endsWith) {
-        String.prototype.endsWith = function(searchString, position) {
-            var subjectString = this.toString();
-            if(position === undefined || position > subjectString.length) {
-                position = subjectString.length;
-            }
-            position -= searchString.length;
-            var lastIndex = subjectString.indexOf(searchString, position);
-            return lastIndex !== -1 && lastIndex === position;
-        };
-    }
+    if (!window.noStringPrototypeHelper) {
+        /**
+         * Format string with argument list or object
+         * @param  {object | arguments} args
+         * @return {String}
+         */
+        if(!String.prototype.format) {
+            String.prototype.format = function() {
+                var args = [].slice.call(arguments);
+                args.unshift(this);
+                return formatString.apply(this, args);
+            };
+        }
 
-    if(!String.prototype.startsWith) {
-        String.prototype.startsWith = function(searchString, position) {
-            position = position || 0;
-            return this.lastIndexOf(searchString, position) === position;
-        };
-    }
+        /**
+         * Judge the string is a integer number
+         *
+         * @access public
+         * @return bool
+         */
+        if(!String.prototype.isNum) {
+            String.prototype.isNum = function() {
+                return isNum(this);
+            };
+        }
 
-    if(!String.prototype.includes) {
-        String.prototype.includes = function() {
-            return String.prototype.indexOf.apply(this, arguments) !== -1;
-        };
-    }
+        // https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Global_Objects/String/startsWith
+        if (!String.prototype.endsWith) {
+            String.prototype.endsWith = function(search, this_len) {
+                if (this_len === undefined || this_len > this.length) {
+                    this_len = this.length;
+                }
+                return this.substring(this_len - search.length, this_len) === search;
+            };
+        }
 
+        // https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Global_Objects/String/startsWith
+        if (!String.prototype.startsWith) {
+            Object.defineProperty(String.prototype, 'startsWith', {
+                value: function(search, pos) {
+                    pos = !pos || pos < 0 ? 0 : +pos;
+                    return this.substring(pos, pos + search.length) === search;
+                }
+            });
+        }
+
+        if(!String.prototype.includes) {
+            String.prototype.includes = function() {
+                return String.prototype.indexOf.apply(this, arguments) !== -1;
+            };
+        }
+    }
 })();
-
 
 /* ========================================================================
  * Resize: resize.js [Version: 1.1]
  * http://benalman.com/projects/jquery-resize-plugin/
- *  
+ *
  * ZUI: The file has been changed in ZUI. It will not keep update with the
  * official version in the future.
- * http://zui.sexy
+ * http://openzui.com
  * ========================================================================
  * opyright (c) 2010 "Cowboy" Ben Alman
  * Dual licensed under the MIT and GPL licenses.
@@ -1823,7 +2204,7 @@
 
             // This may seem a little complicated, but it normalizes the special event
             // .add method between jQuery 1.4/1.4.1 and 1.4.2+
-            if($.isFunction(handleObj)) {
+            if(typeof handleObj === 'function') {
                 // 1.4, 1.4.1
                 old_handler = handleObj;
                 return new_handler;
@@ -1865,14 +2246,13 @@
 
 })(jQuery, this);
 
-
 /* ========================================================================
  * Bootstrap: scrollspy.js v3.0.3
  * http://getbootstrap.com/javascript/#scrollspy
- *  
+ *
  * ZUI: The file has been changed in ZUI. It will not keep update with the
  * Bootsrap version in the future.
- * http://zui.sexy
+ * http://openzui.com
  * ========================================================================
  * Copyright 2011-2014 Twitter, Inc.
  * Licensed under MIT (https://github.com/twbs/bootstrap/blob/master/LICENSE)
@@ -1889,7 +2269,7 @@
 
     function ScrollSpy(element, options) {
         var href
-        var process = $.proxy(this.process, this)
+        var process = this.process.bind(this)
 
         this.$element = $(element).is('body') ? $(window) : $(element)
         this.$body = $('body')
@@ -2023,10 +2403,9 @@
 
 }(jQuery);
 
-
 /* ========================================================================
  * ZUI: storeb.js
- * http://zui.sexy
+ * http://openzui.com
  * ========================================================================
  * Copyright (c) 2014-2016 cnezsoft.com; Licensed MIT
  * ======================================================================== */
@@ -2042,7 +2421,7 @@
 
     /* The Store object */
     var Store = function() {
-        this.slience = true;
+        this.silence = true;
         try {
             if((lsName in window) && window[lsName] && window[lsName].setItem) {
                 this.enable = true;
@@ -2140,7 +2519,7 @@
     /* Check enable status */
     Store.prototype.check = function() {
         if(!this.enable) {
-            if(!this.slience) throw new Error('Browser not support localStorage or enable status been set true.');
+            if(!this.silence) throw new Error('Browser not support localStorage or enable status been set true.');
         }
         return this.enable;
     };
@@ -2153,18 +2532,18 @@
         return 0;
     };
 
-    /* Remove item with browser localstorage native method */
+    /* Remove item with browser localStorage native method */
     Store.prototype.removeItem = function(key) {
         storage.removeItem(key);
         return this;
     };
 
-    /* Remove item with browser localstorage native method, same as removeItem */
+    /* Remove item with browser localStorage native method, same as removeItem */
     Store.prototype.remove = function(key) {
         return this.removeItem(key);
     };
 
-    /* Get item value with browser localstorage native method, and without deserialize */
+    /* Get item value with browser localStorage native method, and without deserialize */
     Store.prototype.getItem = function(key) {
         return storage.getItem(key);
     };
@@ -2185,7 +2564,7 @@
         return storage.key(index);
     };
 
-    /* Set item value with browser localstorage native method, and without serialize filter */
+    /* Set item value with browser localStorage native method, and without serialize filter */
     Store.prototype.setItem = function(key, val) {
         storage.setItem(key, val);
         return this;
@@ -2198,7 +2577,7 @@
         return this;
     };
 
-    /* Clear all items with browser localstorage native method */
+    /* Clear all items with browser localStorage native method */
     Store.prototype.clear = function() {
         storage.clear();
         return this;
@@ -2245,10 +2624,9 @@
     });
 }(window, jQuery));
 
-
 /* ========================================================================
  * ZUI: searchbox.js
- * http://zui.sexy
+ * http://openzui.com
  * ========================================================================
  * Copyright (c) 2014-2016 cnezsoft.com; Licensed MIT
  * ======================================================================== */
@@ -2289,7 +2667,6 @@
             };
 
             that.$input = $input = $input.first();
-            that.lastValue = that.getSearch();
 
             $input.on(options.listenEvent, function(params) {
                 that.changeTimer = setTimeout(function() {
@@ -2303,7 +2680,7 @@
                 that.$.callComEvent(that, 'onBlur', [e]);
             }).on('keydown', function(e) {
                 var handled = 0;
-                var keyCode = e.witch;
+                var keyCode = e.which;
                 if (keyCode === 27 && options.escToClear) { // esc
                     this.setSearch('', true);
                     handleChange();
@@ -2324,6 +2701,7 @@
             that.$.on('click', '.search-clear-btn', function(e) {
                 that.setSearch('', true);
                 handleChange();
+                that.focus();
                 e.preventDefault();
             });
 
@@ -2386,10 +2764,9 @@
     $.fn.searchBox.Constructor = SearchBox;
 }(jQuery));
 
-
 /* ========================================================================
  * ZUI: draggable.js
- * http://zui.sexy
+ * http://openzui.com
  * ========================================================================
  * Copyright (c) 2014-2016 cnezsoft.com; Licensed MIT
  * ======================================================================== */
@@ -2432,7 +2809,7 @@
             selector       = setting.selector,
             handle         = setting.handle,
             $ele           = $root,
-            isMoveFunc     = $.isFunction(setting.move),
+            isMoveFunc     = typeof setting.move === 'function',
             startPos,
             cPos,
             startOffset,
@@ -2591,10 +2968,9 @@
     $.fn.draggable.Constructor = Draggable;
 }(jQuery, document));
 
-
 /* ========================================================================
  * ZUI: droppable.js
- * http://zui.sexy
+ * http://openzui.com
  * ========================================================================
  * Copyright (c) 2014-2016 cnezsoft.com; Licensed MIT
  * ======================================================================== */
@@ -2614,6 +2990,7 @@
         deviation: 5,
         sensorOffsetX: 0,
         sensorOffsetY: 0,
+        dropToClass: 'drop-to',
          // mouseButton: -1 // 0, 1, 2, -1, all, left,  right, middle
     };
     var idIncrementer = 0;
@@ -2647,6 +3024,7 @@
             flex           = setting.flex,
             container      = setting.container,
             canMoveHere    = setting.canMoveHere,
+            dropToClass    = setting.dropToClass,
             $ele           = $root,
             isMouseDown    = false,
             $container     = container ? $(setting.container).first() : (selector ? $root : $('body')),
@@ -2689,7 +3067,9 @@
 
                 that.trigger('start', {
                     event:   event,
-                    element: $ele
+                    element: $ele,
+                    shadowElement: $shadow,
+                    targets: $targets
                 });
             }
 
@@ -2708,7 +3088,7 @@
                 isIn = false;
 
             if(!flex) {
-                $targets.removeClass('drop-to');
+                $targets.removeClass(dropToClass);
             }
 
             var $newTarget = null;
@@ -2721,7 +3101,7 @@
                     tY   = tPos.top + setting.sensorOffsetY;
 
                 if(mouseOffset.left > tX && mouseOffset.top > tY && mouseOffset.left < (tX + tW) && mouseOffset.top < (tY + tH)) {
-                    if($newTarget) $newTarget.removeClass('drop-to');
+                    if($newTarget) $newTarget.removeClass(dropToClass);
                     $newTarget = t;
                     if(!setting.nested) return false;
                 }
@@ -2734,9 +3114,9 @@
                 if($target === null || ($target.data('id') !== id && (!isSelf))) isNew = true;
                 $target = $newTarget;
                 if(flex) {
-                    $targets.removeClass('drop-to');
+                    $targets.removeClass(dropToClass);
                 }
-                $target.addClass('drop-to');
+                $target.addClass(dropToClass);
             }
 
 
@@ -2827,7 +3207,7 @@
                 that.trigger('drop', eventOptions);
             }
 
-            $targets.removeClass('drop-to');
+            $targets.removeClass(dropToClass);
             $ele.removeClass('dragging').removeClass('drag-from');
             $shadow.remove();
             $shadow = null;
@@ -2861,7 +3241,7 @@
             }
 
             isMouseDown = true;
-            $targets         = $.isFunction(setting.target) ? setting.target($root) : $container.find(setting.target),
+            $targets         = typeof setting.target === 'function' ? setting.target($ele, $root) : $container.find(setting.target),
             $target          = null,
             $shadow          = null,
             isIn             = false,
@@ -2869,6 +3249,8 @@
             oldCssPosition   = null,
             startOffset      = $ele.offset(),
             containerOffset  = $container.offset();
+            containerOffset.top = containerOffset.top - $container.scrollTop();
+            containerOffset.left = containerOffset.left - $container.scrollLeft();
             startMouseOffset = {left: event.pageX, top: event.pageY};
             lastMouseOffset  = $.extend({}, startMouseOffset);
             clickOffset      = {
@@ -2882,6 +3264,9 @@
                 $(document).on(mouseDownEvent, mouseUp);
             }, 10);
             event.preventDefault();
+            if(setting.stopPropagation) {
+                event.stopPropagation();
+            }
         };
 
         if(handle) {
@@ -2926,7 +3311,7 @@
  *
  * ZUI: The file has been changed in ZUI. It will not keep update with the
  * Bootsrap version in the future.
- * http://zui.sexy
+ * http://openzui.com
  * ========================================================================
  * Copyright 2011-2014 Twitter, Inc.
  * Licensed under MIT (https://github.com/twbs/bootstrap/blob/master/LICENSE)
@@ -2938,9 +3323,10 @@
  *    key down
  * 4. get moveable options value from '.modal-moveable' on '.modal-dialog'
  * 5. add setMoveable method to make modal dialog moveable
+ * 6. add options.onSetScrollbar
  * ======================================================================== */
 
-+ function($) {
++ function($, undefined) {
     'use strict';
 
     // MODAL CLASS DEFINITION
@@ -2967,6 +3353,14 @@
                     that.$element.trigger('loaded.' + zuiname)
                 })
         }
+
+        if (options.scrollInside) {
+            $(window).on('resize.' + zuiname, function() {
+                if (that.isShown) {
+                    that.adjustPosition(undefined, 100);
+                }
+            });
+        }
     }
 
     Modal.VERSION = '3.2.0'
@@ -2980,7 +3374,9 @@
         show: true,
         // rememberPos: false,
         // moveable: false,
-        position: 'fit' // 'center' or '40px' or '10%'
+        position: 'fit', // 'center' or '40px' or '10%',
+        // scrollInside: false,
+        // headerHeight: 'auto',
     };
 
     var setDialogPos = function($dialog, pos) {
@@ -2994,16 +3390,62 @@
         return this.isShown ? this.hide() : this.show(_relatedTarget, position)
     }
 
-    Modal.prototype.ajustPosition = function(position) {
+    Modal.prototype.adjustPosition = function(position, delay) {
         var that = this;
-        var options = that.options;
-        if(typeof position === 'undefined') position = options.position;
-        if(typeof position === 'undefined') return;
-        var $dialog = that.$element.find('.modal-dialog');
-        // if($dialog.hasClass('modal-dragged')) return;
+        clearTimeout(that.reposTask);
+        if (delay) {
+            that.reposTask = setTimeout(that.adjustPosition.bind(that, position, 0), delay);
+            return;
+        }
 
-        var half = Math.max(0, ($(window).height() - $dialog.outerHeight()) / 2);
-        var topPos = position == 'fit' ? (half * 2 / 3) : (position == 'center' ? half : position);
+        var options = that.options;
+        if(position === undefined) position = options.position;
+        if(position === undefined || position === null) return;
+        if (typeof position === 'function') {
+            position = position(that);
+        }
+        var $dialog = that.$element.find('.modal-dialog');
+        var winHeight = $(window).height();
+
+        var bodyCss = {maxHeight: 'initial', overflow: 'visible'};
+        var $body = $dialog.find('.modal-body').css(bodyCss);
+        if (options.scrollInside && $body.length) {
+            var headerHeight = options.headerHeight;
+            var footerHeight = options.footerHeight;
+            var $header = $dialog.find('.modal-header');
+            var $footer = $dialog.find('.modal-footer');
+            if (typeof headerHeight !== 'number') {
+                if ($header.length) {
+                    headerHeight = $header.outerHeight();
+                } else if (typeof headerHeight === 'function') {
+                    headerHeight = headerHeight($header);
+                } else {
+                    headerHeight = 0;
+                }
+            }
+            if (typeof footerHeight !== 'number') {
+                if ($footer.length) {
+                    footerHeight = $footer.outerHeight();
+                } else if (typeof footerHeight === 'function') {
+                    footerHeight = footerHeight($footer);
+                } else {
+                    footerHeight = 0;
+                }
+            }
+            bodyCss.maxHeight = winHeight - headerHeight - footerHeight;
+            bodyCss.overflow = $body[0].scrollHeight > bodyCss.maxHeight ? 'auto' : 'visible';
+            $body.css(bodyCss);
+        }
+
+        var half = Math.max(0, (winHeight - $dialog.outerHeight()) / 2);
+        if (position === 'fit') {
+            position = {top: half > 50 ? Math.floor(half * 2 / 3) : half};
+        } else if (position === 'center') {
+            position = {top: half};
+        } else if (!$.isPlainObject(position)) {
+            position = {top: position};
+        }
+
         if($dialog.hasClass('modal-moveable')) {
             var pos = null;
             var rememberPos = options.rememberPos;
@@ -3014,23 +3456,18 @@
                     pos = $.zui.store.pageGet(zuiname + '.rememberPos.' + rememberPos);
                 }
             }
-            if(!pos) {
-                pos = {
-                    left: Math.max(0, ($(window).width() - $dialog.outerWidth()) / 2),
-                    top: topPos
-                };
-            }
+            position = $.extend(position, {left: Math.max(0, ($(window).width() - $dialog.outerWidth()) / 2)}, pos);
             if (options.moveable === 'inside') {
-                setDialogPos($dialog, pos);
+                setDialogPos($dialog, position);
             } else {
-                $dialog.css(pos);
+                $dialog.css(position);
             }
         } else {
-            $dialog.css('margin-top', topPos);
+            $dialog.css(position);
         }
     }
 
-    Modal.prototype.setMoveale = function() {
+    Modal.prototype.setMoveable = function() {
         if(!$.fn.draggable) console.error('Moveable modal requires draggable.js.');
         var that = this;
         var options = that.options;
@@ -3042,7 +3479,10 @@
                 container: that.$element,
                 handle: '.modal-header',
                 before: function() {
-                    $dialog.css('margin-top', '').addClass('modal-dragged');
+                    var marginTop = $dialog.css('margin-top');
+                    if (marginTop && marginTop !== '0px') {
+                        $dialog.css('top', marginTop).css('margin-top', '').addClass('modal-dragged');
+                    }
                 },
                 finish: function(e) {
                     var rememberPos = options.rememberPos;
@@ -3068,19 +3508,25 @@
 
         that.$element.trigger(e)
 
+        that.$element.toggleClass('modal-scroll-inside', !!that.options.scrollInside);
+
         if(that.isShown || e.isDefaultPrevented()) return
 
         that.isShown = true
 
-        if(that.options.moveable) that.setMoveale();
+        if(that.options.moveable) that.setMoveable();
 
-        that.checkScrollbar()
-        that.$body.addClass('modal-open')
+        if (that.options.backdrop !== false) {
+            that.setScrollbar();
+            that.$body.addClass('modal-open')
+        }
 
-        that.setScrollbar()
         that.escape()
 
-        that.$element.on('click.dismiss.' + zuiname, '[data-dismiss="modal"]', $.proxy(that.hide, that))
+        that.$element.on('click.dismiss.' + zuiname, '[data-dismiss="modal"]',function(e) {
+            that.hide();
+            e.stopPropagation();
+        })
 
         that.backdrop(function() {
             var transition = $.support.transition && that.$element.hasClass('fade')
@@ -3101,7 +3547,7 @@
                 .addClass('in')
                 .attr('aria-hidden', false)
 
-            that.ajustPosition(position);
+            that.adjustPosition(position);
 
             that.enforceFocus()
 
@@ -3120,55 +3566,59 @@
     }
 
     Modal.prototype.hide = function(e) {
-        if(e) e.preventDefault()
+        if(e && e.preventDefault) e.preventDefault()
+
+        var that = this;
 
         e = $.Event('hide.' + zuiname)
 
-        this.$element.trigger(e)
+        that.$element.trigger(e)
 
-        if(!this.isShown || e.isDefaultPrevented()) return
+        if(!that.isShown || e.isDefaultPrevented()) return
 
-        this.isShown = false
+        that.isShown = false
 
-        this.$body.removeClass('modal-open')
+        if (that.options.backdrop !== false) {
+            that.$body.removeClass('modal-open')
+            that.resetScrollbar()
+        }
 
-        this.resetScrollbar()
-        this.escape()
+        that.escape()
 
         $(document).off('focusin.' + zuiname)
 
-        this.$element
+        that.$element
             .removeClass('in')
             .attr('aria-hidden', true)
             .off('click.dismiss.' + zuiname)
 
-        $.support.transition && this.$element.hasClass('fade') ?
-            this.$element
-            .one('bsTransitionEnd', $.proxy(this.hideModal, this))
+        $.support.transition && that.$element.hasClass('fade') ?
+            that.$element
+            .one('bsTransitionEnd', that.hideModal.bind(that))
             .emulateTransitionEnd(Modal.TRANSITION_DURATION) :
-            this.hideModal()
+            that.hideModal()
     }
 
     Modal.prototype.enforceFocus = function() {
         $(document)
             .off('focusin.' + zuiname) // guard against infinite focus loop
-            .on('focusin.' + zuiname, $.proxy(function(e) {
+            .on('focusin.' + zuiname, (function(e) {
                 if(this.$element[0] !== e.target && !this.$element.has(e.target).length) {
                     this.$element.trigger('focus')
                 }
-            }, this))
+            }).bind(this))
     }
 
     Modal.prototype.escape = function() {
         if(this.isShown && this.options.keyboard) {
-            $(document).on('keydown.dismiss.' + zuiname, $.proxy(function(e) {
+            $(document).on('keydown.dismiss.' + zuiname, (function(e) {
                 if(e.which == 27) {
                     var et = $.Event('escaping.' + zuiname)
                     var result = this.$element.triggerHandler(et, 'esc')
                     if(result != undefined && (!result)) return
                     this.hide()
                 }
-            }, this))
+            }).bind(this))
         } else if(!this.isShown) {
             $(document).off('keydown.dismiss.' + zuiname)
         }
@@ -3197,10 +3647,10 @@
             this.$backdrop = $('<div class="modal-backdrop ' + animate + '" />')
                 .appendTo(this.$body)
 
-            this.$element.on('mousedown.dismiss.' + zuiname, $.proxy(function(e) {
+            this.$element.on('mousedown.dismiss.' + zuiname, (function(e) {
                 if(e.target !== e.currentTarget) return
                 this.options.backdrop == 'static' ? this.$element[0].focus.call(this.$element[0]) : this.hide.call(this)
-            }, this))
+            }).bind(this))
 
             if(doAnimate) this.$backdrop[0].offsetWidth // force reflow
 
@@ -3232,18 +3682,19 @@
         }
     }
 
-    Modal.prototype.checkScrollbar = function() {
-        if(document.body.clientWidth >= window.innerWidth) return
-        this.scrollbarWidth = this.scrollbarWidth || this.measureScrollbar()
-    }
-
     Modal.prototype.setScrollbar = function() {
-        var bodyPad = parseInt((this.$body.css('padding-right') || 0), 10)
-        if(this.scrollbarWidth) this.$body.css('padding-right', bodyPad + this.scrollbarWidth)
+        if($.zui.fixBodyScrollbar()) {
+            if (this.options.onSetScrollbar) {
+                this.options.onSetScrollbar();
+            }
+        }
     }
 
     Modal.prototype.resetScrollbar = function() {
-        this.$body.css('padding-right', '')
+        $.zui.resetBodyScrollbar();
+        if (this.options.onSetScrollbar) {
+            this.options.onSetScrollbar('');
+        }
     }
 
     Modal.prototype.measureScrollbar = function() { // thx walsh
@@ -3316,18 +3767,17 @@
         Plugin.call($target, option, this, $this.data('position'))
     })
 
-}(jQuery);
-
+}(jQuery, undefined);
 
 /* ========================================================================
  * ZUI: modal.trigger.js [1.2.0+]
- * http://zui.sexy
+ * http://openzui.com
  * ========================================================================
  * Copyright (c) 2014-2016 cnezsoft.com; Licensed MIT
  * ======================================================================== */
 
 
-(function($, window) {
+(function($, window, undefined) {
     'use strict';
 
     if(!$.fn.modal) throw new Error('Modal trigger requires modal.js');
@@ -3345,6 +3795,9 @@
         this.$trigger = $trigger;
         this.options = options;
         this.id = $.zui.uuid();
+        if (options.show) {
+            this.show();
+        }
     };
 
     ModalTrigger.DEFAULTS = {
@@ -3366,11 +3819,14 @@
         backdrop: true,
         keyboard: true,
         waittime: 0,
-        loadingIcon: 'icon-spinner-indicator'
+        loadingIcon: 'icon-spinner-indicator',
+        scrollInside: false,
+        // handleLinkInIframe: false,
+        // iframeStyle: ''
+        // headerHeight: 'auto',
     };
 
-    ModalTrigger.prototype.init = function(options) {
-        var that = this;
+    ModalTrigger.prototype.initOptions = function(options) {
         if(options.url) {
             if(!options.type || (options.type != STR_AJAX && options.type != 'iframe')) {
                 options.type = STR_AJAX;
@@ -3392,12 +3848,16 @@
 
                 if($doms && $doms.length) {
                     options.custom = $doms;
-                } else if($.isFunction(window[options.custom])) {
+                } else if(typeof window[options.custom] === 'function') {
                     options.custom = window[options.custom];
                 }
             }
         }
+        return options;
+    };
 
+    ModalTrigger.prototype.init = function(options) {
+        var that = this;
         var $modal = $('#' + options.name);
         if($modal.length) {
             if(!that.isShown) $modal.off(ZUI_MODAL);
@@ -3405,13 +3865,24 @@
         }
         $modal = $('<div id="' + options.name + '" class="modal modal-trigger ' + (options.className || '') + '">' + (typeof options.loadingIcon === 'string' && options.loadingIcon.indexOf('icon-') === 0 ? ('<div class="icon icon-spin loader ' + options.loadingIcon + '"></div>') : options.loadingIcon) + '<div class="modal-dialog"><div class="modal-content"><div class="modal-header"><button class="close" data-dismiss="modal">×</button><h4 class="modal-title"><i class="modal-icon"></i> <span class="modal-title-name"></span></h4></div><div class="modal-body"></div></div></div></div>').appendTo('body').data(NAME, that);
 
-        var bindEvent = function(optonName, eventName) {
-            var handleFunc = options[optonName];
-            if($.isFunction(handleFunc)) $modal.on(eventName + ZUI_MODAL, handleFunc);
+        var bindEvent = function(optonName, eventName, handleFunc) {
+            handleFunc = handleFunc || options[optonName];
+            if(typeof handleFunc === 'function') $modal.on(eventName + ZUI_MODAL, handleFunc);
         };
         bindEvent('onShow', 'show');
         bindEvent('shown',  'shown');
-        bindEvent('onHide', 'hide');
+        bindEvent('onHide', 'hide', function(e) {
+            if (options.type === 'iframe' && that.$iframeBody) {
+                var result = that.$iframeBody.triggerHandler('modalhide' + ZUI_MODAL, [that]);
+                if (result === false) {
+                    e.preventDefault();
+                }
+            }
+            var handleFunc = options.onHide;
+            if (handleFunc) {
+                return handleFunc(e);
+            }
+        });
         bindEvent('hidden', 'hidden');
         bindEvent('loaded', 'loaded');
 
@@ -3428,19 +3899,28 @@
     };
 
     ModalTrigger.prototype.show = function(option) {
-        var options = $.extend({}, this.options, {url: this.$trigger ? (this.$trigger.attr('href') || this.$trigger.attr('data-url') || this.$trigger.data('url')) : this.options.url}, option);
-        this.init(options);
-        var that = this,
-            $modal = this.$modal,
-            $dialog = this.$dialog,
-            custom = options.custom;
-        var $body = $dialog.find('.modal-body').css('padding', ''),
+        var that = this;
+        var options = $.extend({}, ModalTrigger.DEFAULTS, that.options, {
+            url: that.$trigger ? (that.$trigger.attr('href') || that.$trigger.attr('data-url') || that.$trigger.data('url')) : that.options.url
+        }, option);
+        var isShown = that.isShown;
+
+        options = that.initOptions(options);
+        if (!isShown) {
+            that.init(options);
+        }
+
+        var $modal = that.$modal;
+        var $dialog = $modal.find('.modal-dialog');
+        var custom = options.custom;
+        var $body = $dialog.find('.modal-body').css('padding', '').toggleClass('load-indicator loading', !!isShown),
             $header = $dialog.find('.modal-header'),
             $content = $dialog.find('.modal-content');
 
         $modal.toggleClass('fade', options.fade)
             .addClass(options.className)
-            .toggleClass('modal-loading', !this.isShown);
+            .toggleClass('modal-loading', !isShown)
+            .toggleClass('modal-scroll-inside', !!options.scrollInside);
 
         $dialog.toggleClass('modal-md', options.size === 'md')
             .toggleClass('modal-sm', options.size === 'sm')
@@ -3458,7 +3938,7 @@
         var resizeDialog = function() {
             clearTimeout(this.resizeTask);
             this.resizeTask = setTimeout(function() {
-                that.ajustPosition();
+                that.adjustPosition(options.position);
             }, 100);
         };
 
@@ -3473,11 +3953,16 @@
                     $dialog.css('height', options.height);
                     if(options.type === 'iframe') $body.css('height', $dialog.height() - $header.outerHeight());
                 }
-                that.ajustPosition(options.position);
-                $modal.removeClass('modal-loading');
+                that.adjustPosition(options.position);
+                $modal.removeClass('modal-loading').removeClass('modal-updating');
+                if(isShown) {
+                    $body.removeClass('loading');
+                }
 
                 if(options.type != 'iframe') {
-                    $dialog.off('resize.' + NAME).on('resize.' + NAME, resizeDialog);
+                    $body = $dialog.off('resize.' + NAME).find('.modal-body').off('resize.' + NAME);
+                    if(options.scrollInside) $body = $body.children().off('resize.' + NAME);
+                    ($body.length ? $body : $dialog).on('resize.' + NAME, resizeDialog);
                 }
 
                 callback && callback();
@@ -3485,7 +3970,7 @@
         };
 
         if(options.type === 'custom' && custom) {
-            if($.isFunction(custom)) {
+            if(typeof custom === 'function') {
                 var customContent = custom({
                     modal: $modal,
                     options: options,
@@ -3506,10 +3991,10 @@
         } else if(options.url) {
             var onLoadBroken = function() {
                 var brokenContent = $modal.callComEvent(that, 'broken');
-                if(brokenContent) {
+                if(typeof brokenContent === 'string') {
                     $body.html(brokenContent);
-                    readyToShow();
                 }
+                readyToShow();
             };
 
             $modal.attr('ref', options.url);
@@ -3528,7 +4013,8 @@
                 }
 
                 var frame = document.getElementById(iframeName);
-                frame.onload = frame.onreadystatechange = function() {
+                frame.onload = frame.onreadystatechange = function(e) {
+                    var scrollInside = !!options.scrollInside;
                     if(that.firstLoad) $modal.addClass('modal-loading');
                     if(this.readyState && this.readyState != 'complete') return;
                     that.firstLoad = false;
@@ -3536,20 +4022,40 @@
                     if(options.waittime > 0) {
                         clearTimeout(that.waitTimeout);
                     }
-
                     try {
                         $modal.attr('ref', frame.contentWindow.location.href);
                         var frame$ = window.frames[iframeName].$;
                         if(frame$ && options.height === 'auto' && options.size != 'fullscreen') {
                             // todo: update iframe url to ref attribute
-                            var $framebody = frame$('body').addClass('body-modal');
+
+                            var $framebody = frame$('body').addClass('body-modal').toggleClass('body-modal-scroll-inside', scrollInside);
+                            that.$iframeBody = $framebody;
                             if(options.iframeBodyClass) $framebody.addClass(options.iframeBodyClass);
+                            var frameSizeRecords = [];
                             var ajustFrameSize = function(check) {
                                 $modal.removeClass('fade');
                                 var height = $framebody.outerHeight();
                                 if(check === true && options.onlyIncreaseHeight) {
                                     height = Math.max(height, $body.data('minModalHeight') || 0);
                                     $body.data('minModalHeight', height);
+                                }
+                                if (scrollInside) {
+                                    var headerHeight = options.headerHeight;
+                                    if (typeof headerHeight !== 'number') {
+                                        headerHeight = $header.outerHeight();
+                                    } else if (typeof headerHeight === 'function') {
+                                        headerHeight = headerHeight($header);
+                                    }
+                                    var winHeight = $(window).height();
+                                    height = Math.min(height, winHeight - headerHeight);
+
+                                }
+                                if (frameSizeRecords.length > 1 && height === frameSizeRecords[0]) {
+                                    height = Math.max(height, frameSizeRecords[1]);
+                                }
+                                frameSizeRecords.push(height);
+                                while (frameSizeRecords.length > 2) {
+                                    frameSizeRecords.shift();
                                 }
                                 $body.css('height', height);
                                 if(options.fade) $modal.addClass('fade');
@@ -3563,14 +4069,25 @@
 
                             setTimeout(ajustFrameSize, 100);
 
-                            $framebody.off('resize.' + NAME).on('resize.' + NAME, resizeDialog);
+                            $framebody.off('resize.' + NAME).on('resize.' + NAME, ajustFrameSize);
+                            if (scrollInside) {
+                                $(window).off('resize.' + NAME).on('resize.' + NAME, ajustFrameSize);
+                            }
                         } else {
                             readyToShow();
                         }
 
-                        frame$.extend({
-                            closeModal: window.closeModal
-                        });
+                        var handleLinkInIframe = options.handleLinkInIframe;
+                        if (handleLinkInIframe) {
+                            frame$('body').on('click', typeof handleLinkInIframe === 'string' ? handleLinkInIframe : 'a[href]', function() {
+                                if ($(this).is('[data-toggle="modal"]')) return;
+                                $modal.addClass('modal-updating');
+                            });
+                        }
+
+                        if (options.iframeStyle) {
+                            frame$('head').append('<style>' + options.iframeStyle + '</style>');
+                        }
                     } catch(e) {
                         readyToShow();
                     }
@@ -3581,47 +4098,57 @@
                     success: function(data) {
                         try {
                             var $data = $(data);
-                            if($data.hasClass('modal-dialog')) {
-                                $dialog.replaceWith($data);
-                            } else if($data.hasClass('modal-content')) {
+                            if($data.filter('.modal-dialog').length) {
+                                $dialog.parent().empty().append($data);
+                            } else if($data.filter('.modal-content').length) {
                                 $dialog.find('.modal-content').replaceWith($data);
                             } else {
                                 $body.wrapInner($data);
                             }
                         } catch(e) {
+                            if (window.console && window.console.warn) {
+                                console.warn('ZUI: Cannot recogernize remote content.', {error: e, data: data});
+                            }
                             $modal.html(data);
                         }
                         $modal.callComEvent(that, 'loaded', {
                             modalType: STR_AJAX
                         });
                         readyToShow();
+                        if (options.scrollInside) {
+                            $(window).off('resize.' + NAME).on('resize.' + NAME, resizeDialog);
+                        }
                     },
                     error: onLoadBroken
                 }, options.ajaxOptions));
             }
         }
 
-        $modal.modal({
-            show       : 'show',
-            backdrop   : options.backdrop,
-            moveable   : options.moveable,
-            rememberPos: options.rememberPos,
-            keyboard   : options.keyboard
-        });
+        if (!isShown) {
+            $modal.modal({
+                show         : 'show',
+                backdrop     : options.backdrop,
+                moveable     : options.moveable,
+                rememberPos  : options.rememberPos,
+                keyboard     : options.keyboard,
+                scrollInside : options.scrollInside,
+            });
+        }
     };
 
     ModalTrigger.prototype.close = function(callback, redirect) {
+        var that = this;
         if(callback || redirect) {
-            this.$modal.on('hidden' + ZUI_MODAL, function() {
-                if($.isFunction(callback)) callback();
+            that.$modal.on('hidden' + ZUI_MODAL, function() {
+                if(typeof callback === 'function') callback();
 
-                if(typeof redirect === STR_STRING) {
+                if(typeof redirect === STR_STRING && redirect.length && !that.$modal.data('cancel-reload')) {
                     if(redirect === 'this') window.location.reload();
                     else window.location = redirect;
                 }
             });
         }
-        this.$modal.modal('hide');
+        that.$modal.modal('hide');
     };
 
     ModalTrigger.prototype.toggle = function(options) {
@@ -3629,8 +4156,12 @@
         else this.show(options);
     };
 
-    ModalTrigger.prototype.ajustPosition = function(position) {
-        this.$modal.modal('ajustPosition', position || this.options.position);
+    ModalTrigger.prototype.adjustPosition = function(position) {
+        position = position === undefined ? this.options.position : position;
+        if (typeof position === 'function') {
+            position = position(this);
+        }
+        this.$modal.modal('adjustPosition', position);
     };
 
     $.zui({
@@ -3648,10 +4179,16 @@
                     type: $this.hasClass('iframe') ? 'iframe' : ''
                 }, $this.data(), $.isPlainObject(option) && option);
             if(!data) $this.data(NAME, (data = new ModalTrigger(options, $this)));
-            if(typeof option == STR_STRING) data[option](settings);
-            else if(options.show) data.show(settings);
+            else {
+                if(typeof option == STR_STRING) data[option](settings);
+                else if(options.show) data.show(settings);
+                return;
+            }
 
             $this.on((options.trigger || 'click') + '.toggle.' + NAME, function(e) {
+                options = $.extend(options, {
+                    url: $this.attr('href') || $this.attr('data-url') || $this.data('url') || options.url
+                });
                 data.toggle(options);
                 if($this.is('a')) e.preventDefault();
             });
@@ -3666,12 +4203,15 @@
             else $this.modalTrigger(option, settings);
         });
     };
+    $.fn.modal.bs = old;
 
     var getModal = function(modal) {
-        var modalType = typeof(modal);
-        if(modalType === 'undefined') {
+        if (!modal) {
             modal = $('.modal.modal-trigger');
-        } else if(modalType === STR_STRING) {
+            if (!modal.length) {
+
+            }
+        } else {
             modal = $(modal);
         }
         if(modal && (modal instanceof $)) return modal;
@@ -3680,7 +4220,8 @@
 
     // callback, redirect, modal
     var closeModal = function(modal, callback, redirect) {
-        if($.isFunction(modal)) {
+        var originModal = modal;
+        if(typeof modal === 'function') {
             var oldModal = redirect;
             redirect = callback;
             callback = modal;
@@ -3691,19 +4232,38 @@
             modal.each(function() {
                 $(this).data(NAME).close(callback, redirect);
             });
+        } else if(!$('body').hasClass('modal-open') && !$('.modal.in').length) {
+            // check if current page is as modal iframe
+            if ($('body').hasClass('body-modal')) {
+                window.parent.$.zui.closeModal(originModal, callback, redirect);
+            }
         }
     };
 
-    var ajustModalPosition = function(position, modal) {
+    var adjustModalPosition = function(position, modal) {
         modal = getModal(modal);
         if(modal && modal.length) {
-            modal.modal('ajustPosition', position);
+            modal.modal('adjustPosition', position);
+        }
+    };
+
+    var reloadModal = function(options, modal) {
+        if (typeof options === 'string') {
+            options = {url: options};
+        }
+        var $modal = getModal(modal);
+        if($modal && $modal.length) {
+            $modal.each(function() {
+                $(this).data(NAME).show(options);
+            });
         }
     };
 
     $.zui({
+        reloadModal: reloadModal,
         closeModal: closeModal,
-        ajustModalPosition: ajustModalPosition
+        ajustModalPosition: adjustModalPosition,
+        adjustModalPosition: adjustModalPosition,
     });
 
     $(document).on('click.' + NAME + '.data-api', '[data-toggle="modal"]', function(e) {
@@ -3725,18 +4285,19 @@
         if($this.is('a')) {
             e.preventDefault();
         }
+    }).on('click.' + NAME + '.data-api', '[data-dismiss="modal"]', function() {
+        $.zui.closeModal();
     });
-}(window.jQuery, window));
-
+}(window.jQuery, window, undefined));
 
 /* ========================================================================
  * Bootstrap: tooltip.js v3.0.0
  * http://twzui.github.com/bootstrap/javascript.html#tooltip
  * Inspired by the original jQuery.tipsy by Jason Frame
- *  
+ *
  * ZUI: The file has been changed in ZUI. It will not keep update with the
  * Bootsrap version in the future.
- * http://zui.sexy
+ * http://openzui.com
  * ========================================================================
  * Copyright 2012 Twitter, Inc.
  *
@@ -3769,7 +4330,7 @@
         this.$element = null
 
         this.init('tooltip', element, options)
-    } 
+    }
 
     Tooltip.DEFAULTS = {
         animation: true,
@@ -3795,13 +4356,13 @@
             var trigger = triggers[i]
 
             if(trigger == 'click') {
-                this.$element.on('click.' + this.type, this.options.selector, $.proxy(this.toggle, this))
+                this.$element.on('click.' + this.type, this.options.selector, this.toggle.bind(this))
             } else if(trigger != 'manual') {
                 var eventIn = trigger == 'hover' ? 'mouseenter' : 'focus'
                 var eventOut = trigger == 'hover' ? 'mouseleave' : 'blur'
 
-                this.$element.on(eventIn + '.' + this.type, this.options.selector, $.proxy(this.enter, this))
-                this.$element.on(eventOut + '.' + this.type, this.options.selector, $.proxy(this.leave, this))
+                this.$element.on(eventIn + '.' + this.type, this.options.selector, this.enter.bind(this))
+                this.$element.on(eventOut + '.' + this.type, this.options.selector, this.leave.bind(this))
             }
         }
 
@@ -4156,14 +4717,13 @@
 
 }(window.jQuery);
 
-
 /* ========================================================================
  * Bootstrap: popover.js v3.0.0
  * http://twbs.github.com/bootstrap/javascript.html#popovers
  *
  * ZUI: The file has been changed in ZUI. It will not keep update with the
  * Bootsrap version in the future.
- * http://zui.sexy
+ * http://openzui.com
  * ========================================================================
  * Copyright 2012 Twitter, Inc.
  *
@@ -4301,14 +4861,13 @@
 
 }(window.jQuery);
 
-
 /* ========================================================================
  * Bootstrap: dropdown.js v3.0.0
  * http://twbs.github.com/bootstrap/javascript.html#dropdowns
  *
  * ZUI: The file has been changed in ZUI. It will not keep update with the
  * Bootsrap version in the future.
- * http://zui.sexy
+ * http://openzui.com
  * ========================================================================
  * Copyright 2012 Twitter, Inc.
  *
@@ -4400,7 +4959,7 @@
         $items.eq(index).focus()
     }
 
-    function clearMenus() {
+    function clearMenus(e) {
         $(backdrop).remove()
         $(toggle).each(function(e) {
             var $parent = getParent($(this))
@@ -4459,7 +5018,7 @@
     var apiName = zuiname + '.data-api'
     $(document)
         .on('click.' + apiName, clearMenus)
-        .on('click.' + apiName, '.dropdown form', function(e) {
+        .on('click.' + apiName, '.dropdown form,.not-clear-menu', function(e) {
             e.stopPropagation()
         })
         .on('click.' + apiName, toggle, Dropdown.prototype.toggle)
@@ -4467,12 +5026,11 @@
 
 }(window.jQuery);
 
-
 /* ========================================================================
  * ZUI: contextmenu.js
- * http://zui.sexy
+ * http://openzui.com
  * ========================================================================
- * Copyright (c) 2017-2018 cnezsoft.com; Licensed MIT
+ * Copyright (c) 2017-2019 cnezsoft.com; Licensed MIT
  * ======================================================================== */
 
 
@@ -4490,7 +5048,13 @@
         // x: 0,
         // y: 0,
         // onClickItem: null,
+        // menuCreator: null,
+        // position: null,
+        animation: 'fade',
+        menuTemplate: '<ul class="dropdown-menu"></ul>',
+        toggleTrigger: false,
         duration: 200,
+        limitInsideWindow: true
     };
 
     var isShowingMenu = false;
@@ -4504,10 +5068,6 @@
         });
         return ContextMenu;
     };
-    var stopListenMouse = function() {
-        $(document).off('mousemove.' + NAME);
-        return ContextMenu;
-    };
     var createMenuItem = function(item, index) {
         if (typeof item === 'string') {
             if (item === 'seperator' || item === 'divider' || item === '-' || item === '|') {
@@ -4519,20 +5079,32 @@
         if (item.type === 'seperator' || item.type === 'divider') {
             return $('<li class="divider"></li>');
         }
-        var $a = $('<a/>').attr({
+        var $a = $('<a/>').attr($.extend({
             href: item.url || '###',
             'class': item.className,
             style: item.style
-        }).data('item', item);
+        }, item.attrs)).data('item', item);
         if (item.html) {
-            $a.html(item.html === true ? (item.label || item.text) : item.html);
+            if (item.html === true) {
+                $a.html(item.label || item.text);
+            } else {
+                $a = $(item.html);
+            }
         } else {
             $a.text(item.label || item.text);
+        }
+        if(item.icon) {
+            $a.prepend('<i class="icon icon-' + item.icon + '"></i>');
         }
         if (item.onClick) {
             $a.on('click', item.onClick);
         }
         return $('<li />').toggleClass('disabled', item.disabled === true).append($a);
+    };
+
+    var isContextMenuShow = function(id) {
+        var $target = $('#' + targetId);
+        return $target.length && $target.hasClass('contextmenu-show') && (!id || ($target.data('options') || {}).id === id);
     };
 
     var animationTimer = null;
@@ -4549,16 +5121,16 @@
 
         var $target = $('#' + targetId);
         if ($target.length) {
-            var options = $target.data('options');
+            var options = $target.removeClass('contextmenu-show').data('options');
             if (!id || options.id === id) {
                 var afterHide = function() {
-                    $target.hide();
+                    $target.find('.contextmenu-menu').removeClass('open');
                     options.onHidden && options.onHidden();
                     callback && callback();
                 };
                 options.onHide && options.onHide();
                 var animation = options.animation;
-                $target.removeClass('in');
+                $target.find('.contextmenu-menu').removeClass('in');
                 if (animation) {
                     animationTimer = setTimeout(afterHide, options.duration);
                 } else {
@@ -4580,35 +5152,42 @@
         // hideContextMenu();
 
         options = $.extend({}, DEFAULTS, options);
-        var x = options.x;
-        var y = options.y;
-        if (x === undefined) x = (options.event || options).clientX;
-        if (x === undefined) x = mouseX;
-        if (y === undefined) y = (options.event || options).clientY;
-        if (y === undefined) y = mouseY;
 
         var $target = $('#' + targetId);
         if (!$target.length) {
-            $target = $('<div style="display: none; position: fixed; z-index: 2000;" class="contextmenu" id="' + targetId + '"><ul class="dropdown-menu contextmenu-menu"></ul></div>').appendTo('body');
+            $target = $('<div style="position: fixed; z-index: 2000;" class="contextmenu" id="' + targetId + '"><div class="contextmenu-menu"></div></div>').appendTo('body');
         }
-        var $menu = $target.find('.contextmenu-menu').off('click.' + NAME).on('click.' + NAME, 'a', function(e) {
+        var $menu = $target.find('.contextmenu-menu').off('click.' + NAME).on('click.' + NAME, 'a,.contextmenu-item', function(e) {
             var $item = $(this);
-            var clickResult = options.onClickItem && options.onClickItem($item.data('item'), $item, e);
+            var clickResult = options.onClickItem && options.onClickItem($item.data('item'), $item, e, options);
             if (clickResult !== false) {
                 hideContextMenu();
             }
-        }).empty();;
-        $target.hide().attr('class', 'contextmenu');
-        var itemCreator = options.itemCreator || createMenuItem;
-        var itemsType = typeof items;
-        if (itemsType === 'string') {
-            items = items.split(',');
-        } else if (itemsType === 'function') {
-            items = items(options);
+        }).empty();
+        $menu.attr('class', 'contextmenu-menu' + (options.className ? (' ' + options.className) : ''))
+        $target.attr('class', 'contextmenu contextmenu-show');
+
+        // Create menu items
+        var menuCreator = options.menuCreator;
+        if (menuCreator) {
+            $menu.append(menuCreator(items, options));
+        } else {
+            $menu.append(options.menuTemplate);
+            var $menuList = $menu.children().first();
+            var itemCreator = options.itemCreator || createMenuItem;
+            var itemsType = typeof items;
+            if (itemsType === 'string') {
+                items = items.split(',');
+            } else if (itemsType === 'function') {
+                items = items(options);
+            }
+            if (!items) {
+                return false;
+            }
+            $.each(items, function(index, item) {
+                $menuList.append(itemCreator(item, index, options));
+            });
         }
-        $.each(items, function(index, item) {
-            $menu.append(itemCreator(item, index, options));
-        });
 
         // Show menu
         var animation = options.animation;
@@ -4619,11 +5198,12 @@
             animationTimer = null;
         }
         var afterShow = function() {
-            $target.addClass('in');
+            $menu.addClass('in');
             options.onShown && options.onShown();
             callback && callback();
         };
         options.onShow && options.onShow();
+
         $target.data('options', {
             animation: animation,
             onHide: options.onHide,
@@ -4632,42 +5212,56 @@
             duration: duration
         });
 
-        var $w = $(window);
-        x = Math.max(0, Math.min(x, $w.width() - $menu.outerWidth()));
-        y = Math.max(0, Math.min(y, $w.height() - $menu.outerHeight()));
+        var x = options.x;
+        var y = options.y;
+        if (x === undefined) x = (options.event || options).clientX;
+        if (x === undefined) x = mouseX;
+        if (y === undefined) y = (options.event || options).clientY;
+        if (y === undefined) y = mouseY;
+        var $menuList = $menu.children().first();
+        var menuWidth = $menuList.outerWidth();
+        var menuHeight = $menuList.outerHeight();
+        if (options.position) {
+            var newPos = options.position({x: x, y: y, width: menuWidth, height: menuHeight}, options, $menu);
+            if (newPos) {
+                x = newPos.x;
+                y = newPos.y;
+            }
+        }
+        if (options.limitInsideWindow) {
+            var $w = $(window);
+            x = Math.max(0, Math.min(x, $w.width() - menuWidth));
+            y = Math.max(0, Math.min(y, $w.height() - menuHeight));
+        }
+
         $target.css({
             left: x,
             top: y
-        });
+        }).show();
 
+        $menu.addClass('open');
         if (animation) {
-            $target.addClass('open').addClass(animation).show();
+            $menu.addClass(animation);
             animationTimer = setTimeout(function() {
+                // $menu.show();
                 afterShow();
                 isShowingMenu = false;
-            }, options.duration);
+            }, 10);
         } else {
-            $target.addClass('open').show();
+            // $menu.show();
             afterShow();
-            animationTimer = setTimeout(function() {
-                isShowingMenu = false;
-            }, 200);
+            isShowingMenu = false;
         }
         return ContextMenu;
     };
-
-    $(document).on('click', function(e) {
-        if (!isShowingMenu && !$(e.target).closest('.contextmenu').length) {
-            hideContextMenu();
-        }
-    });
 
     $.extend(ContextMenu, {
         NAME: NAME,
         DEFAULTS: DEFAULTS,
         show: showContextMenu,
         hide: hideContextMenu,
-        listenMouse: listenMouseMove
+        listenMouse: listenMouseMove,
+        isShow: isContextMenuShow
     });
     $.zui({ContextMenu: ContextMenu});
 
@@ -4677,34 +5271,41 @@
         var that = this;
         that.name = NAME;
         that.$ = $(element);
-
+        that.id = $.zui.uuid();
         options = that.options = $.extend({trigger: 'contextmenu'}, ContextMenu.DEFAULTS, this.$.data(), options);
 
-        var trigger = options.trigger;
-
-        that.id = $.zui.uuid();
         var eventHandler = function(e) {
             if (e.type === 'mousedown' && e.button !== 2) {
                 return;
             }
-            var config = {
-                x: e.clientX,
-                y: e.clientY,
-                event: e
-            };
-            if (options.itemsCreator) {
-                config.items = options.itemsCreator.call(this, e);
+
+            if (options.toggleTrigger && that.isShow()) {
+                that.hide();
+            } else {
+                var config = {
+                    x: e.clientX,
+                    y: e.clientY,
+                    event: e,
+                };
+                if (that.show(config) === false) {
+                    return;
+                }
             }
-            that.show(config);
             e.preventDefault();
             e.returnValue = false; // 解决IE8右键弹出
             return false;
         };
+
+        var trigger = options.trigger;
         var eventName = trigger + '.' + NAME;
         if (options.selector) {
             that.$.on(eventName, options.selector, eventHandler);
         } else {
             that.$.on(eventName, eventHandler);
+        }
+
+        if (options.show) {
+            that.show(typeof options.show === 'object' ? options.show : null);
         }
     };
 
@@ -4713,12 +5314,16 @@
     };
 
     ContextListener.prototype.hide = function (callback) {
-        ContextMenu.hide(this.id, callback);
+        return ContextMenu.hide(this.id, callback);
     };
 
     ContextListener.prototype.show = function (options, callback) {
-        options = $.extend({}, this.options, options);
-        ContextMenu.show(options, callback);
+        options = $.extend({id: this.id, $toggle: this.$}, this.options, options);
+        return ContextMenu.show(options, callback);
+    };
+
+    ContextListener.prototype.isShow = function () {
+        return isContextMenuShow(this.id);
     };
 
     // Extense jquery element
@@ -4734,16 +5339,93 @@
         });
     };
     $.fn.contextmenu.Constructor = ContextListener;
-}(jQuery, undefined));
 
+    // Use dropdown menu as contextmenu
+    $.fn.contextDropdown = function(options) {
+        $(this).contextmenu($.extend({
+            trigger: 'click',
+            animation: 'fade',
+            toggleTrigger: true,
+            menuCreator: function(items, finalOptions) {
+                var $toggle = finalOptions.$toggle;
+                var selector = $toggle.attr('data-target')
+                if(!selector) {
+                    selector = $toggle.attr('href')
+                    selector = selector && /#/.test(selector) && selector.replace(/.*(?=#[^\s]*$)/, '') //strip for ie7
+                }
+                var $target = selector ? $(selector) : $toggle.next('.dropdown-menu');
+                var transferEvent = finalOptions.transferEvent;
+                if (transferEvent !== false) {
+                    var indexAttrName = 'data-contextmenu-index';
+                    $target.find('a,.contextmenu-item').each(function(index) {
+                        $(this).attr(indexAttrName, index);
+                    });
+                    var $clone = $target.clone();
+                    $clone.on(typeof transferEvent === 'string' ? transferEvent : 'click', 'a,.contextmenu-item', function(event) {
+                        var $item = $target.find('[' + indexAttrName + '="' + $(this).attr(indexAttrName) + '"]');
+                        var item = $item[0];
+                        if (!item) return;
+                        if (item[event.type]) {
+                            item[event.type]();
+                        } else {
+                            $item.trigger(event.type);
+                        }
+                        event.preventDefault();
+                        event.stopPropagation();
+                        return false;
+                    });
+                    return $clone;
+                }
+                return $target.clone();
+            },
+            position: function(pos, finalOptions, $menu) {
+                var placement = finalOptions.placement;
+                var $toggle = finalOptions.$toggle;
+                if (!placement)
+                {
+                        var $dropmenu = $menu.find('.dropdown-menu');
+                        var pullRight = $dropmenu.hasClass('pull-right');
+                        var dropUp = $toggle.parent().hasClass('dropup');
+                        placement = pullRight ? (dropUp ? 'top-right' : 'bottom-right') : (dropUp ? 'top-left' : 'bottom-left');
+                        if (pullRight) $dropmenu.removeClass('pull-right');
+                }
+                var bounds = $toggle[0].getBoundingClientRect();
+                switch (placement) {
+                    case 'top-left':
+                        return {x: bounds.left, y: Math.floor(bounds.top - pos.height)};
+                    case 'top-right':
+                        return {x: Math.floor(bounds.right - pos.width), y: Math.floor(bounds.top - pos.height)};
+                    case 'bottom-left':
+                        return {x: bounds.left, y: bounds.bottom};
+                    case 'bottom-right':
+                        return {x: Math.floor(bounds.right - pos.width), y: bounds.bottom};
+                }
+                return pos;
+            }
+        }, options));
+    };
+
+    $(document).on('click', function(e) {
+        var $target = $(e.target);
+        var $toggle = $target.closest('[data-toggle="context-dropdown"]');
+        if ($toggle.length) {
+            var contextmenu = $toggle.data(NAME);
+            if (!contextmenu) {
+                $toggle.contextDropdown({show: true});
+            }
+        } else if (!isShowingMenu && !$target.closest('.contextmenu').length) {
+            hideContextMenu();
+        }
+    });
+}(jQuery, undefined));
 
 /* ========================================================================
  * Bootstrap: carousel.js v3.0.0
  * http://twzui.github.com/bootstrap/javascript.html#carousel
- * 
+ *
  * ZUI: The file has been changed in ZUI. It will not keep update with the
  * Bootsrap version in the future.
- * http://zui.sexy
+ * http://openzui.com
  * ========================================================================
  * Copyright 2012 Twitter, Inc.
  *
@@ -4781,8 +5463,8 @@
             this.$items = null
 
         this.options.pause == 'hover' && this.$element
-            .on('mouseenter', $.proxy(this.pause, this))
-            .on('mouseleave', $.proxy(this.cycle, this))
+            .on('mouseenter', this.pause.bind(this))
+            .on('mouseleave', this.cycle.bind(this))
     }
 
     Carousel.DEFAULTS = {
@@ -4839,7 +5521,7 @@
 
         this.interval && clearInterval(this.interval)
 
-        this.options.interval && !this.paused && (this.interval = setInterval($.proxy(this.next, this), this.options.interval))
+        this.options.interval && !this.paused && (this.interval = setInterval(this.next.bind(this), this.options.interval))
 
         return this
     }
@@ -5014,14 +5696,13 @@
 
 }(window.jQuery);
 
-
 /* ========================================================================
  * TangBin: image.ready.js
  * http://www.planeart.cn/?p=1121
  *
  * ZUI: The file has been changed in ZUI. It will not keep update with the
  * original version in the future.
- * http://zui.sexy
+ * http://openzui.com
  * ========================================================================
  * @version 2011.05.27
  * @author  TangBin
@@ -5120,10 +5801,9 @@
     })();
 }(jQuery));
 
-
 /* ========================================================================
  * ZUI: lightbox.js
- * http://zui.sexy
+ * http://openzui.com
  * ========================================================================
  * Copyright (c) 2014-2016 cnezsoft.com; Licensed MIT
  * ======================================================================== */
@@ -5275,10 +5955,9 @@
     });
 }(jQuery, window, Math));
 
-
 /* ========================================================================
  * ZUI: messager.js
- * http://zui.sexy
+ * http://openzui.com
  * ========================================================================
  * Copyright (c) 2014-2016 cnezsoft.com; Licensed MIT
  * ======================================================================== */
@@ -5289,37 +5968,46 @@
 
     var id = 0;
     var template = '<div class="messager messager-{type} {placement}" style="display: none"><div class="messager-content"></div><div class="messager-actions"></div></div>';
-    var defaultOptions = {
+    var DEFAULTS = {
+        icons: {},
         type: 'default',
         placement: 'top',
         time: 4000,
         parent: 'body',
         // clear: false,
-        icon: null,
+        // icon: null,
         close: true,
         // actions: [{icon, name, action, title}],
         // contentClass: null,
         // cssClass: null,
         // onAction: function,
         fade: true,
-        scale: true
+        scale: true,
+        // notification: false,
+        // html: false,
+        // content: '',
+        // title: '',
     };
     var all = {};
 
     var Messager = function(message, options) {
-        if($.isPlainObject(message)) {
-            options = message;
-            message = options.message;
+        if ($.isPlainObject(message)) {
+            options = $.extend({}, options, message);
+        } else if (message) {
+            if (options) {
+                options.content = message;
+            } else {
+                options = {content: message};
+            }
         }
 
         var that = this;
-        options = that.options = $.extend({}, defaultOptions, options);
-        
+        options = that.options = $.extend({}, DEFAULTS, options);
+
         that.id = options.id || (id++);
         var oldMessager = all[that.id];
         if(oldMessager) oldMessager.destroy();
         all[that.id] = that;
-        that.message = (options.icon ? '<i class="icon-' + options.icon + ' icon"></i> ' : '') + message;
 
         that.$ = $(template.format(options)).toggleClass('fade', options.fade).toggleClass('scale', options.scale).attr('id', 'messager-' + that.id);
 
@@ -5362,7 +6050,7 @@
                 result = options.onAction.call(this, action.name, action, that);
                 if(result === false) return;
             }
-            if($.isFunction(action.action)) {
+            if(typeof action.action === 'function') {
                 result = action.action.call(this, that);
                 if(result === false) return;
             }
@@ -5377,9 +6065,6 @@
             }
         });
 
-        var $content = that.$.find('.messager-content').html(that.message);
-        if(options.contentClass) $content.addClass(options.contentClass);
-
         that.$.data('zui.messager', that);
 
         if(options.show && that.message !== undefined) {
@@ -5387,25 +6072,65 @@
         }
     };
 
-    Messager.prototype.update = function(message, newOptions) {
+    Messager.prototype.update = function(content, newOptions) {
+        if ($.isPlainObject(content)) {
+            newOptions = content;
+        } else if (content) {
+            if (newOptions) {
+                newOptions.content = content;
+            } else {
+                newOptions = {content: content};
+            }
+        }
         var that = this;
         var options = that.options;
         that.$.removeClass('messager-' + options.type);
+        var $content = that.$.find('.messager-content');
+        if (options.contentClass) {
+            $content.removeClass(options.contentClass);
+        }
         if(newOptions) {
             options = $.extend(options, newOptions);
         }
-        that.$.addClass('messager-' + options.type);
-        if(message) {
-            that.message = (options.icon ? '<i class="icon-' + options.icon + ' icon"></i> ' : '') + message;
-            that.$.find('.messager-content').html(that.message);
+        that.$.addClass('messager-' + options.type).toggleClass('messager-notification', !!options.notification);
+        if(options.contentClass) $content.addClass(options.contentClass);
+        var title = options.title;
+        var icon = options.icon;
+        content = options.content;
+        $content.empty();
+        if (title) {
+            var $title = $('<div class="messager-title"></div>');
+            $title[options.html ? 'html' : 'text'](title);
+            $content.append($title);
         }
+        if (content) {
+            var $text = $('<div class="messager-text"></div>');
+            $text[options.html ? 'html' : 'text'](content);
+            $content.append($text);
+        }
+        var $icon = that.$.find('.messager-icon');
+        if (icon) {
+            var iconHtml = $.isPlainObject(icon) ? icon.html : '<i class="icon-' + icon + ' icon"></i>';
+            if ($icon.length) {
+                $icon.html(iconHtml);
+            } else {
+                $content.before('<div class="messager-icon">' + iconHtml + '<div>');
+            }
+        } else {
+            $icon.remove();
+        }
+        that.$.toggleClass('messager-has-icon', !!icon);
+        if (!that.updateTime) {
+            options.onUpdate && options.onUpdate.call(that, options);
+        }
+        that.updateTime = Date.now();
     };
 
     Messager.prototype.show = function(message, callback) {
         var that = this,
             options = this.options;
 
-        if($.isFunction(message)) {
+        if(typeof message === 'function') {
             var oldCallback = callback;
             callback = message;
             if(oldCallback !== undefined) {
@@ -5449,6 +6174,7 @@
 
         that.isShow = true;
         callback && callback();
+        options.onShow && options.onShow.call(that, options);
         return that;
     };
 
@@ -5458,6 +6184,7 @@
             callback = null;
         }
         var that = this;
+        var options = that.options;
         if(that.$.hasClass('in')) {
             that.$.removeClass('in');
             var removeMessager = function() {
@@ -5465,11 +6192,13 @@
                 that.$.detach();
                 if(!$parent.children().length) $parent.remove();
                 callback && callback(true);
+                options.onHide && options.onHide.call(that, immediately);
             };
             if(immediately) removeMessager();
             else setTimeout(removeMessager, 200);
         } else {
             callback && callback(false);
+            options.onHide && options.onHide.call(that, immediately);
         }
 
         that.isShow = false;
@@ -5485,26 +6214,62 @@
         delete all[that.id];
     };
 
-    Messager.all = all;
-
-    var hideMessage = function() {
-        $('.messager').each(function() {
-            var msg = $(this).data('zui.messager');
-            if(msg && msg.hide) msg.hide(true);
-        });
+    var hideMessager = function(id) {
+        if (id === undefined) {
+            $('.messager').each(function() {
+                var msg = $(this).data('zui.messager');
+                if(msg && msg.hide) msg.hide(true);
+            });
+        } else {
+            var msg = $('#messager-' + id).data('zui.messager');
+            if(msg && msg.hide) msg.hide();
+        }
     };
 
-    var showMessage = function(message, options) {
+    var showMessager = function(message, options) {
         if(typeof options === 'string') {
             options = {
                 type: options
             };
         }
+        if ($.isPlainObject(message)) {
+            options = $.extend({}, options, message);
+            message = null;
+        }
         options = $.extend({}, options);
-        if(options.id === undefined) hideMessage();
+        if(options.id === undefined) hideMessager();
         var msg = all[options.id] || new Messager(message, options);
         msg.show();
         return msg;
+    };
+
+    var NOTIFICATION_DEFAULTS = {
+        notification: true,
+        placement: 'bottom-right',
+        time: 0,
+        icon: 'bell icon-2x',
+    };
+    var showNotification = function(title, message, options) {
+        var defaultOptions = $.extend({id: $.zui.uuid()}, NOTIFICATION_DEFAULTS);
+        var isTitleString = typeof title === 'string';
+        var isMessageString = typeof message === 'string'
+        if (isTitleString && isMessageString) {
+            options = $.extend(defaultOptions, options, {
+                title: title,
+                content: message
+            });
+        } else if (isTitleString && $.isPlainObject(message)) {
+            options = $.extend(defaultOptions, options, message, {
+                title: title
+            });
+        } else if ($.isPlainObject(title)) {
+            options = $.extend(defaultOptions, options, message, title);
+        } else if (isTitleString) {
+            options = $.extend(defaultOptions, options, {
+                title: title
+            });
+        }
+        return showMessager(options);
     };
 
     var getOptions = function(options) {
@@ -5514,9 +6279,13 @@
     };
 
     var zuiMessager = {
-        show: showMessage,
-        hide: hideMessage
+        show: showMessager,
+        hide: hideMessager
     };
+
+    Messager.all = all;
+    Messager.DEFAULTS = DEFAULTS;
+    Messager.NOTIFICATION_DEFAULTS = NOTIFICATION_DEFAULTS;
 
     $.each({
         primary  : 0,
@@ -5528,24 +6297,24 @@
         special  : 0
     }, function(name, icon){
         zuiMessager[name] = function(message, options) {
-            return showMessage(message, $.extend({
+            return showMessager(message, $.extend({
                 type: name,
-                icon: icon || null
+                icon: Messager.DEFAULTS.icons[name] || icon || null
             }, getOptions(options)));
         };
     });
 
     $.zui({
         Messager: Messager,
-        showMessager: showMessage,
+        showMessager: showMessager,
+        showNotification: showNotification,
         messager: zuiMessager
     });
 }(jQuery, window, undefined));
 
-
 /* ========================================================================
  * ZUI: color.js
- * http://zui.sexy
+ * http://openzui.com
  * ========================================================================
  * Copyright (c) 2014-2016 cnezsoft.com; Licensed MIT
  * ======================================================================== */
@@ -5737,7 +6506,15 @@
                 if(r === 'transparent') {
                     that.a = 0;
                 } else if(namedColors[r]) {
-                    this.rgb(hexToRgb(namedColors[r]));
+                    that.rgb(hexToRgb(namedColors[r]));
+                } else if(r.indexOf('rgb') === 0) {
+                    var rgbsArr = r.substring(r.indexOf('(') + 1, r.lastIndexOf(')')).split(',', 4);
+                    that.rgb({
+                        r: rgbsArr[0],
+                        g: rgbsArr[1],
+                        b: rgbsArr[2],
+                        a: rgbsArr[3],
+                    });
                 } else {
                     that.rgb(hexToRgb(r));
                 }
@@ -5907,7 +6684,7 @@
             light = dark;
             dark = t;
         }
-        
+
         if(this.a < 0.5) return dark;
 
         if(isUndefined(threshold)) threshold = 0.43;
@@ -6044,7 +6821,7 @@
 
 /* ========================================================================
  * ZUI: tree.js [1.4.0+]
- * http://zui.sexy
+ * http://openzui.com
  * ========================================================================
  * Copyright (c) 2016 cnezsoft.com; Licensed MIT
  * ======================================================================== */
@@ -6090,7 +6867,7 @@
             actions = actions.split(',');
         }
         var _actions;
-        if($.isArray(actions)) {
+        if(Array.isArray(actions)) {
             _actions = {};
             $.each(actions, function(idx, action) {
                 if($.isPlainObject(action)) {
@@ -6123,8 +6900,9 @@
     // default options
     Tree.DEFAULTS = {
         animate: null,
-        initialState: 'normal', // 'normal' | 'preserve' | 'expand' | 'collapse',
+        initialState: 'normal', // 'normal' | 'preserve' | 'expand' | 'collapse', 'active',
         toggleTemplate: '<i class="list-toggle icon"></i>',
+
         // sortable: false, //
     };
 
@@ -6143,7 +6921,7 @@
 
         if($ul) {
             var that = this;
-            if(!$.isArray(items)) {
+            if(!Array.isArray(items)) {
                 items = [items];
             }
             $.each(items, function(idx, item) {
@@ -6152,7 +6930,7 @@
                 var $wrapper = options.itemWrapper ? $(options.itemWrapper === true ? '<div class="tree-item-wrapper"/>' : options.itemWrapper).appendTo($li) : $li;
                 if(item.html) {
                     $wrapper.html(item.html)
-                } else if($.isFunction(that.options.itemCreator)) {
+                } else if(typeof that.options.itemCreator === 'function') {
                     var itemContent = that.options.itemCreator($li, item);
                     if(itemContent !== true && itemContent !== false) $wrapper.html(itemContent);
                 } else if(item.url) {
@@ -6203,6 +6981,7 @@
             idx = 0;
             $parentItem = null;
         }
+        $list.removeClass('has-active-item');
         var $children = $list.attr('data-idx', idx || 0).children('li:not(.tree-action-item)').each(function(index) {
             that._initItem($(this), index + 1, $list);
         });
@@ -6223,8 +7002,8 @@
             }
             if(actions.sort) {
                 $list.sortable($.extend({
-                    dragCssClass: 'tree-drag-holder', 
-                    trigger: '.sort-handler', 
+                    dragCssClass: 'tree-drag-holder',
+                    trigger: '.sort-handler',
                     selector: 'li:not(.tree-action-item)',
                     finish: function(e) {
                         that.callEvent('action', {action: actions.sort, $list: $list, target: e.target, item: data});
@@ -6250,6 +7029,9 @@
                 id = $parentList.parent('li').data('id') + '-' + id;
             }
             $item.attr('data-id', id);
+        }
+        if ($item.hasClass('active')) {
+            $parentList.parent('li').addClass('has-active-item');
         }
         data = data || $item.data();
         var actions = formatActions(data.actions, this.actions);
@@ -6297,6 +7079,8 @@
             this.expand();
         } else if(initialState === 'collapse') {
             this.collapse();
+        } else if (initialState === 'active') {
+            this.expandSelect('.active');
         }
 
         // Bind event
@@ -6334,6 +7118,10 @@
         }
     };
 
+    Tree.prototype.expandSelect = function(selector) {
+        this.show(selector, true);
+    };
+
     Tree.prototype.expand = function($li, disabledAnimate, notStore) {
         if($li) {
             $li.addClass('open');
@@ -6353,6 +7141,9 @@
 
     Tree.prototype.show = function($lis, disabledAnimate, notStore) {
         var that = this;
+        if (!($lis instanceof $)) {
+            $lis = that.$.find('li').filter($lis);
+        }
         $lis.each(function() {
             var $li = $(this);
             that.expand($li, disabledAnimate, notStore);
@@ -6402,7 +7193,7 @@
     };
 
     Tree.prototype.toData = function($ul, filter) {
-        if($.isFunction($ul)) {
+        if(typeof $ul === 'function') {
             filter = $ul;
             $ul = null;
         }
@@ -6414,14 +7205,14 @@
             delete data['zui.droppable'];
             var $children = $li.children('ul');
             if($children.length) data.children = that.toData($children);
-            return $.isFunction(filter) ? filter(data, $li) : data;
+            return typeof filter === 'function' ? filter(data, $li) : data;
         }).get();
     };
 
     // Call event helper
     Tree.prototype.callEvent = function(name, params) {
         var result;
-        if($.isFunction(this.options[name])) {
+        if(typeof this.options[name] === 'function') {
             result = this.options[name](params, this);
         }
         this.$.trigger($.Event(name + '.' + this.name, params));
@@ -6448,4 +7239,3 @@
         $('[data-ride="tree"]').tree();
     });
 }(jQuery));
-
