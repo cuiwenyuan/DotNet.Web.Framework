@@ -371,6 +371,12 @@
         tab.open();
         that.activeTabId = tab.id;
         that.tabs[tab.id] = tab;
+        //重新打开同一 id 的标签时清理已关闭栈中的过期记录，避免“恢复上次关闭”覆盖当前标签
+        if (that.closedTabs && that.closedTabs.length) {
+            that.closedTabs = $.grep(that.closedTabs, function (closed) {
+                return String(closed.id) !== String(tab.id);
+            });
+        }
 
         if (forceReload || !tab.loaded) {
             that.reload(tab);
