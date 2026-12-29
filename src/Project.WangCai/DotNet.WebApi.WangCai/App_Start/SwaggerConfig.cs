@@ -119,7 +119,7 @@ namespace DotNet.WebApi
                         if (System.IO.File.Exists(xmlFile))
                         {
                             c.IncludeXmlComments(xmlFile);
-                            //��ȡController������������
+                            //获取Controller控制器的描述
                             c.CustomProvider((defaultProvider) => new SwaggerControllerDescProvider(defaultProvider, xmlFile));
 
                         }
@@ -220,7 +220,7 @@ namespace DotNet.WebApi
                         // "Logical Name" is passed to the method as shown above.
                         //
                         //c.InjectJavaScript(thisAssembly, "Swashbuckle.Dummy.SwaggerExtensions.testScript1.js");
-                        //·��������Ŀ�����ռ�.�ļ�������.js�ļ�����
+                        //路径规则，项目命名空间.文件夹名称.js文件名称
                         c.InjectJavaScript(thisAssembly, "DotNet.WebApi.Scripts.swagger_cn.js");
                         // The swagger-ui renders boolean data types as a dropdown. By default, it provides "true" and "false"
                         // strings as the possible choices. You can use this option to change these to something else,
