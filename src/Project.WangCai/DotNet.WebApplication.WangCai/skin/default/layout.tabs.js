@@ -455,8 +455,8 @@ function openTab(id, url, title) {
     if (url === '') {
         url = getHostUrl();
     }
-    else if (!/^(?:https?:)?\/\//i.test(url)) {
-        //仅 http://、https://、// 开头的地址视为绝对 URL；
+    else if (!/^(?:https?:)?\/\/(?!\/)/i.test(url)) {
+        //仅 http://、https://、// 开头的地址视为绝对 URL，且第三位不能也是斜杠（///path 按根相对处理）；
         //相对路径含 http 子串（如 Modules/httpTest.aspx）不能被误判为绝对地址
         //去掉基址尾部与 url 首部的斜杠，避免虚拟目录部署时拼出 /WangCai//Modules/...
         url = getHostUrl().replace(/\/+$/, '') + '/' + url.replace(/^\/+/, '');

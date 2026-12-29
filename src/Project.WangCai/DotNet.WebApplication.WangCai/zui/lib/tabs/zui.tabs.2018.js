@@ -201,7 +201,7 @@
         var that = this;
         if (!tab) return [];
         var lang = that.lang;
-        return [{
+        var items = [{
             label: lang.reload,
             onClick: function () {
                 that.open(tab, true);
@@ -243,6 +243,11 @@
                 that.reopen();
             }
         }];
+        // ZUI 1.10.0 的 contextmenu 仅对禁用项加灰显样式，点击仍会触发 onClick；移除禁用项回调避免误操作
+        $.each(items, function (index, item) {
+            if (item && item.disabled) delete item.onClick;
+        });
+        return items;
     };
 
     Tabs.prototype.adjustNavs = function (immediately) {
@@ -304,17 +309,19 @@
         return $tabNav;
     };
 
-    //按 id 在实例内查找导航项与内容面板，避免全局 $('#...') 在 id 含特殊字符时报错或多实例串扰
+    //按 id 在实例内查找导航项与内容面板，避免全局 $('#...') 在 id 含特殊字符时报错、多实例同 id 串扰或 data-id 数字/字符串差异
     Tabs.prototype.getTabNav = function(tabId) {
         var that = this;
-        var el = document.getElementById('tab-nav-item-' + tabId);
-        return (el && $.contains(that.$nav[0], el)) ? $(el) : $();
+        return that.$nav.children('.tab-nav-item').filter(function() {
+            return String($(this).attr('data-id')) === String(tabId);
+        }).first();
     };
 
     Tabs.prototype.getTabPane = function(tabId) {
         var that = this;
-        var el = document.getElementById('tab-' + tabId);
-        return (el && $.contains(that.$tabs[0], el)) ? $(el) : $();
+        return that.$tabs.children('.tab-pane').filter(function() {
+            return this.id === 'tab-' + tabId;
+        }).first();
     };
 
     Tabs.prototype.getActiveTab = function() {
@@ -547,6 +554,8 @@
 
     // Extense jquery element
     $.fn.tabs = function(option) {
+        // arguments 在 each 回调内会被回调自身的 arguments 遮蔽，须在外层先保存方法参数
+        var args = Array.prototype.slice.call(arguments, 1);
         return this.each(function() {
             var $this = $(this);
             var data = $this.data(NAME);
@@ -554,7 +563,7 @@
 
             if(!data) $this.data(NAME, (data = new Tabs(this, options)));
 
-            if(typeof option == 'string') data[option].apply(data, Array.prototype.slice.call(arguments, 1));
+            if(typeof option == 'string') data[option].apply(data, args);
         });
     };
 
