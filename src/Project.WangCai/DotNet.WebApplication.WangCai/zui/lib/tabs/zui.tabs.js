@@ -38,7 +38,7 @@
                 that.type = 'ajax';
                 that.url = that.url || ($.isPlainObject(that.ajax) ? that.ajax.url : that.ajax);
             } else if(that.url) {
-                that.type = tab.ajax ? 'ajax' : 'iframe';
+                that.type = that.ajax ? 'ajax' : 'iframe';
             } else {
                 that.type = 'custom';
             }
@@ -114,7 +114,7 @@
 
         options = that.options = $.extend({}, DEFAULTS, this.$.data(), options);
         var lang   = options.lang || 'zh_cn';
-        that.lang  = $.isPlainObject(lang) ? ($.extend(true, {}, LANG[lang.lang || $.zui.clientLang()], lang)) : LANG[lang];
+        that.lang  = $.isPlainObject(lang) ? ($.extend(true, {}, LANG[lang.lang || $.zui.clientLang()] || LANG.zh_cn, lang)) : (LANG[lang] || LANG.zh_cn);
 
         // Initialize here
         var $navbar = that.$.find('.tabs-navbar');
@@ -150,10 +150,13 @@
         });
         that.closedTabs = [];
 
-        that.open(that.getActiveTab());
+        //无初始标签时不要调用 open(null)，否则会生成一个无标题的幽灵标签
+        var activeTab = that.getActiveTab();
+        activeTab && that.open(activeTab, false);
 
         $nav.on('click.' + NAME, '.tab-nav-link', function () {
-            that.open(that.getTab($(this).data('id')));
+            var tab = that.getTab($(this).data('id'));
+            if (tab) that.open(tab, false);
         }).on('click.' + NAME, '.tab-nav-close', function (e) {
             that.close($(this).closest('.tab-nav-link').data('id'));
             e.stopPropagation();
@@ -199,7 +202,7 @@
             }
         }, {
             label: lang.closeRight,
-            disabled: !$('#tab-nav-item-' + tab.id).next('.tab-nav-item:not(.hidden)').length,
+            disabled: !that.getTabNav(tab.id).next('.tab-nav-item:not(.hidden)').length,
             onClick: function () {
                 that.closeRight(tab.id);
             }
@@ -228,12 +231,21 @@
         }
         var $nav = that.$nav;
         var $navItems = $nav.find('.tab-nav-item:not(.hidden)');
-        var totalWidth = $nav.width();
         var totalCount = $navItems.length;
-        var maxWidth = Math.floor(totalWidth/totalCount);
-        if(maxWidth < 96) {
-            maxWidth = Math.floor((totalWidth-96)/(totalCount-1))
+        if (!totalCount) {
+            return;
         }
+        var totalWidth = $nav.width();
+        var maxWidth;
+        if (totalCount === 1) {
+            maxWidth = totalWidth;
+        } else {
+            maxWidth = Math.floor(totalWidth / totalCount);
+            if (maxWidth < 96) {
+                maxWidth = Math.floor((totalWidth - 96) / (totalCount - 1));
+            }
+        }
+        maxWidth = Math.max(50, maxWidth);
         $nav.toggleClass('tab-nav-condensed', maxWidth <= 50);
         $navItems.css('max-width', maxWidth);
     };
@@ -241,7 +253,7 @@
     Tabs.prototype.renderTab = function(tab, beforeTabId) {
         var that = this;
         var $nav = that.$nav;
-        var $tabNav = $('#tab-nav-item-' + tab.id);
+        var $tabNav = that.getTabNav(tab.id);
         if (!$tabNav.length) {
             var $a = $('<a class="tab-nav-link"><i class="icon"></i><span class="title"></span><i class="close tab-nav-close" title="' + that.lang.close + '">&times;</i></a>').attr({
                 href: '#tabs-item-' + tab.id,
@@ -249,7 +261,7 @@
             });
             $tabNav = $('<li class="tab-nav-item" data-id="' + tab.id + '" id="tab-nav-item-' + tab.id + '" />').append($a).appendTo(that.$nav);
             if (beforeTabId) {
-                var $before$nav = $('#tab-nav-item-' + beforeTabId);
+                var $before$nav = that.getTabNav(beforeTabId);
                 if ($before$nav.length) {
                     $tabNav.insertAfter($before$nav);
                 }
@@ -260,6 +272,19 @@
         $a.find('.icon').attr('class', 'icon ' + (tab.icon || that.options.defaultTabIcon));
         $a.find('.title').text(tab.title || tab.defaultTitle || '');
         return $tabNav;
+    };
+
+    //按 id 在实例内查找导航项与内容面板，避免全局 $('#...') 在 id 含特殊字符时报错或多实例串扰
+    Tabs.prototype.getTabNav = function(tabId) {
+        var that = this;
+        var el = document.getElementById('tab-nav-item-' + tabId);
+        return (el && $.contains(that.$nav[0], el)) ? $(el) : $();
+    };
+
+    Tabs.prototype.getTabPane = function(tabId) {
+        var that = this;
+        var el = document.getElementById('tab-' + tabId);
+        return (el && $.contains(that.$tabs[0], el)) ? $(el) : $();
     };
 
     Tabs.prototype.getActiveTab = function() {
@@ -282,8 +307,8 @@
         var that = this;
         var tab = that.getTab(tabId);
         if (tab && (forceClose || !tab.forbidClose)) {
-            $('#tab-nav-item-' + tab.id).remove();
-            $('#tab-' + tab.id).remove();
+            that.getTabNav(tab.id).remove();
+            that.getTabPane(tab.id).remove();
             tab.close();
             delete that.tabs[tab.id];
             that.closedTabs.push(tab);
@@ -295,6 +320,7 @@
                     lastTab = tab;
                 }
             });
+            that.activeTabId = lastTab ? lastTab.id : null;
             lastTab && that.open(lastTab);
         }
     };
@@ -310,7 +336,7 @@
         that.$nav.find('.tab-nav-item.active').removeClass('active');
         $tabNav.addClass('active');
 
-        var $tabPane = $('#tab-' + tab.id);
+        var $tabPane = that.getTabPane(tab.id);
         if (!$tabPane.length) {
             $tabPane = $('<div class="tab-pane" id="tab-' + tab.id + '" />').appendTo(that.$tabs);
         }
@@ -353,8 +379,8 @@
             return that.open(tab);
         }
 
-        var $tabNav = $('#tab-nav-item-' + tab.id).addClass('loading').removeClass('has-error');
-        var $tabPane = $('#tab-' + tab.id).addClass('loading').removeClass('has-error');
+        var $tabNav = that.getTabNav(tab.id).addClass('loading').removeClass('has-error');
+        var $tabPane = that.getTabPane(tab.id).addClass('loading').removeClass('has-error');
         var afterRefresh = function (content, error) {
             if (!tab.openTime) {
                 return;
@@ -407,12 +433,19 @@
         } else if (tab.type === 'iframe') {
             try {
                 var iframeName = 'tab-iframe-' + tab.id;
-                var $iframe = $('<iframe id="' + iframeName + '" name="' + iframeName + '" src="' + (tab.url) + '" frameborder="no"  allowfullscreen="true" mozallowfullscreen="true" webkitallowfullscreen="true"  allowtransparency="true" scrolling="auto" style="width: 100%; height: 100%; left: 0px;"></iframe>');
+                var $iframe = $('<iframe frameborder="no" allowfullscreen="true" mozallowfullscreen="true" webkitallowfullscreen="true" allowtransparency="true" scrolling="auto" style="width: 100%; height: 100%; left: 0px;"></iframe>').attr({
+                    id: iframeName,
+                    name: iframeName,
+                    src: tab.url
+                });
                 $iframe.appendTo($tabPane.empty());
                 $('<div class="tab-iframe-cover" />').appendTo($tabPane);
-                var frame = document.getElementById(iframeName);
+                var frame = $iframe[0];
+                var frameLoaded = false;
                 frame.onload = frame.onreadystatechange = function() {
-                    if(this.readyState && this.readyState != 'complete') return;
+                    if (this.readyState && this.readyState != 'complete') return;
+                    if (frameLoaded) return;
+                    frameLoaded = true;
                     afterRefresh();
                     var contentDocument = frame.contentDocument;
                     if (contentDocument && !tab.title) {
@@ -447,12 +480,14 @@
     };
 
     Tabs.prototype.closeRight = function(tabId) {
-        var $tabNav = $('#tab-nav-item-' + tabId);
-        var $rightNav = $tabNav.next('.tab-nav-item:not(.hidden)');
-        while ($rightNav.length) {
-            this.close($rightNav.data('id'));
-            $rightNav = $tabNav.next('.tab-nav-item:not(.hidden)');
-        }
+        var that = this;
+        var ids = [];
+        that.getTabNav(tabId).nextAll('.tab-nav-item:not(.hidden)').each(function () {
+            ids.push($(this).data('id'));
+        });
+        $.each(ids, function (index, id) {
+            that.close(id);
+        });
     };
 
     Tabs.prototype.closeAll = function() {
@@ -478,7 +513,7 @@
 
             if(!data) $this.data(NAME, (data = new Tabs(this, options)));
 
-            if(typeof option == 'string') data[option]();
+            if(typeof option == 'string') data[option].apply(data, Array.prototype.slice.call(arguments, 1));
         });
     };
 

@@ -87,8 +87,12 @@ function initMenuTree(islink) {
     //先清空NAV菜单内容
     navObj.html('');
     navGroupObj.each(function (i) {
-        //添加菜单导航
-        var navHtml = $('<a onclick="openTab(\'' + $(this).children("h1").attr("id") + '\',\'' + $(this).children("h1").attr("navurl") + '\',\'' + $(this).children("h1").attr("title") + '\')" href="javascript:;">' + $(this).children("h1").attr("title") + '</a>').appendTo(navObj);
+        var h1Obj = $(this).children("h1");
+        var navId = h1Obj.attr("id");
+        var navUrl = h1Obj.attr("navurl");
+        var navTitle = h1Obj.attr("title") || "";
+        //添加菜单导航（不使用内联 onclick，避免无导航链接时拼出 'undefined'，也避免标题含引号破坏脚本）
+        var navHtml = $('<a href="javascript:;"></a>').text(navTitle).appendTo(navObj);
         //默认选中第一项
         if (i === 0) {
             $(this).show();
@@ -100,6 +104,10 @@ function initMenuTree(islink) {
             $(this).addClass("selected");
             navGroupObj.hide();
             navGroupObj.eq(navObj.children("a").index($(this))).show();
+            //仅当顶级菜单配置了 id 与 navurl 时才打开对应标签页
+            if (navId && navUrl) {
+                openTab(navId, navUrl, navTitle);
+            }
         });
         //首先隐藏所有的UL
         $(this).find("ul").hide();
@@ -158,9 +166,10 @@ function initMenuTree(islink) {
                     });
 
                 } else {
-                    //如果a有自定义图标则将图标插入，否则使用默认的样式
-                    if (typeof (liObj.children("a").attr("icon")) != "undefined") {
-                        lastIconObj.append('<img src="' + liObj.children("a").attr("icon") + '" />');
+                    //如果a有自定义图标则将图标插入，否则使用默认的样式（后端输出 menuicon，兼容旧 icon）
+                    var menuIcon = liObj.children("a").attr("menuicon") || liObj.children("a").attr("icon");
+                    if (menuIcon) {
+                        lastIconObj.append($('<img />').attr("src", menuIcon));
                     } else if (typeof (liObj.children("a").attr("href")) == "undefined" || liObj.children("a").attr("href").length < 2) { //如果没有链接
                         liObj.children("a").removeAttr("href");
                         lastIconObj.addClass("folder");
@@ -268,27 +277,21 @@ function linkMenuTree(islink, navid) {
         //检查是否需要保存到cookie
         if (argument === 2) {
             addCookie("dotnet_navid_cookie", navid, 240);
-            //保存navurl
-            addCookie("dotnet_navurl_cookie", $(this).attr("navurl"), 240);
+            //保存navurl（此处 this 为 window，须从 cookieObj 读取）
+            addCookie("dotnet_navurl_cookie", cookieObj.attr("navurl") || "", 240);
         }
-        //检查是否需要跳转链接
-        if (islink === true && cookieObj.attr("href") !== "" && cookieObj.attr("href") !== "#") {
+        //检查是否需要跳转链接（菜单 href 统一为 javascript:;，故以 navurl 判断是否可打开标签页）
+        var navUrl = cookieObj.attr("navurl");
+        var navId = cookieObj.attr("navid");
+        var navTitle = cookieObj.text().replace(/^\s+|\s+$/g, '');
+        if (islink === true && navUrl && navUrl.indexOf("MainTabs.aspx") === -1) {
             var returnUrl = getUrlQueryString("ReturnUrl");
-            console.log(returnUrl);
             if (returnUrl !== undefined && returnUrl !== '' && returnUrl !== null && returnUrl.indexOf("MainTabs.aspx") === -1) {
-                //frames["fraContent"].location.href = returnUrl;
-                //console.log(returnUrl);
-                openTab(new Date().getTime(), returnUrl);
+                //使用菜单 navid 作为稳定 id，避免时间戳导致每次刷新重复打开标签
+                openTab(navId, returnUrl, navTitle);
             }
             else {
-                //frames["fraContent"].location.href = cookieObj.attr("href");
-                //console.log(cookieObj.attr("navid"));
-                //console.log(cookieObj.attr("navurl"));
-                var navUrl = cookieObj.attr("navurl");
-                if (navUrl !== undefined && navUrl !== '' && navUrl !== null && navUrl.indexOf("MainTabs.aspx") === -1) {
-                    openTab(cookieObj.attr("navid"), navUrl);
-                }
-
+                openTab(navId, navUrl, navTitle);
             }
         }
     } else if (argument === 2) {
@@ -374,7 +377,7 @@ function togglePopMenu() {
 
 //写Cookie
 function addCookie(objName, objValue, objHours) {
-    var str = objName + "=" + escape(objValue);
+    var str = objName + "=" + encodeURIComponent(objValue == null ? "" : objValue);
     if (objHours > 0) {//为0时不设定过期时间，浏览器关闭时cookie自动消失
         var date = new Date();
         var ms = objHours * 3600 * 1000;
@@ -386,32 +389,38 @@ function addCookie(objName, objValue, objHours) {
 
 //读Cookie
 function getCookie(objName) {//获取指定名称的cookie的值
-    var arrStr = document.cookie.split("; ");
+    var arrStr = document.cookie.split(";");
     for (var i = 0; i < arrStr.length; i++) {
-        var temp = arrStr[i].split("=");
-        if (temp[0] === objName) return unescape(temp[1]);
+        var item = arrStr[i].replace(/^\s+|\s+$/g, '');
+        var pos = item.indexOf("=");
+        if (pos > 0 && item.substring(0, pos) === objName) {
+            var value = item.substring(pos + 1);
+            try {
+                return decodeURIComponent(value);
+            } catch (e) {
+                return value;
+            }
+        }
     }
     return "";
 }
-//获取制定参数值
+//获取指定参数值
 function getUrlQueryString(name) {
     var reg = new RegExp("(^|&)" + name + "=([^&]*)(&|$)", "i");
     var r = window.location.search.substr(1).match(reg);
-    if (r != null) return unescape(r[2]); return null;
+    if (r != null) {
+        try {
+            return decodeURIComponent(r[2]);
+        } catch (e) {
+            return r[2];
+        }
+    }
+    return null;
 }
-//获取域名
+//获取应用根路径（按当前页面所在目录计算，兼容虚拟目录与文件名大小写）
 function getHostUrl() {
-    var url = document.location.toString();
-    var http = url.split("//");
-
-    var domain = http[1].split("/");
-    var path = window.location.pathname.replace('/MainTabs.aspx','');
-    if (path == "") {
-        return http[0] + "//" + domain[0];
-    }
-    else {
-        return http[0] + "//" + domain[0] + path;
-    }
+    var path = window.location.pathname.replace(/\/[^/]*$/, '');
+    return window.location.protocol + '//' + window.location.host + path;
 }
 
 $(function () {
@@ -426,32 +435,31 @@ $(function () {
             forbidClose: true
         }
     ];
-    //发送AJAX请求
-    $.ajax({
-        type: "post",
-        url: "./tools/MenuTabs.ashx?action=gettab&time=" + Math.random(),
-        dataType: "json",
-        success: function (data, textStatus) {
-            //console.log(JSON.stringify(data.message));
-            //tabs = JSON.parse(JSON.stringify(data.message));
-            //tabs = data.message;
-            //初始化标签页管理器
-            //$('#myTabs').tabs({ tabs: tabs });
-        }
-    });
+    //初始化标签页管理器（原 gettab 的 AJAX 请求结果未被使用且会返回全部菜单，故移除该无效请求）
     $('#myTabs').tabs({ tabs: tabs });
 });
 
 function openTab(id, url, title) {
 
-    //获取标签页管理器对象实例
+    //获取标签页管理器对象实例（初始化完成前点击时安全返回）
     var myTabs = $('#myTabs').data('zui.tabs');
+    if (!myTabs) {
+        return;
+    }
 
-    if (url == undefined) {
+    //空 URL（undefined / null / 空串 / 纯空白）统一打开应用根路径
+    if (url == null) {
+        url = '';
+    }
+    url = String(url).replace(/^\s+|\s+$/g, '');
+    if (url === '') {
         url = getHostUrl();
     }
-    else if (url.toLowerCase().indexOf("http") === -1) {
-        url = getHostUrl() + "/" + url;
+    else if (!/^(?:https?:)?\/\//i.test(url)) {
+        //仅 http://、https://、// 开头的地址视为绝对 URL；
+        //相对路径含 http 子串（如 Modules/httpTest.aspx）不能被误判为绝对地址
+        //去掉基址尾部与 url 首部的斜杠，避免虚拟目录部署时拼出 /WangCai//Modules/...
+        url = getHostUrl().replace(/\/+$/, '') + '/' + url.replace(/^\/+/, '');
     }
     //要打开的标签页对象
     var myTab = {
@@ -464,7 +472,7 @@ function openTab(id, url, title) {
     myTabs.open(myTab, false);
 }
 
-$('#myTabs').on('onLoad', function (tab) {
-    console.log(tab);
+//callComEvent 底层用 triggerHandler，回调第 1 个参数为 Event，第 2 个才是 tab
+$('#myTabs').on('onLoad', function (e, tab) {
     console.log('标签页 ' + tab.id + ' 加载完成了。');
 });

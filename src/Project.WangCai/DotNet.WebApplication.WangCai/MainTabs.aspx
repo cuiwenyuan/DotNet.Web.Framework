@@ -21,7 +21,7 @@
     <link href="zui/css/zui.min.css" rel="stylesheet">
     <link href="zui/lib/tabs/zui.tabs.css" rel="stylesheet">
     <link href="zui/global.css" rel="stylesheet">
-    <link href="skin/default/style.tabs.css?timestamp=new Date().getTime()" rel="stylesheet" />
+    <link href="skin/default/style.tabs.css?timestamp=<%= DateTime.Now.Ticks %>" rel="stylesheet" />
 </head>
 <body class="indexbody">
     <form id="form1" runat="server">
@@ -98,13 +98,13 @@
     <script src="js/My97DatePicker/WdatePicker.js"></script>
     <script src="js/common.js"></script>
     <script src="skin/default/jquery.nicescroll.js"></script>
-    <script src="zui/lib/tabs/zui.tabs.2018.js?timestamp=new Date().getTime()"></script>
-    <script src="skin/default/layout.tabs.js?timestamp=new Date().getTime()"></script>
+    <script src="zui/lib/tabs/zui.tabs.2018.js?timestamp=<%= DateTime.Now.Ticks %>"></script>
+    <script src="skin/default/layout.tabs.js?timestamp=<%= DateTime.Now.Ticks %>"></script>
     <script src="js/ClearServerCache.js"></script>
     <% if (BaseSystemInfo.CheckOnline)
         {
     %>
-    <script src="js/refresh.js?timestamp=new Date().getTime()"></script>
+    <script src="js/refresh.js?timestamp=<%= DateTime.Now.Ticks %>"></script>
     <%
         }
     %>

@@ -8,6 +8,7 @@ using DotNet.Util;
 using DotNet.Business;
 using System.Data;
 using System.Text;
+using Newtonsoft.Json;
 
 namespace DotNet.WebApplication.Tools
 {
@@ -193,40 +194,28 @@ namespace DotNet.WebApplication.Tools
             //{
             //    GetSubTab(context, userModuleList, entityTop.Id, true);
             //}
-            var sb = PoolUtil.StringBuilder.Get();
+            var tabs = new List<object>();
             if (userModuleList != null)
             {
-                var entityList = userModuleList.Where(entity => entity.IsMenu == 1 && entity.Deleted == 0 && entity.Enabled == 1).OrderBy(entity => entity.SortCode).ThenBy(entity => entity.Id);
-                if (entityList != null)
+                var entityList = userModuleList.Where(entity => entity.IsMenu == 1 && entity.Deleted == 0 && entity.Enabled == 1)
+                    .OrderBy(entity => entity.SortCode).ThenBy(entity => entity.Id);
+                foreach (var entity in entityList)
                 {
-                    sb.Append("[");
-                    var i = 1;
-                    foreach (var entity in entityList)
+                    if (!entity.NavigateUrl.IsNullOrEmpty())
                     {
-                        if (!entity.NavigateUrl.IsNullOrEmpty())
+                        tabs.Add(new
                         {
-                            sb.Append("{");
-                            sb.Append("\"id\": " + entity.Id + ",");
-                            sb.Append("\"url\": \"" + entity.NavigateUrl + "\",");
-                            sb.Append("\"type\": \"iframe\",");
-                            sb.Append("\"title\": \"" + entity.Name + "\"");
-                            if (entityList.Count() != i)
-                            {
-                                sb.Append("},");
-                            }
-                            else
-                            {
-                                sb.Append("}");
-                            }
-                        }
-
-                        i++;
+                            id = entity.Id,
+                            url = entity.NavigateUrl,
+                            type = "iframe",
+                            title = entity.Name
+                        });
                     }
-                    sb.Append("]");
                 }
             }
 
-            context.Response.Write(new AshxResult().Success(sb.Return()));
+            //用 JSON 序列化器输出，避免手工拼接在末尾菜单无链接时产生尾逗号及特殊字符未转义
+            context.Response.Write(new AshxResult().Success(JsonConvert.SerializeObject(tabs)));
             return;
         }
 
