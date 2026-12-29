@@ -82,7 +82,8 @@ The underlying libraries are not included as source here. They are published on 
 ├── SECURITY.md                              # Security policy
 ├── CHANGELOG.md                             # Changelog
 ├── docs/
-│   ├── Business_WangCai.sql                 # Business_WangCai schema script
+│   ├── Business_WangCai.sql                 # Business_WangCai schema script (schema only)
+│   ├── UserCenter5_WangCai.sql              # UserCenter5_WangCai script (seed data + demo users)
 │   └── DATABASE.md                          # Database setup guide (Chinese)
 ├── .github/                                 # Issue / PR templates and CI
 └── src/
@@ -116,8 +117,12 @@ The underlying libraries are not included as source here. They are published on 
    copy src\Project.WangCai\DotNet.WebApplication.WangCai\web.config.example src\Project.WangCai\DotNet.WebApplication.WangCai\web.config
    ```
 
-4. **Prepare the database**: the `Business_WangCai` schema script is bundled at [docs/Business_WangCai.sql](docs/Business_WangCai.sql) (20 business tables, schema only, no seed data). The `UserCenter5_WangCai` script (users/roles/menus) is still to be provided by the maintainer; see [Database Setup](docs/DATABASE.md) (Chinese) for import steps and data-file path notes.
-5. **Build and run**: set `DotNet.WebApplication.WangCai` as the startup project; `DotNet.WebApi.WangCai` hosts the Web API and Swagger help pages.
+4. **Prepare the database**: both database scripts are bundled under `docs/`:
+   - [docs/UserCenter5_WangCai.sql](docs/UserCenter5_WangCai.sql): users/roles/menus database (34 tables, menu & dictionary seed data, sanitized demo accounts);
+   - [docs/Business_WangCai.sql](docs/Business_WangCai.sql): business database (20 business tables + paging stored procedure, schema only).
+
+   Both `CREATE DATABASE` statements default to `D:\Dbs\` physical file paths; see [Database Setup](docs/DATABASE.md) (Chinese) for import steps and path replacement instructions.
+5. **Build and run**: set `DotNet.WebApplication.WangCai` as the startup project and sign in with `Administrator` / `123456` (local demo only — change the password before exposing the app). `DotNet.WebApi.WangCai` hosts the Web API and Swagger help pages.
 
 ### Configuration & Security
 
@@ -128,7 +133,7 @@ The underlying libraries are not included as source here. They are published on 
 
 - **NuGet restore fails / `Wangcaisoft.*` packages not found?** All packages are public on [NuGet.org](https://www.nuget.org/packages?q=wangcaisoft). Check access to nuget.org and restore via Visual Studio's NuGet Package Manager.
 - **Missing `Web.config` error?** For security, real configs are not committed. Follow step 3 above to copy from `.config.example` and fill in local values.
-- **Where are the database schema scripts?** `Business_WangCai` is bundled at `docs/Business_WangCai.sql` (schema only); the `UserCenter5_WangCai` user/permission schema script will be provided by the maintainer later. See [docs/DATABASE.md](docs/DATABASE.md) (Chinese) for details.
+- **Where are the database scripts? What is the default login?** Both are bundled in `docs/`: `UserCenter5_WangCai.sql` (user/permission tables with menu/dictionary seed data and sanitized demo users, password `123456`) and `Business_WangCai.sql` (business tables, schema only). See [docs/DATABASE.md](docs/DATABASE.md) (Chinese) for details.
 - **Can VS Code build and publish this?** This is a legacy .NET Framework WebApplication; Visual Studio is recommended for building, debugging, and publishing. VS Code requires custom MSBuild tasks and has no web publish wizard.
 - **HTTP 500 or HTTPS redirect issues after Release publish?** `Web.Release.config` inserts a forced HTTPS rewrite rule that requires the IIS URL Rewrite module. Remove the `<rewrite>` node if you do not use it.
 

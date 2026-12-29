@@ -11,6 +11,7 @@
 
 ## [Unreleased]
 
+- 新增 `UserCenter5_WangCai` 用户权限库脚本 `docs/UserCenter5_WangCai.sql`（34 张表、菜单/字典种子数据与脱敏演示账号，默认密码 `123456`，统一改为 PBKDF2 哈希），至此两个数据库脚本均已提供，并同步更新导入说明与中英文 README
 - 补充中英文 README 第三方组件版权与许可证说明（区分 MIT、BSD-3-Clause、Apache-2.0、LGPL-2.1、微软 EULA 及 Lodop、My97DatePicker 等专有/自定义授权组件）
 
 ## [4.6.2026.1228] - 2026-12-28

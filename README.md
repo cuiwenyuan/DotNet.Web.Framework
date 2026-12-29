@@ -82,7 +82,8 @@ flowchart TB
 ├── SECURITY.md                              # 安全策略
 ├── CHANGELOG.md                             # 更新日志
 ├── docs/
-│   ├── Business_WangCai.sql                 # Business_WangCai 业务库表结构脚本
+│   ├── Business_WangCai.sql                 # Business_WangCai 业务库表结构脚本（纯结构）
+│   ├── UserCenter5_WangCai.sql              # UserCenter5_WangCai 用户/权限库脚本（含种子数据与演示账号）
 │   └── DATABASE.md                          # 数据库准备说明
 ├── .github/                                 # Issue / PR 模板与 CI
 └── src/
@@ -116,8 +117,12 @@ flowchart TB
    copy src\Project.WangCai\DotNet.WebApplication.WangCai\web.config.example src\Project.WangCai\DotNet.WebApplication.WangCai\web.config
    ```
 
-4. **准备数据库**：`Business_WangCai` 表结构脚本已附带（[docs/Business_WangCai.sql](docs/Business_WangCai.sql)，含 20 张业务表，纯结构无初始数据）；`UserCenter5_WangCai`（用户/权限/菜单库）脚本待维护者后续提供。导入步骤及数据文件路径注意事项见 [数据库准备说明](docs/DATABASE.md)。
-5. **编译运行**：将 `DotNet.WebApplication.WangCai` 设为启动项目，编译并运行；`DotNet.WebApi.WangCai` 提供 Web API 与 Swagger 帮助页。
+4. **准备数据库**：两个数据库脚本均已附带在 `docs/` 下：
+   - [docs/UserCenter5_WangCai.sql](docs/UserCenter5_WangCai.sql)：用户/权限/菜单库（34 张表 + 菜单/字典种子数据 + 已脱敏演示账号）；
+   - [docs/Business_WangCai.sql](docs/Business_WangCai.sql)：业务库（20 张业务表 + 分页存储过程，纯结构无初始数据）。
+
+   注意脚本内 `CREATE DATABASE` 默认使用 `D:\Dbs` 路径，导入步骤与路径替换方法见 [数据库准备说明](docs/DATABASE.md)。
+5. **编译运行**：将 `DotNet.WebApplication.WangCai` 设为启动项目，编译并运行；使用默认账号 `Administrator`、密码 `123456` 登录后台（仅限本地演示，对外部署前请修改密码）。`DotNet.WebApi.WangCai` 提供 Web API 与 Swagger 帮助页。
 
 ### 配置与安全提示
 
@@ -128,7 +133,7 @@ flowchart TB
 
 - **NuGet 还原失败 / 找不到 `Wangcaisoft.*`？** 这些包均公开发布在 [NuGet.org](https://www.nuget.org/packages?q=wangcaisoft)，请确认能访问 nuget.org，并优先使用 Visual Studio 的 NuGet 包管理器还原。
 - **项目提示缺少 `Web.config`？** 出于安全考虑仓库不入库真实配置，请按「快速开始」第 3 步从 `.config.example` 复制并填写本地值。
-- **数据库表结构从哪里来？** `Business_WangCai` 建表脚本已随仓库提供（`docs/Business_WangCai.sql`）；`UserCenter5_WangCai` 用户权限库脚本将由维护者后续提供，详见 [docs/DATABASE.md](docs/DATABASE.md)。
+- **数据库脚本从哪里来？默认账号是什么？** 两个库脚本均已随仓库提供：`docs/UserCenter5_WangCai.sql`（含菜单/字典种子数据与已脱敏演示账号，默认密码 `123456`）和 `docs/Business_WangCai.sql`（纯业务表结构），详见 [docs/DATABASE.md](docs/DATABASE.md)。
 - **能用 VS Code 编译发布吗？** 本项目是旧式 .NET Framework WebApplication，建议使用 Visual Studio 编译、调试与发布；VS Code 需自行配置 MSBuild 任务且无 Web 发布向导。
 - **Release 发布后提示 500 或 HTTPS 跳转异常？** `Web.Release.config` 包含强制 HTTPS 重写规则，需在 IIS 安装 URL Rewrite 模块；不使用可移除该 `<rewrite>` 节点。
 
