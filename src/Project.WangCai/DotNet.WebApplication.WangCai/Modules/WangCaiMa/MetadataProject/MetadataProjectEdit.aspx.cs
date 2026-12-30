@@ -155,22 +155,22 @@ public partial class MetadataProjectEdit : BasePage
             allowAccess = true;
         }
         //判断权限是否是子系统、父/本模块管理员
-        if (!allowAccess && (IsUserInRole("WangCaiMaAdmin") || IsUserInRole("WangCaiMaAdmin") || IsUserInRole("WangCaiMaMetadataProjectAdmin")))
+        if (!allowAccess && (IsUserInRole("WangCaiMaAdmin") || IsUserInRole("WangCaiMaMetadataProjectAdmin")))
         {
             allowAccess = true;
         }
         //判断权限是否是子系统、父/本模块主管
-        if (!allowAccess && (IsUserInRole("WangCaiMaSupervisor") || IsUserInRole("WangCaiMaSupervisor") || IsUserInRole("WangCaiMaMetadataProjectSupervisor")))
+        if (!allowAccess && (IsUserInRole("WangCaiMaSupervisor") || IsUserInRole("WangCaiMaMetadataProjectSupervisor")))
         {
             allowAccess = true;
         }
         //判断权限是否是子系统、父/本模块审核员
-        if (!allowAccess && (IsUserInRole("WangCaiMaAuditor") || IsUserInRole("WangCaiMaAuditor") || IsUserInRole("WangCaiMaMetadataProjectAuditor")))
+        if (!allowAccess && (IsUserInRole("WangCaiMaAuditor") || IsUserInRole("WangCaiMaMetadataProjectAuditor")))
         {
             allowAccess = true;
         }
         //判断权限是否是子系统、父/本模块操作员
-        if (!allowAccess && (IsUserInRole("WangCaiMaOperator") || IsUserInRole("WangCaiMaOperator") || IsUserInRole("WangCaiMaMetadataProjectOperator")))
+        if (!allowAccess && (IsUserInRole("WangCaiMaOperator") || IsUserInRole("WangCaiMaMetadataProjectOperator")))
         {
             allowAccess = true;
         }

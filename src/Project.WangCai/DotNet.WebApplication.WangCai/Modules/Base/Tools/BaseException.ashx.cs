@@ -556,71 +556,71 @@ namespace DotNet.WebApplication.Modules.Base.Tools
             }
             if (!result && code.EndsWith(".Audit"))
             {
-                if (basePage.IsUserInRole("BaseAuditor") || basePage.IsUserInRole("BaseAuditor") || basePage.IsUserInRole("BaseBaseExceptionAuditor"))
+                if (basePage.IsUserInRole("BaseAuditor") || basePage.IsUserInRole("BaseBaseExceptionAuditor"))
                 {
                     result = true;
                 }
             }
             if (!result && code.EndsWith(".UndoAudit"))
             {
-                if (basePage.IsUserInRole("BaseAuditor") || basePage.IsUserInRole("BaseAuditor") || basePage.IsUserInRole("BaseBaseExceptionAuditor"))
+                if (basePage.IsUserInRole("BaseAuditor") || basePage.IsUserInRole("BaseBaseExceptionAuditor"))
                 {
                     result = true;
                 }
             }
             if (!result && code.EndsWith(".Cancel"))
             {
-                if (basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseBaseExceptionOperator"))
+                if (basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseBaseExceptionOperator"))
                 {
                     result = true;
                 }
             }
             if (!result && code.EndsWith(".UndoCancel"))
             {
-                if (basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseBaseExceptionOperator"))
+                if (basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseBaseExceptionOperator"))
                 {
                     result = true;
                 }
             }
             if (!result && code.EndsWith(".Delete"))
             {
-                if (basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseBaseExceptionOperator"))
+                if (basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseBaseExceptionOperator"))
                 {
                     result = true;
                 }
             }
             if (!result && code.EndsWith(".UndoDelete"))
             {
-                if (basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseBaseExceptionOperator"))
+                if (basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseBaseExceptionOperator"))
                 {
                     result = true;
                 }
             }
             if (!result && (code.EndsWith(".Add") || code.EndsWith(".Save")))
             {
-                if (basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseBaseExceptionOperator"))
+                if (basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseBaseExceptionOperator"))
                 {
                     result = true;
                 }
             }
             if (!result && code.EndsWith(".Edit"))
             {
-                if (basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseBaseExceptionOperator"))
+                if (basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseBaseExceptionOperator"))
                 {
                     result = true;
                 }
             }
             if (!result && code.EndsWith(".Get"))
             {
-                if (basePage.IsUserInRole("BaseGuest") || basePage.IsUserInRole("BaseGuest") || basePage.IsUserInRole("BaseBaseExceptionGuest") ||
-                    basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseBaseExceptionOperator") ||
-                    basePage.IsUserInRole("BaseAuditor") || basePage.IsUserInRole("BaseAuditor") || basePage.IsUserInRole("BaseBaseExceptionAuditor") ||
-                    basePage.IsUserInRole("BaseSupervisor") || basePage.IsUserInRole("BaseSupervisor") || basePage.IsUserInRole("BaseBaseExceptionSupervisor"))
+                if (basePage.IsUserInRole("BaseGuest") || basePage.IsUserInRole("BaseBaseExceptionGuest") ||
+                    basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseBaseExceptionOperator") ||
+                    basePage.IsUserInRole("BaseAuditor") || basePage.IsUserInRole("BaseBaseExceptionAuditor") ||
+                    basePage.IsUserInRole("BaseSupervisor") || basePage.IsUserInRole("BaseBaseExceptionSupervisor"))
                 {
                     result = true;
                 }
             }
-            if (!result && (basePage.IsUserInRole("BaseAdmin") || basePage.IsUserInRole("BaseAdmin") || basePage.IsUserInRole("BaseBaseExceptionAdmin")))
+            if (!result && (basePage.IsUserInRole("BaseAdmin") || basePage.IsUserInRole("BaseBaseExceptionAdmin")))
             {
                 result = true;
             }

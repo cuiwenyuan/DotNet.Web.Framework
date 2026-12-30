@@ -977,71 +977,71 @@ namespace DotNet.WebApplication.Modules.Base.Tools
             }
             if (!result && code.EndsWith(".Audit"))
             {
-                if (basePage.IsUserInRole("BaseAuditor") || basePage.IsUserInRole("BaseAuditor") || basePage.IsUserInRole("BaseBaseModuleAuditor"))
+                if (basePage.IsUserInRole("BaseAuditor") || basePage.IsUserInRole("BaseBaseModuleAuditor"))
                 {
                     result = true;
                 }
             }
             if (!result && code.EndsWith(".UndoAudit"))
             {
-                if (basePage.IsUserInRole("BaseAuditor") || basePage.IsUserInRole("BaseAuditor") || basePage.IsUserInRole("BaseBaseModuleAuditor"))
+                if (basePage.IsUserInRole("BaseAuditor") || basePage.IsUserInRole("BaseBaseModuleAuditor"))
                 {
                     result = true;
                 }
             }
             if (!result && code.EndsWith(".Cancel"))
             {
-                if (basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseBaseModuleOperator"))
+                if (basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseBaseModuleOperator"))
                 {
                     result = true;
                 }
             }
             if (!result && code.EndsWith(".UndoCancel"))
             {
-                if (basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseBaseModuleOperator"))
+                if (basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseBaseModuleOperator"))
                 {
                     result = true;
                 }
             }
             if (!result && code.EndsWith(".Delete"))
             {
-                if (basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseBaseModuleOperator"))
+                if (basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseBaseModuleOperator"))
                 {
                     result = true;
                 }
             }
             if (!result && code.EndsWith(".UndoDelete"))
             {
-                if (basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseBaseModuleOperator"))
+                if (basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseBaseModuleOperator"))
                 {
                     result = true;
                 }
             }
             if (!result && (code.EndsWith(".Add") || code.EndsWith(".Save")))
             {
-                if (basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseBaseModuleOperator"))
+                if (basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseBaseModuleOperator"))
                 {
                     result = true;
                 }
             }
             if (!result && code.EndsWith(".Edit"))
             {
-                if (basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseBaseModuleOperator"))
+                if (basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseBaseModuleOperator"))
                 {
                     result = true;
                 }
             }
             if (!result && code.EndsWith(".Get"))
             {
-                if (basePage.IsUserInRole("BaseGuest") || basePage.IsUserInRole("BaseGuest") || basePage.IsUserInRole("BaseBaseModuleGuest") ||
-                    basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseBaseModuleOperator") ||
-                    basePage.IsUserInRole("BaseAuditor") || basePage.IsUserInRole("BaseAuditor") || basePage.IsUserInRole("BaseBaseModuleAuditor") ||
-                    basePage.IsUserInRole("BaseSupervisor") || basePage.IsUserInRole("BaseSupervisor") || basePage.IsUserInRole("BaseBaseModuleSupervisor"))
+                if (basePage.IsUserInRole("BaseGuest") || basePage.IsUserInRole("BaseBaseModuleGuest") ||
+                    basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseBaseModuleOperator") ||
+                    basePage.IsUserInRole("BaseAuditor") || basePage.IsUserInRole("BaseBaseModuleAuditor") ||
+                    basePage.IsUserInRole("BaseSupervisor") || basePage.IsUserInRole("BaseBaseModuleSupervisor"))
                 {
                     result = true;
                 }
             }
-            if (!result && (basePage.IsUserInRole("BaseAdmin") || basePage.IsUserInRole("BaseAdmin") || basePage.IsUserInRole("BaseBaseModuleAdmin")))
+            if (!result && (basePage.IsUserInRole("BaseAdmin") || basePage.IsUserInRole("BaseBaseModuleAdmin")))
             {
                 result = true;
             }

@@ -232,12 +232,12 @@ public partial class BaseLogShow : BasePage
             allowAccess = true;
         }
         //判断权限是否是子系统、父/本模块管理员
-        if (!allowAccess && (IsUserInRole("BaseAdmin") || IsUserInRole("BaseAdmin") || IsUserInRole("BaseLogAdmin")))
+        if (!allowAccess && (IsUserInRole("BaseAdmin") || IsUserInRole("BaseLogAdmin")))
         {
             allowAccess = true;
         }
         //判断权限是否是子系统、父/本模块访客
-        if (!allowAccess && (IsUserInRole("BaseGuest") || IsUserInRole("BaseGuest") || IsUserInRole("BaseLogGuest")))
+        if (!allowAccess && (IsUserInRole("BaseGuest") || IsUserInRole("BaseLogGuest")))
         {
             allowAccess = true;
         }

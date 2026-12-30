@@ -107,27 +107,27 @@ public partial class MetadataColumnAdmin : BasePage
             allowAccess = true;
         }
         //判断权限是否是子系统、父/本模块管理员
-        if (!allowAccess && (IsUserInRole("WangCaiMaAdmin") || IsUserInRole("WangCaiMaAdmin") || IsUserInRole("WangCaiMaMetadataColumnAdmin")))
+        if (!allowAccess && (IsUserInRole("WangCaiMaAdmin") || IsUserInRole("WangCaiMaMetadataColumnAdmin")))
         {
             allowAccess = true;
         }
         //判断权限是否是子系统、父/本模块主管
-        if (!allowAccess && (IsUserInRole("WangCaiMaSupervisor") || IsUserInRole("WangCaiMaSupervisor") || IsUserInRole("WangCaiMaMetadataColumnSupervisor")))
+        if (!allowAccess && (IsUserInRole("WangCaiMaSupervisor") || IsUserInRole("WangCaiMaMetadataColumnSupervisor")))
         {
             allowAccess = true;
         }
         //判断权限是否是子系统、父/本模块审核员
-        if (!allowAccess && (IsUserInRole("WangCaiMaAuditor") || IsUserInRole("WangCaiMaAuditor") || IsUserInRole("WangCaiMaMetadataColumnAuditor")))
+        if (!allowAccess && (IsUserInRole("WangCaiMaAuditor") || IsUserInRole("WangCaiMaMetadataColumnAuditor")))
         {
             allowAccess = true;
         }
         //判断权限是否是子系统、父/本模块操作员
-        if (!allowAccess && (IsUserInRole("WangCaiMaOperator") || IsUserInRole("WangCaiMaOperator") || IsUserInRole("WangCaiMaMetadataColumnOperator")))
+        if (!allowAccess && (IsUserInRole("WangCaiMaOperator") || IsUserInRole("WangCaiMaMetadataColumnOperator")))
         {
             allowAccess = true;
         }
         //判断权限是否是子系统、父/本模块访客，仅用于List页面
-        //if (!allowAccess && (IsUserInRole("WangCaiMaGuest") || IsUserInRole("WangCaiMaGuest") || IsUserInRole("WangCaiMaMetadataColumnGuest")))
+        //if (!allowAccess && (IsUserInRole("WangCaiMaGuest") || IsUserInRole("WangCaiMaMetadataColumnGuest")))
         //{
         //    allowAccess = true;
         //}

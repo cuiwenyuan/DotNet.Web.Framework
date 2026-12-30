@@ -638,71 +638,71 @@ namespace DotNet.WebApplication.Modules.ITAMS.Tools
             }
             if (!result && code.EndsWith(".Audit"))
             {
-                if (basePage.IsUserInRole("ITAMSAuditor") || basePage.IsUserInRole("ITAMSAuditor") || basePage.IsUserInRole("ITAMSServerAssetAuditor"))
+                if (basePage.IsUserInRole("ITAMSAuditor") || basePage.IsUserInRole("ITAMSServerAssetAuditor"))
                 {
                     result = true;
                 }
             }
             if (!result && code.EndsWith(".UndoAudit"))
             {
-                if (basePage.IsUserInRole("ITAMSAuditor") || basePage.IsUserInRole("ITAMSAuditor") || basePage.IsUserInRole("ITAMSServerAssetAuditor"))
+                if (basePage.IsUserInRole("ITAMSAuditor") || basePage.IsUserInRole("ITAMSServerAssetAuditor"))
                 {
                     result = true;
                 }
             }
             if (!result && code.EndsWith(".Cancel"))
             {
-                if (basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSServerAssetOperator"))
+                if (basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSServerAssetOperator"))
                 {
                     result = true;
                 }
             }
             if (!result && code.EndsWith(".UndoCancel"))
             {
-                if (basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSServerAssetOperator"))
+                if (basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSServerAssetOperator"))
                 {
                     result = true;
                 }
             }
             if (!result && code.EndsWith(".Delete"))
             {
-                if (basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSServerAssetOperator"))
+                if (basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSServerAssetOperator"))
                 {
                     result = true;
                 }
             }
             if (!result && code.EndsWith(".UndoDelete"))
             {
-                if (basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSServerAssetOperator"))
+                if (basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSServerAssetOperator"))
                 {
                     result = true;
                 }
             }
             if (!result && (code.EndsWith(".Add") || code.EndsWith(".Save")))
             {
-                if (basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSServerAssetOperator"))
+                if (basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSServerAssetOperator"))
                 {
                     result = true;
                 }
             }
             if (!result && code.EndsWith(".Edit"))
             {
-                if (basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSServerAssetOperator"))
+                if (basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSServerAssetOperator"))
                 {
                     result = true;
                 }
             }
             if (!result && code.EndsWith(".Get"))
             {
-                if (basePage.IsUserInRole("ITAMSGuest") || basePage.IsUserInRole("ITAMSGuest") || basePage.IsUserInRole("ITAMSServerAssetGuest") ||
-                    basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSServerAssetOperator") ||
-                    basePage.IsUserInRole("ITAMSAuditor") || basePage.IsUserInRole("ITAMSAuditor") || basePage.IsUserInRole("ITAMSServerAssetAuditor") ||
-                    basePage.IsUserInRole("ITAMSSupervisor") || basePage.IsUserInRole("ITAMSSupervisor") || basePage.IsUserInRole("ITAMSServerAssetSupervisor"))
+                if (basePage.IsUserInRole("ITAMSGuest") || basePage.IsUserInRole("ITAMSServerAssetGuest") ||
+                    basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSServerAssetOperator") ||
+                    basePage.IsUserInRole("ITAMSAuditor") || basePage.IsUserInRole("ITAMSServerAssetAuditor") ||
+                    basePage.IsUserInRole("ITAMSSupervisor") || basePage.IsUserInRole("ITAMSServerAssetSupervisor"))
                 {
                     result = true;
                 }
             }
-            if (!result && (basePage.IsUserInRole("ITAMSAdmin") || basePage.IsUserInRole("ITAMSAdmin") || basePage.IsUserInRole("ITAMSServerAssetAdmin")))
+            if (!result && (basePage.IsUserInRole("ITAMSAdmin") || basePage.IsUserInRole("ITAMSServerAssetAdmin")))
             {
                 result = true;
             }

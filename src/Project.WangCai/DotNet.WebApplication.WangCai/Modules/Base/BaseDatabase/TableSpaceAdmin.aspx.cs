@@ -88,27 +88,27 @@ public partial class TableSpaceAdmin : BasePage
             allowAccess = true;
         }
         //判断权限是否是子系统、父/本模块管理员
-        if (!allowAccess && (IsUserInRole("BaseAdmin") || IsUserInRole("BaseAdmin") || IsUserInRole("BaseTableSpaceAdmin")))
+        if (!allowAccess && (IsUserInRole("BaseAdmin") || IsUserInRole("BaseTableSpaceAdmin")))
         {
             allowAccess = true;
         }
         //判断权限是否是子系统、父/本模块主管
-        if (!allowAccess && (IsUserInRole("BaseSupervisor") || IsUserInRole("BaseSupervisor") || IsUserInRole("BaseTableSpaceSupervisor")))
+        if (!allowAccess && (IsUserInRole("BaseSupervisor") || IsUserInRole("BaseTableSpaceSupervisor")))
         {
             allowAccess = true;
         }
         //判断权限是否是子系统、父/本模块审核员
-        if (!allowAccess && (IsUserInRole("BaseAuditor") || IsUserInRole("BaseAuditor") || IsUserInRole("BaseTableSpaceAuditor")))
+        if (!allowAccess && (IsUserInRole("BaseAuditor") || IsUserInRole("BaseTableSpaceAuditor")))
         {
             allowAccess = true;
         }
         //判断权限是否是子系统、父/本模块操作员
-        if (!allowAccess && (IsUserInRole("BaseOperator") || IsUserInRole("BaseOperator") || IsUserInRole("BaseTableSpaceOperator")))
+        if (!allowAccess && (IsUserInRole("BaseOperator") || IsUserInRole("BaseTableSpaceOperator")))
         {
             allowAccess = true;
         }
         //判断权限是否是子系统、父/本模块访客，仅用于List页面
-        //if (!allowAccess && (IsUserInRole("BaseGuest") || IsUserInRole("BaseGuest") || IsUserInRole("BaseTableSpaceGuest")))
+        //if (!allowAccess && (IsUserInRole("BaseGuest") || IsUserInRole("BaseTableSpaceGuest")))
         //{
         //    allowAccess = true;
         //}

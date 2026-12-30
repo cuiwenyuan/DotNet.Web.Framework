@@ -176,22 +176,22 @@ public partial class BaseUserEdit : BasePage
             allowAccess = true;
         }
         //判断权限是否是子系统、父/本模块管理员
-        if (!allowAccess && (IsUserInRole("BaseAdmin") || IsUserInRole("BaseAdmin") || IsUserInRole("BaseBaseUserAdmin")))
+        if (!allowAccess && (IsUserInRole("BaseAdmin") || IsUserInRole("BaseBaseUserAdmin")))
         {
             allowAccess = true;
         }
         //判断权限是否是子系统、父/本模块主管
-        if (!allowAccess && (IsUserInRole("BaseSupervisor") || IsUserInRole("BaseSupervisor") || IsUserInRole("BaseBaseUserSupervisor")))
+        if (!allowAccess && (IsUserInRole("BaseSupervisor") || IsUserInRole("BaseBaseUserSupervisor")))
         {
             allowAccess = true;
         }
         //判断权限是否是子系统、父/本模块审核员
-        if (!allowAccess && (IsUserInRole("BaseAuditor") || IsUserInRole("BaseAuditor") || IsUserInRole("BaseBaseUserAuditor")))
+        if (!allowAccess && (IsUserInRole("BaseAuditor") || IsUserInRole("BaseBaseUserAuditor")))
         {
             allowAccess = true;
         }
         //判断权限是否是子系统、父/本模块操作员
-        if (!allowAccess && (IsUserInRole("BaseOperator") || IsUserInRole("BaseOperator") || IsUserInRole("BaseBaseUserOperator")))
+        if (!allowAccess && (IsUserInRole("BaseOperator") || IsUserInRole("BaseBaseUserOperator")))
         {
             allowAccess = true;
         }

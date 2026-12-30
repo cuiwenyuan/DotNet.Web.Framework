@@ -482,71 +482,71 @@ namespace DotNet.WebApplication.Modules.ITAMS.Tools
             }
             if (!result && code.EndsWith(".Audit"))
             {
-                if (basePage.IsUserInRole("ITAMSAuditor") || basePage.IsUserInRole("ITAMSAuditor") || basePage.IsUserInRole("ITAMSIssueCategoryAuditor"))
+                if (basePage.IsUserInRole("ITAMSAuditor") || basePage.IsUserInRole("ITAMSIssueCategoryAuditor"))
                 {
                     result = true;
                 }
             }
             if (!result && code.EndsWith(".UndoAudit"))
             {
-                if (basePage.IsUserInRole("ITAMSAuditor") || basePage.IsUserInRole("ITAMSAuditor") || basePage.IsUserInRole("ITAMSIssueCategoryAuditor"))
+                if (basePage.IsUserInRole("ITAMSAuditor") || basePage.IsUserInRole("ITAMSIssueCategoryAuditor"))
                 {
                     result = true;
                 }
             }
             if (!result && code.EndsWith(".Cancel"))
             {
-                if (basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSIssueCategoryOperator"))
+                if (basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSIssueCategoryOperator"))
                 {
                     result = true;
                 }
             }
             if (!result && code.EndsWith(".UndoCancel"))
             {
-                if (basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSIssueCategoryOperator"))
+                if (basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSIssueCategoryOperator"))
                 {
                     result = true;
                 }
             }
             if (!result && code.EndsWith(".Delete"))
             {
-                if (basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSIssueCategoryOperator"))
+                if (basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSIssueCategoryOperator"))
                 {
                     result = true;
                 }
             }
             if (!result && code.EndsWith(".UndoDelete"))
             {
-                if (basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSIssueCategoryOperator"))
+                if (basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSIssueCategoryOperator"))
                 {
                     result = true;
                 }
             }
             if (!result && (code.EndsWith(".Add") || code.EndsWith(".Save")))
             {
-                if (basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSIssueCategoryOperator"))
+                if (basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSIssueCategoryOperator"))
                 {
                     result = true;
                 }
             }
             if (!result && code.EndsWith(".Edit"))
             {
-                if (basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSIssueCategoryOperator"))
+                if (basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSIssueCategoryOperator"))
                 {
                     result = true;
                 }
             }
             if (!result && code.EndsWith(".Get"))
             {
-                if (basePage.IsUserInRole("ITAMSGuest") || basePage.IsUserInRole("ITAMSGuest") || basePage.IsUserInRole("ITAMSIssueCategoryGuest") ||
-                    basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSIssueCategoryOperator") ||
-                    basePage.IsUserInRole("ITAMSAuditor") || basePage.IsUserInRole("ITAMSAuditor") || basePage.IsUserInRole("ITAMSIssueCategoryAuditor") ||
-                    basePage.IsUserInRole("ITAMSSupervisor") || basePage.IsUserInRole("ITAMSSupervisor") || basePage.IsUserInRole("ITAMSIssueCategorySupervisor"))
+                if (basePage.IsUserInRole("ITAMSGuest") || basePage.IsUserInRole("ITAMSIssueCategoryGuest") ||
+                    basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSIssueCategoryOperator") ||
+                    basePage.IsUserInRole("ITAMSAuditor") || basePage.IsUserInRole("ITAMSIssueCategoryAuditor") ||
+                    basePage.IsUserInRole("ITAMSSupervisor") || basePage.IsUserInRole("ITAMSIssueCategorySupervisor"))
                 {
                     result = true;
                 }
             }
-            if (!result && (basePage.IsUserInRole("ITAMSAdmin") || basePage.IsUserInRole("ITAMSAdmin") || basePage.IsUserInRole("ITAMSIssueCategoryAdmin")))
+            if (!result && (basePage.IsUserInRole("ITAMSAdmin") || basePage.IsUserInRole("ITAMSIssueCategoryAdmin")))
             {
                 result = true;
             }

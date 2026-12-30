@@ -647,16 +647,17 @@ namespace DotNet.WebApplication.Modules.Base.Tools
             //按照操作判断
             if (!result && code.Contains("Audit"))
             {
-                if (basePage.IsUserInRole("BaseAuditor") || basePage.IsUserInRole("BaseAuditor") ||
-                    basePage.IsUserInRole("BaseBaseRoleAuditor") || basePage.IsUserInRole("BaseSupervisor") ||
-                    basePage.IsUserInRole("BaseSupervisor") || basePage.IsUserInRole("BaseBaseRoleSupervisor"))
+                if (basePage.IsUserInRole("BaseAuditor") ||
+                    basePage.IsUserInRole("BaseBaseRoleAuditor") ||
+                    basePage.IsUserInRole("BaseSupervisor") ||
+                    basePage.IsUserInRole("BaseBaseRoleSupervisor"))
                 {
                     result = true;
                 }
             }
             if (!result && code.Contains("UndoAudit"))
             {
-                if (basePage.IsUserInRole("BaseSupervisor") || basePage.IsUserInRole("BaseSupervisor") ||
+                if (basePage.IsUserInRole("BaseSupervisor") ||
                     basePage.IsUserInRole("BaseBaseRoleSupervisor"))
                 {
                     result = true;
@@ -664,16 +665,17 @@ namespace DotNet.WebApplication.Modules.Base.Tools
             }
             if (!result && code.Contains("Cancel"))
             {
-                if (basePage.IsUserInRole("BaseAuditor") || basePage.IsUserInRole("BaseAuditor") ||
-                    basePage.IsUserInRole("BaseBaseRoleAuditor") || basePage.IsUserInRole("BaseSupervisor") ||
-                    basePage.IsUserInRole("BaseSupervisor") || basePage.IsUserInRole("BaseBaseRoleSupervisor"))
+                if (basePage.IsUserInRole("BaseAuditor") ||
+                    basePage.IsUserInRole("BaseBaseRoleAuditor") ||
+                    basePage.IsUserInRole("BaseSupervisor") ||
+                    basePage.IsUserInRole("BaseBaseRoleSupervisor"))
                 {
                     result = true;
                 }
             }
             if (!result && code.Contains("UndoCancel"))
             {
-                if (basePage.IsUserInRole("BaseSupervisor") || basePage.IsUserInRole("BaseSupervisor") ||
+                if (basePage.IsUserInRole("BaseSupervisor") ||
                     basePage.IsUserInRole("BaseBaseRoleSupervisor"))
                 {
                     result = true;
@@ -682,10 +684,11 @@ namespace DotNet.WebApplication.Modules.Base.Tools
             if (!result && code.Contains("Delete"))
             {
                 //允许删除
-                if (basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseOperator") ||
-                    basePage.IsUserInRole("BaseBaseRoleOperator") || basePage.IsUserInRole("BaseAuditor") ||
-                    basePage.IsUserInRole("BaseAuditor") || basePage.IsUserInRole("BaseBaseRoleAuditor") ||
-                    basePage.IsUserInRole("BaseSupervisor") || basePage.IsUserInRole("BaseSupervisor") ||
+                if (basePage.IsUserInRole("BaseOperator") ||
+                    basePage.IsUserInRole("BaseBaseRoleOperator") ||
+                    basePage.IsUserInRole("BaseAuditor") ||
+                    basePage.IsUserInRole("BaseBaseRoleAuditor") ||
+                    basePage.IsUserInRole("BaseSupervisor") ||
                     basePage.IsUserInRole("BaseBaseRoleSupervisor"))
                 {
                     result = true;
@@ -694,10 +697,11 @@ namespace DotNet.WebApplication.Modules.Base.Tools
             if (!result && code.Contains("UndoDelete"))
             {
                 //允许撤销删除
-                if (basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseOperator") ||
-                    basePage.IsUserInRole("BaseBaseRoleOperator") || basePage.IsUserInRole("BaseAuditor") ||
-                    basePage.IsUserInRole("BaseAuditor") || basePage.IsUserInRole("BaseBaseRoleAuditor") ||
-                    basePage.IsUserInRole("BaseSupervisor") || basePage.IsUserInRole("BaseSupervisor") ||
+                if (basePage.IsUserInRole("BaseOperator") ||
+                    basePage.IsUserInRole("BaseBaseRoleOperator") ||
+                    basePage.IsUserInRole("BaseAuditor") ||
+                    basePage.IsUserInRole("BaseBaseRoleAuditor") ||
+                    basePage.IsUserInRole("BaseSupervisor") ||
                     basePage.IsUserInRole("BaseBaseRoleSupervisor"))
                 {
                     result = true;
@@ -705,10 +709,11 @@ namespace DotNet.WebApplication.Modules.Base.Tools
             }
             if (!result && (code.Contains("Add") || code.Contains("Save")))
             {
-                if (basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseOperator") ||
-                    basePage.IsUserInRole("BaseBaseRoleOperator") || basePage.IsUserInRole("BaseAuditor") ||
-                    basePage.IsUserInRole("BaseAuditor") || basePage.IsUserInRole("BaseBaseRoleAuditor") ||
-                    basePage.IsUserInRole("BaseSupervisor") || basePage.IsUserInRole("BaseSupervisor") ||
+                if (basePage.IsUserInRole("BaseOperator") ||
+                    basePage.IsUserInRole("BaseBaseRoleOperator") ||
+                    basePage.IsUserInRole("BaseAuditor") ||
+                    basePage.IsUserInRole("BaseBaseRoleAuditor") ||
+                    basePage.IsUserInRole("BaseSupervisor") ||
                     basePage.IsUserInRole("BaseBaseRoleSupervisor"))
                 {
                     result = true;
@@ -716,17 +721,18 @@ namespace DotNet.WebApplication.Modules.Base.Tools
             }
             if (!result && (code.Contains("Edit") || code.Contains("Get")))
             {
-                if (basePage.IsUserInRole("BaseOperator") || basePage.IsUserInRole("BaseOperator") ||
-                    basePage.IsUserInRole("BaseBaseRoleOperator") || basePage.IsUserInRole("BaseAuditor") ||
-                    basePage.IsUserInRole("BaseAuditor") || basePage.IsUserInRole("BaseBaseRoleAuditor") ||
-                    basePage.IsUserInRole("BaseSupervisor") || basePage.IsUserInRole("BaseSupervisor") ||
+                if (basePage.IsUserInRole("BaseOperator") ||
+                    basePage.IsUserInRole("BaseBaseRoleOperator") ||
+                    basePage.IsUserInRole("BaseAuditor") ||
+                    basePage.IsUserInRole("BaseBaseRoleAuditor") ||
+                    basePage.IsUserInRole("BaseSupervisor") ||
                     basePage.IsUserInRole("BaseBaseRoleSupervisor"))
                 {
                     result = true;
                 }
             }
             //子系统、父/子模块管理员
-            if (!result && (basePage.IsUserInRole("BaseAdmin") || basePage.IsUserInRole("BaseAdmin") ||
+            if (!result && (basePage.IsUserInRole("BaseAdmin") ||
                 basePage.IsUserInRole("BaseBaseRoleAdmin")))
             {
                 result = true;

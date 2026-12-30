@@ -780,71 +780,71 @@ namespace DotNet.WebApplication.Modules.ITAMS.Tools
             }
             if (!result && code.EndsWith(".Audit"))
             {
-                if (basePage.IsUserInRole("ITAMSAuditor") || basePage.IsUserInRole("ITAMSAuditor") || basePage.IsUserInRole("ITAMSHardwareAssetAuditor"))
+                if (basePage.IsUserInRole("ITAMSAuditor") || basePage.IsUserInRole("ITAMSHardwareAssetAuditor"))
                 {
                     result = true;
                 }
             }
             if (!result && code.EndsWith(".UndoAudit"))
             {
-                if (basePage.IsUserInRole("ITAMSAuditor") || basePage.IsUserInRole("ITAMSAuditor") || basePage.IsUserInRole("ITAMSHardwareAssetAuditor"))
+                if (basePage.IsUserInRole("ITAMSAuditor") || basePage.IsUserInRole("ITAMSHardwareAssetAuditor"))
                 {
                     result = true;
                 }
             }
             if (!result && code.EndsWith(".Cancel"))
             {
-                if (basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSHardwareAssetOperator"))
+                if (basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSHardwareAssetOperator"))
                 {
                     result = true;
                 }
             }
             if (!result && code.EndsWith(".UndoCancel"))
             {
-                if (basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSHardwareAssetOperator"))
+                if (basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSHardwareAssetOperator"))
                 {
                     result = true;
                 }
             }
             if (!result && code.EndsWith(".Delete"))
             {
-                if (basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSHardwareAssetOperator"))
+                if (basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSHardwareAssetOperator"))
                 {
                     result = true;
                 }
             }
             if (!result && code.EndsWith(".UndoDelete"))
             {
-                if (basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSHardwareAssetOperator"))
+                if (basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSHardwareAssetOperator"))
                 {
                     result = true;
                 }
             }
             if (!result && (code.EndsWith(".Add") || code.EndsWith(".Save")))
             {
-                if (basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSHardwareAssetOperator"))
+                if (basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSHardwareAssetOperator"))
                 {
                     result = true;
                 }
             }
             if (!result && code.EndsWith(".Edit"))
             {
-                if (basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSHardwareAssetOperator"))
+                if (basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSHardwareAssetOperator"))
                 {
                     result = true;
                 }
             }
             if (!result && code.EndsWith(".Get"))
             {
-                if (basePage.IsUserInRole("ITAMSGuest") || basePage.IsUserInRole("ITAMSGuest") || basePage.IsUserInRole("ITAMSHardwareAssetGuest") ||
-                    basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSHardwareAssetOperator") ||
-                    basePage.IsUserInRole("ITAMSAuditor") || basePage.IsUserInRole("ITAMSAuditor") || basePage.IsUserInRole("ITAMSHardwareAssetAuditor") ||
-                    basePage.IsUserInRole("ITAMSSupervisor") || basePage.IsUserInRole("ITAMSSupervisor") || basePage.IsUserInRole("ITAMSHardwareAssetSupervisor"))
+                if (basePage.IsUserInRole("ITAMSGuest") || basePage.IsUserInRole("ITAMSHardwareAssetGuest") ||
+                    basePage.IsUserInRole("ITAMSOperator") || basePage.IsUserInRole("ITAMSHardwareAssetOperator") ||
+                    basePage.IsUserInRole("ITAMSAuditor") || basePage.IsUserInRole("ITAMSHardwareAssetAuditor") ||
+                    basePage.IsUserInRole("ITAMSSupervisor") || basePage.IsUserInRole("ITAMSHardwareAssetSupervisor"))
                 {
                     result = true;
                 }
             }
-            if (!result && (basePage.IsUserInRole("ITAMSAdmin") || basePage.IsUserInRole("ITAMSAdmin") || basePage.IsUserInRole("ITAMSHardwareAssetAdmin")))
+            if (!result && (basePage.IsUserInRole("ITAMSAdmin") || basePage.IsUserInRole("ITAMSHardwareAssetAdmin")))
             {
                 result = true;
             }

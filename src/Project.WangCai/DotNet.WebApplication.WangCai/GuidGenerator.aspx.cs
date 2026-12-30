@@ -93,12 +93,12 @@ public partial class GuidGenerator : BasePage
             allowAccess = true;
         }
         //判断权限是否是子系统、父/本模块管理员
-        if (!allowAccess && (IsUserInRole("WangCaiMaAdmin") || IsUserInRole("WangCaiMaAdmin") || IsUserInRole("WangCaiMaMetadataTableAdmin")))
+        if (!allowAccess && (IsUserInRole("WangCaiMaAdmin") || IsUserInRole("WangCaiMaMetadataTableAdmin")))
         {
             allowAccess = true;
         }
         //判断权限是否是子系统、父/本模块访客
-        if (!allowAccess && (IsUserInRole("WangCaiMaGuest") || IsUserInRole("WangCaiMaGuest") || IsUserInRole("WangCaiMaMetadataTableGuest")))
+        if (!allowAccess && (IsUserInRole("WangCaiMaGuest") || IsUserInRole("WangCaiMaMetadataTableGuest")))
         {
             allowAccess = true;
         }
