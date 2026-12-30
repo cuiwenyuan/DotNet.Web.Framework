@@ -4223,103 +4223,290 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 -- =============================================
--- Author:		Troy Cui 崔文远
--- Create date: 2012年03月08日
--- Update date: 2021年10月08日
--- Description:	分页存储过程
+-- Author:      Troy Cui 崔文远
+-- Description: 分页存储过程（建库脚本已内置修正版；SQL Server 2008 / 2008 R2 及以上通用）
+--   如需原生 OFFSET/FETCH 版本（SQL Server 2012+），导入本脚本后可另行执行 docs/GetRecordByPage_SQL2012.sql
 -- =============================================
-CREATE PROCEDURE [dbo].[GetRecordByPage] 
-	@TableName          NVARCHAR(MAX),           -- 表名
-    @SelectField        NVARCHAR(MAX) = '*',     -- 要显示的字段名(注意：不要加SELECT)
-    @WhereConditional   NVARCHAR(MAX),           -- 查询条件(注意: 不要加WHERE)
-    @SortExpression     NVARCHAR(MAX) = 'Id',    -- 排序索引字段名（注意：仅支持一个，多个时用Id DESC, Name格式）
-    @PageSize           INT = 20,                -- 页大小
-    @PageNo             INT = 1,                 -- 页码
-    @RecordCount        INT OUTPUT,              -- 返回记录总数
-    @SortDirection      NVARCHAR(MAX) = 'DESC'   -- 设置排序类型（注意：仅支持ASC或DESC）
+CREATE PROCEDURE [dbo].[GetRecordByPage]
+    @TableName          NVARCHAR(MAX),              -- 表名（支持 Table、[Table]、dbo.Table、[dbo].[Table]）
+    @SelectField        NVARCHAR(MAX) = N'*',       -- 查询字段（支持 '*' 或逗号分隔列名，列名可带 [ ]）
+    @WhereConditional   NVARCHAR(MAX) = N'',        -- 查询条件（不带 WHERE；支持 NULL）
+    @SortExpression     NVARCHAR(MAX) = N'Id',      -- 排序字段（支持逗号分隔多列，如 'CreateTime DESC, Id'）
+    @PageSize           INT = 20,                   -- 每页条数（必须 > 0）
+    @PageNo             INT = 1,                    -- 页码（从 1 开始；超出末页时钳制到最后一页）
+    @RecordCount        INT OUTPUT,                 -- 输出参数：满足条件的总记录数
+    @SortDirection      NVARCHAR(MAX) = N'DESC'     -- 默认排序方向（ASC 或 DESC）
 AS
 BEGIN
+    SET NOCOUNT ON;
+    SET ANSI_NULLS ON;
+    SET QUOTED_IDENTIFIER ON;
 
-	DECLARE @CommandText NVARCHAR(MAX)      -- 主语句
-	DECLARE @PageCount INT 				    -- 总共会是几页
-	DECLARE @SQLRowCount NVARCHAR(MAX)     -- 用于查询记录总数的语句
-	DECLARE @BeginRow INT					-- 开始记录
-	DECLARE @EndRow INT						-- 结束记录
-	DECLARE @TempLimit VARCHAR(MAX)			-- 结果范围
+    DECLARE @MajorVersion   INT;
+    DECLARE @ProductVersion NVARCHAR(128);
+    DECLARE @VersionPos     INT;
+    DECLARE @SafeTable      NVARCHAR(516);
+    DECLARE @SafeSelect     NVARCHAR(MAX);
+    DECLARE @SafeOrderBy    NVARCHAR(MAX);
+    DECLARE @WhereClause    NVARCHAR(MAX) = N'';
+    DECLARE @CountSql       NVARCHAR(MAX);
+    DECLARE @PageSql        NVARCHAR(MAX);
+    DECLARE @PageParams     NVARCHAR(200);
+    DECLARE @PageCount      INT;
+    DECLARE @Offset         INT;
+    DECLARE @BeginRow       INT;
+    DECLARE @EndRow         INT;
+    DECLARE @StarCols       NVARCHAR(MAX);
+    DECLARE @RowNumCol      NVARCHAR(128) = N'_GrbpRowNum';
 
-	SET @SortExpression = LTRIM(RTRIM(@SortExpression))
-	SET @SortDirection = UPPER(LTRIM(RTRIM(@SortDirection)))
-	
-	--DECLARE @TimeDiff datetime
-	--不返回计数（表示受 Transact-SQL 语句影响的行数）
-	SET NOCOUNT ON
-	--SELECT @TimeDiff=getdate() --记录时间
-	
-	-- 这里是计算整体记录行数
-	IF @WhereConditional != ''
-	BEGIN
-	  SET @SQLRowCount = 'SELECT @RecordCount=COUNT(*) FROM ' + @TableName + ' WHERE ' + @WhereConditional
-	END
-	ELSE
-	BEGIN
-	  SET @SQLRowCount = 'SELECT @RecordCount=COUNT(*) FROM ' + @TableName
-	END
+    DECLARE @Item   NVARCHAR(MAX);
+    DECLARE @Part   NVARCHAR(MAX);
+    DECLARE @Seg1   NVARCHAR(128);
+    DECLARE @Seg2   NVARCHAR(128);
+    DECLARE @DotPos INT;
+    DECLARE @Pos    INT;
+    DECLARE @Dir    NVARCHAR(4);
 
-	--输出参数为总记录数
-	EXEC sp_executesql @SQLRowCount, N'@RecordCount INT OUT', @RecordCount OUT
-	
-	-- 这里是控制页数最多少
-	SET @PageCount = @RecordCount / @PageSize + 1
-	
-	-- 这里检查当前页的有效性
-	IF (@PageNo < 1)
-	BEGIN
-		SET @PageNo = 1
-	END
-	
-	-- 这里限制最后一页的有效性
-	IF (@PageNo > @PageCount)
-	BEGIN
-		SET @PageNo = @PageCount
-	END
-	
-	SET @BeginRow = (@PageNo - 1) * @PageSize + 1
-	SET @EndRow = @PageNo * @PageSize
-	SET @TempLimit = 'ROWS BETWEEN ' + CAST(@BeginRow AS NVARCHAR) +' AND '+CAST(@EndRow AS NVARCHAR)
-	--主查询返回结果集
-	IF @PageNo = 1
-	BEGIN
-		-- 第一页的显示效率提高
-		IF @WhereConditional != ''
-		BEGIN
-			SET @CommandText = 'SELECT TOP ' + CAST(@PageSize AS NVARCHAR) + ' ' +@SelectField+ ' FROM ' + @TableName + ' WHERE '+@WhereConditional+' ORDER BY '+@SortExpression+' '+@SortDirection
-		END
-		ELSE
-		BEGIN
-			SET @CommandText = 'SELECT TOP ' + CAST(@PageSize AS NVARCHAR) + ' ' +@SelectField+ ' FROM ' + @TableName + ' ORDER BY '+@SortExpression+' '+@SortDirection
-		END
-	END
-	ELSE
-	BEGIN
-		IF @WhereConditional != ''
-		BEGIN
-			SET @CommandText = 'SELECT * FROM (SELECT ROW_NUMBER() OVER (ORDER BY '+@SortExpression+' '+@SortDirection+') AS ROWS ,'+@SelectField+' FROM '+@TableName+' WHERE '+@WhereConditional+') AS T WHERE '+@TempLimit	
-		END
-		ELSE
-		BEGIN
-			SET @CommandText = 'SELECT * FROM (SELECT ROW_NUMBER() OVER (ORDER BY '+@SortExpression+' '+@SortDirection+') AS ROWS ,'+@SelectField+' FROM '+@TableName+') AS T WHERE '+@TempLimit	
-		END
-	END
-	--PRINT @CommandText
-	EXECUTE (@CommandText)
+    -- 1. 校验分页参数与排序方向
+    IF @PageSize IS NULL OR @PageSize <= 0
+    BEGIN
+        RAISERROR(N'GetRecordByPage: @PageSize must be greater than 0.', 16, 1);
+        RETURN;
+    END
+    IF @PageNo IS NULL OR @PageNo < 1
+        SET @PageNo = 1;
 
-	--SELECT DATEDIFF(ms,@TimeDiff,getdate()) AS 耗时
-	-- 这个是调试程序用的
-	--SELECT @CommandText
-	--INSERT INTO Temp_GetRecordByPage (CommandText) SELECT @CommandText 
-	--返回计数
-	SET NOCOUNT OFF
-	--在存储过程的头部加上SET NOCOUNT ON 这样的话，在退出存储过程的时候加上 SET NOCOUNT OFF，以达到优化存储过程的目的。
+    SET @SortDirection = UPPER(LTRIM(RTRIM(ISNULL(@SortDirection, N'DESC'))));
+    IF @SortDirection NOT IN (N'ASC', N'DESC')
+    BEGIN
+        RAISERROR(N'GetRecordByPage: @SortDirection must be ASC or DESC.', 16, 1);
+        RETURN;
+    END
+
+    -- 2. 表名规范化：[schema.]table 逐段去括号并 QUOTENAME，禁止跨库三段/四段及注入字符
+    SET @TableName = LTRIM(RTRIM(ISNULL(@TableName, N'')));
+    IF @TableName = N'' OR CHARINDEX(N';', @TableName) > 0 OR CHARINDEX(N'''', @TableName) > 0
+        OR CHARINDEX(N'--', @TableName) > 0 OR CHARINDEX(N'/*', @TableName) > 0
+        OR CHARINDEX(N' ', @TableName) > 0
+        OR PARSENAME(@TableName, 3) IS NOT NULL OR PARSENAME(@TableName, 4) IS NOT NULL
+        OR PARSENAME(@TableName, 1) IS NULL
+    BEGIN
+        RAISERROR(N'GetRecordByPage: invalid @TableName.', 16, 1);
+        RETURN;
+    END
+
+    IF PARSENAME(@TableName, 2) IS NOT NULL
+    BEGIN
+        SET @Seg1 = PARSENAME(@TableName, 2);
+        SET @Seg2 = PARSENAME(@TableName, 1);
+        IF LEFT(@Seg1, 1) = N'[' AND RIGHT(@Seg1, 1) = N']'
+            SET @Seg1 = REPLACE(SUBSTRING(@Seg1, 2, LEN(@Seg1) - 2), N']]', N']');
+        IF LEFT(@Seg2, 1) = N'[' AND RIGHT(@Seg2, 1) = N']'
+            SET @Seg2 = REPLACE(SUBSTRING(@Seg2, 2, LEN(@Seg2) - 2), N']]', N']');
+        SET @SafeTable = QUOTENAME(@Seg1) + N'.' + QUOTENAME(@Seg2);
+    END
+    ELSE
+    BEGIN
+        SET @Seg1 = PARSENAME(@TableName, 1);
+        IF LEFT(@Seg1, 1) = N'[' AND RIGHT(@Seg1, 1) = N']'
+            SET @Seg1 = REPLACE(SUBSTRING(@Seg1, 2, LEN(@Seg1) - 2), N']]', N']');
+        SET @SafeTable = QUOTENAME(@Seg1);
+    END
+    IF @SafeTable IS NULL OR QUOTENAME(@Seg1) IS NULL
+    BEGIN
+        RAISERROR(N'GetRecordByPage: identifier too long in @TableName.', 16, 1);
+        RETURN;
+    END
+
+    -- 规范化查询字段列表（兼容带 [ ] 的列名，逐段 QUOTENAME 防注入）
+    SET @SelectField = LTRIM(RTRIM(ISNULL(@SelectField, N'*')));
+    IF @SelectField = N'' OR @SelectField = N'*'
+    BEGIN
+        SET @SafeSelect = N'*';
+    END
+    ELSE
+    BEGIN
+        SET @SafeSelect = N'';
+        SET @Item = @SelectField + N',';
+        WHILE CHARINDEX(N',', @Item) > 0
+        BEGIN
+            SET @Pos = CHARINDEX(N',', @Item);
+            SET @Part = LTRIM(RTRIM(SUBSTRING(@Item, 1, @Pos - 1)));
+            SET @Item = SUBSTRING(@Item, @Pos + 1, LEN(@Item) - @Pos);
+            IF @Part = N'' OR CHARINDEX(N'''', @Part) > 0 OR CHARINDEX(N';', @Part) > 0
+                OR CHARINDEX(N'(', @Part) > 0 OR CHARINDEX(N')', @Part) > 0
+                OR CHARINDEX(N'--', @Part) > 0 OR CHARINDEX(N'/*', @Part) > 0
+            BEGIN
+                RAISERROR(N'GetRecordByPage: invalid @SelectField.', 16, 1);
+                RETURN;
+            END
+            SET @DotPos = CHARINDEX(N'.', @Part);
+            IF @DotPos > 0
+            BEGIN
+                SET @Seg1 = LTRIM(RTRIM(LEFT(@Part, @DotPos - 1)));
+                SET @Seg2 = LTRIM(RTRIM(SUBSTRING(@Part, @DotPos + 1, LEN(@Part))));
+                IF CHARINDEX(N'.', @Seg2) > 0
+                BEGIN
+                    RAISERROR(N'GetRecordByPage: invalid @SelectField.', 16, 1);
+                    RETURN;
+                END
+                IF LEFT(@Seg1, 1) = N'[' AND RIGHT(@Seg1, 1) = N']'
+                    SET @Seg1 = REPLACE(SUBSTRING(@Seg1, 2, LEN(@Seg1) - 2), N']]', N']');
+                IF LEFT(@Seg2, 1) = N'[' AND RIGHT(@Seg2, 1) = N']'
+                    SET @Seg2 = REPLACE(SUBSTRING(@Seg2, 2, LEN(@Seg2) - 2), N']]', N']');
+                IF QUOTENAME(@Seg1) IS NULL OR QUOTENAME(@Seg2) IS NULL
+                BEGIN
+                    RAISERROR(N'GetRecordByPage: identifier too long in @SelectField.', 16, 1);
+                    RETURN;
+                END
+                SET @Part = QUOTENAME(@Seg1) + N'.' + QUOTENAME(@Seg2);
+            END
+            ELSE
+            BEGIN
+                IF LEFT(@Part, 1) = N'[' AND RIGHT(@Part, 1) = N']'
+                    SET @Part = REPLACE(SUBSTRING(@Part, 2, LEN(@Part) - 2), N']]', N']');
+                IF QUOTENAME(@Part) IS NULL
+                BEGIN
+                    RAISERROR(N'GetRecordByPage: identifier too long in @SelectField.', 16, 1);
+                    RETURN;
+                END
+                SET @Part = QUOTENAME(@Part);
+            END
+            SET @SafeSelect = @SafeSelect + CASE WHEN @SafeSelect = N'' THEN N'' ELSE N', ' END + @Part;
+        END
+    END
+
+    -- 3. 排序字段规范化：支持 'Col DESC, Col2 ASC' 及带中括号/表别名前缀写法，逐段 QUOTENAME
+    SET @SortExpression = LTRIM(RTRIM(ISNULL(@SortExpression, N'Id')));
+    IF @SortExpression = N''
+        SET @SortExpression = N'Id';
+    SET @SafeOrderBy = N'';
+    SET @Item = @SortExpression + N',';
+    WHILE CHARINDEX(N',', @Item) > 0
+    BEGIN
+        SET @Pos = CHARINDEX(N',', @Item);
+        SET @Part = LTRIM(RTRIM(SUBSTRING(@Item, 1, @Pos - 1)));
+        SET @Item = SUBSTRING(@Item, @Pos + 1, LEN(@Item) - @Pos);
+        SET @Dir = @SortDirection;
+        IF UPPER(RIGHT(@Part, 5)) = N' DESC'
+        BEGIN
+            SET @Part = LTRIM(RTRIM(LEFT(@Part, LEN(@Part) - 5)));
+            SET @Dir = N'DESC';
+        END
+        ELSE IF UPPER(RIGHT(@Part, 4)) = N' ASC'
+        BEGIN
+            SET @Part = LTRIM(RTRIM(LEFT(@Part, LEN(@Part) - 4)));
+            SET @Dir = N'ASC';
+        END
+        IF @Part = N'' OR CHARINDEX(N'''', @Part) > 0 OR CHARINDEX(N';', @Part) > 0
+            OR CHARINDEX(N'(', @Part) > 0 OR CHARINDEX(N')', @Part) > 0
+            OR CHARINDEX(N'--', @Part) > 0 OR CHARINDEX(N'/*', @Part) > 0
+        BEGIN
+            RAISERROR(N'GetRecordByPage: invalid @SortExpression.', 16, 1);
+            RETURN;
+        END
+        SET @DotPos = CHARINDEX(N'.', @Part);
+        IF @DotPos > 0
+        BEGIN
+            SET @Seg1 = LTRIM(RTRIM(LEFT(@Part, @DotPos - 1)));
+            SET @Seg2 = LTRIM(RTRIM(SUBSTRING(@Part, @DotPos + 1, LEN(@Part))));
+            IF CHARINDEX(N'.', @Seg2) > 0
+            BEGIN
+                RAISERROR(N'GetRecordByPage: invalid @SortExpression.', 16, 1);
+                RETURN;
+            END
+            IF LEFT(@Seg1, 1) = N'[' AND RIGHT(@Seg1, 1) = N']'
+                SET @Seg1 = REPLACE(SUBSTRING(@Seg1, 2, LEN(@Seg1) - 2), N']]', N']');
+            IF LEFT(@Seg2, 1) = N'[' AND RIGHT(@Seg2, 1) = N']'
+                SET @Seg2 = REPLACE(SUBSTRING(@Seg2, 2, LEN(@Seg2) - 2), N']]', N']');
+            IF QUOTENAME(@Seg1) IS NULL OR QUOTENAME(@Seg2) IS NULL
+            BEGIN
+                RAISERROR(N'GetRecordByPage: identifier too long in @SortExpression.', 16, 1);
+                RETURN;
+            END
+            SET @Part = QUOTENAME(@Seg1) + N'.' + QUOTENAME(@Seg2);
+        END
+        ELSE
+        BEGIN
+            IF LEFT(@Part, 1) = N'[' AND RIGHT(@Part, 1) = N']'
+                SET @Part = REPLACE(SUBSTRING(@Part, 2, LEN(@Part) - 2), N']]', N']');
+            IF QUOTENAME(@Part) IS NULL
+            BEGIN
+                RAISERROR(N'GetRecordByPage: identifier too long in @SortExpression.', 16, 1);
+                RETURN;
+            END
+            SET @Part = QUOTENAME(@Part);
+        END
+        SET @SafeOrderBy = @SafeOrderBy + CASE WHEN @SafeOrderBy = N'' THEN N'' ELSE N', ' END + @Part + N' ' + @Dir;
+    END
+
+    -- 4. 条件文本安全过滤与总数查询
+    SET @WhereConditional = LTRIM(RTRIM(ISNULL(@WhereConditional, N'')));
+    IF CHARINDEX(N';', @WhereConditional) > 0 OR CHARINDEX(N'--', @WhereConditional) > 0
+        OR CHARINDEX(N'/*', @WhereConditional) > 0 OR CHARINDEX(N'*/', @WhereConditional) > 0
+    BEGIN
+        RAISERROR(N'GetRecordByPage: invalid @WhereConditional.', 16, 1);
+        RETURN;
+    END
+    IF @WhereConditional <> N''
+        SET @WhereClause = N' WHERE ' + @WhereConditional;
+
+    SET @CountSql = N'SELECT @RecordCount = COUNT(*) FROM ' + @SafeTable + @WhereClause;
+    BEGIN TRY
+        EXEC sp_executesql @CountSql, N'@RecordCount INT OUTPUT', @RecordCount = @RecordCount OUTPUT;
+    END TRY
+    BEGIN CATCH
+        DECLARE @ErrMsg NVARCHAR(4000) = ERROR_MESSAGE();
+        RAISERROR(N'GetRecordByPage count failed: %s', 16, 1, @ErrMsg);
+        RETURN;
+    END CATCH
+
+    -- 5. 向上取整总页数（避免整除时多出一个空页），页码越界钳制到最后一页
+    SET @PageCount = @RecordCount / @PageSize
+        + CASE WHEN @RecordCount % @PageSize > 0 THEN 1 ELSE 0 END;
+    IF @PageCount > 0 AND @PageNo > @PageCount
+        SET @PageNo = @PageCount;
+    SET @Offset = (@PageNo - 1) * @PageSize;
+    SET @BeginRow = @Offset + 1;
+    SET @EndRow = @PageNo * @PageSize;
+
+    -- 6. ROW_NUMBER() 分页（SQL Server 2005 起支持，2008/2008 R2 原生可用）
+    IF @SafeSelect = N'*'
+    BEGIN
+        -- '*' 时从系统目录按 ordinal 顺序展开真实列名，避免派生表的行号辅助列泄露到结果集
+        DECLARE @LastColId INT = 0;
+        DECLARE @OneCol NVARCHAR(128);
+        SET @StarCols = N'';
+        WHILE 1 = 1
+        BEGIN
+            SET @OneCol = NULL;
+            SELECT TOP 1 @OneCol = QUOTENAME(name), @LastColId = column_id
+            FROM sys.columns
+            WHERE object_id = OBJECT_ID(@SafeTable) AND column_id > @LastColId
+            ORDER BY column_id;
+            IF @OneCol IS NULL BREAK;
+            SET @StarCols = @StarCols + CASE WHEN @StarCols = N'' THEN N'' ELSE N', ' END + @OneCol;
+        END
+        IF @StarCols = N''
+            SET @StarCols = N'*';
+    END
+    ELSE
+    BEGIN
+        SET @StarCols = @SafeSelect;
+    END
+
+    -- 确保行号别名绝不与表内真实列重名
+    WHILE EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID(@SafeTable) AND name = @RowNumCol)
+        SET @RowNumCol = @RowNumCol + N'_';
+
+    SET @PageSql = N'SELECT ' + @StarCols + N' FROM ('
+        + N'SELECT ' + @SafeSelect + N', ROW_NUMBER() OVER (ORDER BY ' + @SafeOrderBy + N') AS '
+        + QUOTENAME(@RowNumCol) + N' FROM ' + @SafeTable + @WhereClause
+        + N') AS [_GrbpPage] WHERE ' + QUOTENAME(@RowNumCol)
+        + N' BETWEEN @BeginRow AND @EndRow';
+
+    SET @PageParams = N'@BeginRow INT, @EndRow INT';
+    EXEC sp_executesql @PageSql, @PageParams, @BeginRow = @BeginRow, @EndRow = @EndRow;
 END
 GO
 EXEC sys.sp_addextendedproperty @name=N'MS_Description', @value=N'编号' , @level0type=N'SCHEMA',@level0name=N'dbo', @level1type=N'TABLE',@level1name=N'BaseCalendar', @level2type=N'COLUMN',@level2name=N'Id'

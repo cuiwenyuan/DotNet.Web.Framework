@@ -99,23 +99,24 @@ sqlcmd -S localhost -U sa -P "YOUR_DB_PASSWORD" -b -i docs\Business_WangCai.sql
 
 `-b` 表示遇到 SQL 错误时以非零退出码结束，便于排查；执行时请注意命令行中的密码不要泄露到公开终端历史。
 
-> 兼容性说明：两个脚本均包含 `SET COMPATIBILITY_LEVEL = 100`（SQL Server 2008 兼容级别）。已在本机 SQL Server 2025 LocalDB（17.x）上实测按完整脚本与预建空库两种方式导入通过（表数量、种子数据行数、分页存储过程、密码哈希校验均正常）；现代 SQL Server（2012+）一般可直接执行，如你的实例或业务需要更高兼容级别，可在 SSMS 数据库属性中自行调高。
+> 兼容性说明：两个脚本均包含 `SET COMPATIBILITY_LEVEL = 100`（SQL Server 2008 兼容级别），内置的分页过程也为 2008 兼容的 `ROW_NUMBER()` 写法。已在本机 SQL Server 2025 LocalDB（17.x）上实测按完整脚本与预建空库两种方式导入通过（表数量、种子数据行数、分页存储过程、密码哈希校验均正常）；现代 SQL Server（2012+）一般可直接执行，如你的实例或业务需要更高兼容级别，可在 SSMS 数据库属性中自行调高。
 
-## 分页存储过程升级（可选，按 SQL Server 版本二选一）
+## 分页存储过程说明（建库脚本已内置修正版）
 
-两个建库脚本内附带的 `dbo.GetRecordByPage` 版本与行为不完全一致：
+两个建库脚本内附带的 `dbo.GetRecordByPage` 已统一为修正后的通用版本（`ROW_NUMBER()` 派生表范围内过滤，不使用字面 `OFFSET` 语法，**SQL Server 2008 / 2008 R2 及以上所有版本均可直接创建**；参数名称、顺序与默认值完全保持原契约，`Wangcaisoft.DotNet.Util.Db` 调用方无需改动）：
 
-- `UserCenter5_WangCai.sql` 内为原版 `ROW_NUMBER()` 写法：第 2 页起结果集会多出一列 `ROWS`（首页没有该列），总页数整除时多算一页，`@PageSize = 0` 会除零，且动态 SQL 拼接无标识符防护。
-- `Business_WangCai.sql` 内为 `OFFSET/FETCH` 写法：仅支持 **SQL Server 2012 及以上引擎**（在 SQL Server 2008 上创建会直接报语法错误），且对带中括号的排序字段（如 `[Id]`）会因重复 `QUOTENAME` 报 `Invalid column name`。
+- 首页、后续页以及 **0 条记录的空结果集** 返回完全一致的列名与列顺序（不再多出 `ROWS` 辅助列）；
+- 总页数向上取整并自动钳制越界页码；`@PageSize <= 0` 明确报错；`@WhereConditional` 兼容 `NULL`；
+- 表名/查询列/排序列支持带或不带中括号（如 `dbo.BaseUser`、`[Id]`），逐段 `QUOTENAME` 防标识符注入；排序方向严格限定 `ASC`/`DESC`；`@WhereConditional` 拒绝分号与注释符。
 
-如需覆盖升级，请按目标数据库所在引擎的版本**二选一**执行独立脚本（参数名称、顺序与默认值完全保持原契约，`Wangcaisoft.DotNet.Util.Db` 调用方无需改动）：
+> 因此**新部署直接执行两份建库脚本即可**，无需再手工补执行分页升级脚本。已有旧库（分页过程仍是早期版本）可按下表二选一执行独立脚本覆盖升级：
 
 | 你的 SQL Server 版本 | 执行脚本 | 分页实现与特点 |
 | --- | --- | --- |
-| **SQL Server 2008 / 2008 R2**（及更高版本通用） | [`GetRecordByPage_SQL2008.sql`](GetRecordByPage_SQL2008.sql) | `ROW_NUMBER()` 派生表范围过滤；过程体不含字面 `OFFSET` 语法，任何引擎版本都可编译 |
-| **SQL Server 2012 及以上**（2014/2016/2017/2019/2022/2025） | [`GetRecordByPage_SQL2012.sql`](GetRecordByPage_SQL2012.sql) | 原生 `OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY`；**不能在 SQL Server 2008 上执行** |
+| **SQL Server 2008 / 2008 R2**（及更高版本通用） | [`GetRecordByPage_SQL2008.sql`](GetRecordByPage_SQL2008.sql) | `ROW_NUMBER()` 派生表范围过滤；过程体不含字面 `OFFSET` 语法，任何引擎版本都可编译（与建库脚本内置版本一致） |
+| **SQL Server 2012 及以上**（2014/2016/2017/2019/2022/2025） | [`GetRecordByPage_SQL2012.sql`](GetRecordByPage_SQL2012.sql) | 原生 `OFFSET @Offset ROWS FETCH NEXT @PageSize ROWS ONLY`；**不能在 SQL Server 2008 / 2008 R2 上执行**，深分页性能更好 |
 
-两个版本只是分页语法不同，行为与结果完全一致：首页、后续页以及 **0 条记录的空结果集** 返回完全一致的列名与列顺序（不再多出 `ROWS` 辅助列）；总页数向上取整、末页越界自动钳制；表名/列名支持带或不带 `[ ]`（如 `dbo.BaseUser`、`[Id]`），并严格校验排序方向与过滤条件防注入。
+两个版本只是分页语法不同，行为与结果完全一致。
 
 **为什么 2012+ 版值得优先选（性能实测）**：`OFFSET/FETCH` 直接附加在主查询末尾，不需要 `ROW_NUMBER()` 派生表、不算行号列、也不用在结果集外层按行号过滤，执行计划更简洁；同时 `SELECT *` 直接输出真实列，省去展开列名的开销。在本机 SQL Server 2025 LocalDB（20 万行表、非聚集索引列排序、每页 20 条、连续翻页 30 次取耗时）实测：
 
