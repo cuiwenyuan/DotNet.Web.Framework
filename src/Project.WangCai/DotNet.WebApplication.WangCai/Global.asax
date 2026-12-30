@@ -54,12 +54,19 @@
     void Application_Error(object sender, EventArgs e)
     {
         //在出现未处理的错误时运行的代码
-        var ex = Server.GetLastError().GetBaseException();
-        var url = Request.Url.ToString();
+        var lastError = Server.GetLastError();
+        var ex = lastError != null ? lastError.GetBaseException() : new Exception("未知错误");
+        var url = Request.Url != null ? Request.Url.ToString() : string.Empty;
         if (BaseSystemInfo.LogException)
         {
-            //记录错误到数据库
-            new BasePage().LogException(ex, url);
+            try
+            {
+                //记录错误到数据库（记录异常日志本身失败时不能阻断后续 ClearError 与错误页跳转）
+                new BasePage().LogException(ex, url);
+            }
+            catch
+            {
+            }
             //保存到文本文件
             var sb = PoolUtil.StringBuilder.Get();
             if (CurrentUserInfo != null)
@@ -73,17 +80,17 @@
             sb.AppendLine("Source:" + ex.Source);
             sb.AppendLine("StackTrace:" + ex.StackTrace);
             sb.AppendLine("TargetSite:" + ex.TargetSite);
-            LogUtil.WriteLog(sb.Return(), "Exception");
+            try { LogUtil.WriteLog(sb.Return(), "Exception"); } catch { }
         }
-        //传递错误信息
-        var error = "异常页面：" + url + "<br>异常信息：" + ex.Message;
-        Application["error"] = error;
-        Application["errorStack"] = "异常明细：" + ex;
+        //异常信息写入当前请求级 Items（不再使用全站共享 Application 槽位，避免并发互相覆盖与跨用户泄露）
+        var error = "异常页面：" + url + " | 异常信息：" + ex.Message;
+        HttpContext.Current.Items["error"] = error;
+        HttpContext.Current.Items["errorStack"] = "异常明细：" + ex;
         //清空错误，以使错误不要联级触发！
         Server.ClearError();
-        //转到错误页面
-        //Server.Transfer("~/Error.aspx");
-        Response.Redirect("~/Error.aspx");
+        //同一请求内转发到错误页（Context.Items 随本次请求传递，地址栏保留原出错页路径，Error.aspx 内资源需用 ResolveUrl）
+        Response.TrySkipIisCustomErrors = true;
+        Server.Transfer("~/Error.aspx", false);
     }
 
     void Session_Start(object sender, EventArgs e)
@@ -117,7 +124,7 @@
         }
         else
         {
-            Application["OnlineUsers"] = (int)Application["OnlineUsers"] - 1;
+            Application["OnlineUsers"] = Math.Max(0, (int)Application["OnlineUsers"] - 1);
         }
         Application.UnLock();
     }
@@ -154,7 +161,8 @@
         if (ts.TotalMilliseconds >= 5000)
         {
             var sb = PoolUtil.StringBuilder.Get();
-            sb.Append("URL:" + HttpContext.Current.Request.Url + ",Parameters:" + HttpContext.Current.Request.QueryString + ",Loading time:" + ts.TotalMilliseconds + "ms");
+            //仅记录请求路径，不记录 QueryString 原文，避免密码、token、手机号等敏感参数落入慢日志
+            sb.Append("Path:" + HttpContext.Current.Request.Url.AbsolutePath + ",Loading time:" + ts.TotalMilliseconds + "ms");
             if (CurrentUserInfo != null)
             {
                 sb.Append(",Current user:" + CurrentUserInfo.UserName);
