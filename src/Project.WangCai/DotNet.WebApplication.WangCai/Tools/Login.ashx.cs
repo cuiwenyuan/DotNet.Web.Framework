@@ -8,6 +8,7 @@ using DotNet.Util;
 using DotNet.Business;
 using System.Data;
 using System.Net;
+using System.Configuration;
 using System.Runtime.InteropServices;
 
 namespace DotNet.WebApplication.Tools
@@ -24,6 +25,13 @@ namespace DotNet.WebApplication.Tools
         private static readonly object CheckOnlineLock = new object();
         private static DateTime _lastCheckOnlineTime = DateTime.MinValue;
         private const int CheckOnlineIntervalMinutes = 1;
+
+        //登录失败限制：同一用户名+IP 在 15 分钟内最多失败 5 次，同一 IP 15 分钟内最多尝试 60 次
+        private const int LoginMaxFailCount = 5;
+        private const int LoginMaxAttemptsPerIp = 60;
+        private static readonly TimeSpan LoginFailWindow = TimeSpan.FromMinutes(15);
+        //“记住我”持久 Cookie 最长有效期（天）
+        private const int MaxPersistCookieDays = 30;
 
         public void ProcessRequest(HttpContext context)
         {
@@ -73,6 +81,14 @@ namespace DotNet.WebApplication.Tools
                 context.Response.Write(new AshxResult().Fail("系统未开放新用户注册！"));
                 return;
             }
+            //同一 IP 每小时最多提交 10 次注册申请，降低批量注册与手机号枚举风险
+            var clientIp = Utils.GetIp();
+            if (!LoginGuard.IsAllowed("register:ip:" + clientIp, 10, TimeSpan.FromHours(1), out var registerRetryAfter))
+            {
+                LogUtil.WriteLog("Register 触发频率限制 ip=" + clientIp, "Register");
+                context.Response.Write(new AshxResult().Fail("提交过于频繁，请 " + LoginGuard.ToWaitMinutes(registerRetryAfter) + " 分钟后再试！"));
+                return;
+            }
 
             //先退出一下当前的登录，万一同一个域下部署，本地Cookie会有问题
             Business.WebUtil.Logout(false, _currentUserInfo);
@@ -112,8 +128,8 @@ namespace DotNet.WebApplication.Tools
                     context.Response.Write(new AshxResult().Fail("请输入正确的验证码！"));
                     return;
                 }
-                //一次性验证码，校验通过后立即移除，防止被重放
-                HttpContext.Current.Session.Remove("VerifyCode");
+                //验证码一次性使用：此处只校验不立即移除，等全部参数校验通过、真正进入提交环节前再移除，
+                //避免其它字段填错时还需要刷新验证码
             }
             else
             {
@@ -186,6 +202,9 @@ namespace DotNet.WebApplication.Tools
                 return;
             }
 
+            //所有参数校验通过，验证码一次性使用，进入提交环节前移除，防止被重放
+            HttpContext.Current.Session.Remove("VerifyCode");
+
             var entityCompany = new BaseOrganizationEntity()
             {
                 Code = "",
@@ -202,7 +221,10 @@ namespace DotNet.WebApplication.Tools
             var entity = userManager.GetEntityByUserName(mobile);
             if (entity != null)
             {
-                context.Response.Write(new AshxResult().Fail("您填写的手机号已经提交过申请！"));
+                //不直接提示“手机号已提交过申请”，避免该提示被用于枚举已注册手机号；
+                //返回与提交成功一致的提示，仅记录服务端日志便于核查
+                LogUtil.WriteLog("Register 手机号重复提交 ip=" + clientIp + ", mobile=" + MaskMobile(mobile), "Register");
+                context.Response.Write(new AshxResult().Success("注册申请已提交，请耐心等待审核！如该手机号此前已提交过申请，无需重复提交。"));
                 return;
             }
 
@@ -253,7 +275,8 @@ namespace DotNet.WebApplication.Tools
                         //用户密码
                         UserPassword = password,
                         AllowStartTime = DateTime.Now,
-                        AllowEndTime = DateTime.Now.AddDays(30),
+                        //试用天数可通过 appSettings:RegisterTrialDays 配置（默认 30 天）
+                        AllowEndTime = DateTime.Now.AddDays(GetRegisterTrialDays()),
                         //可以并发
                         //ConcurrentUser = 1
                     };
@@ -276,10 +299,13 @@ namespace DotNet.WebApplication.Tools
                     if (status == Status.OkAdd)
                     {
                         //获取当前系统的相关角色
-                        //默认设置仓库管理员的角色
-                        string[] roleIds = { "49" };
+                        //默认角色编号可通过 appSettings:RegisterDefaultRoleIds 配置（逗号分隔，默认 49）
+                        var roleIds = GetRegisterRoleIds();
                         //分配角色
-                        userManager.AddToRole(BaseSystemInfo.SystemCode, new string[] { userId }, roleIds);
+                        if (roleIds.Length > 0)
+                        {
+                            userManager.AddToRole(BaseSystemInfo.SystemCode, new string[] { userId }, roleIds);
+                        }
                         //发送邮件，写入数据库
                         var messageQueueEntity = new BaseMessageQueueEntity();
                         var mailTo = userContactEntity.Email;
@@ -354,6 +380,21 @@ namespace DotNet.WebApplication.Tools
             {
                 bool.TryParse(RequestUtil.GetString("persistCookie"), out isPersistCookie);
             }
+            //失败次数限制与频率限制，防止撞库
+            var clientIp = Utils.GetIp();
+            if (!LoginGuard.IsAllowed("login:ip:" + clientIp, LoginMaxAttemptsPerIp, LoginFailWindow, out var ipRetryAfter))
+            {
+                LogUtil.WriteLog("UserLogin 触发频率限制 ip=" + clientIp + ", userName=" + userName, "Login");
+                context.Response.Write(new AshxResult().Fail("登录尝试过于频繁，请 " + LoginGuard.ToWaitMinutes(ipRetryAfter) + " 分钟后再试！"));
+                return;
+            }
+            var failKey = "login:user:" + userName.Trim().ToLowerInvariant() + ":" + clientIp;
+            if (LoginGuard.IsLocked(failKey, LoginMaxFailCount, LoginFailWindow, out var lockRetryAfter))
+            {
+                LogUtil.WriteLog("UserLogin 登录失败次数过多已临时锁定 ip=" + clientIp + ", userName=" + userName, "Login");
+                context.Response.Write(new AshxResult().Fail("登录失败次数过多，请 " + LoginGuard.ToWaitMinutes(lockRetryAfter) + " 分钟后再试！"));
+                return;
+            }
             // 仅在开启 CheckOnline 时按节流间隔清理过期在线用户，避免每次登录都全量扫描在线表
             if (BaseSystemInfo.CheckOnline)
             {
@@ -377,6 +418,10 @@ namespace DotNet.WebApplication.Tools
 
             try
             {
+                if (isPersistCookie)
+                {
+                    ApplyPersistCookieLimit();
+                }
                 var status = Status.Ok;
                 var statusMessage = string.Empty;
                 //有什么权限的人才可以登录到系统
@@ -387,6 +432,7 @@ namespace DotNet.WebApplication.Tools
                 // 登录结果
                 if (userInfo != null)
                 {
+                    LoginGuard.ClearFailure(failKey, LoginFailWindow);
                     //检查用户所在公司
                     if (!ValidateUtil.IsInt(userInfo.CompanyId))
                     {
@@ -436,6 +482,8 @@ namespace DotNet.WebApplication.Tools
                 }
                 else
                 {
+                    var failCount = LoginGuard.RecordFailure(failKey, LoginFailWindow);
+                    LogUtil.WriteLog("UserLogin 登录失败 ip=" + clientIp + ", userName=" + userName + ", status=" + status + ", message=" + statusMessage + ", failCount=" + failCount, "Login");
                     if (statusMessage.Contains("服务未开始"))
                     {
                         context.Response.Write(new AshxResult().Fail("您的账号还未生效，请稍后登录！"));
@@ -496,10 +544,29 @@ namespace DotNet.WebApplication.Tools
             {
                 bool.TryParse(RequestUtil.GetString("persistCookie"), out isPersistCookie);
             }
+            //失败次数限制与频率限制，防止撞库
+            var clientIp = Utils.GetIp();
+            if (!LoginGuard.IsAllowed("ldapuserlogin:ip:" + clientIp, LoginMaxAttemptsPerIp, LoginFailWindow, out var ipRetryAfter))
+            {
+                LogUtil.WriteLog("LdapUserLogin 触发频率限制 ip=" + clientIp + ", userName=" + userName, "Login");
+                context.Response.Write(new AshxResult().Fail("登录尝试过于频繁，请 " + LoginGuard.ToWaitMinutes(ipRetryAfter) + " 分钟后再试！"));
+                return;
+            }
+            var failKey = "ldapuserlogin:user:" + userName.Trim().ToLowerInvariant() + ":" + clientIp;
+            if (LoginGuard.IsLocked(failKey, LoginMaxFailCount, LoginFailWindow, out var lockRetryAfter))
+            {
+                LogUtil.WriteLog("LdapUserLogin 登录失败次数过多已临时锁定 ip=" + clientIp + ", userName=" + userName, "Login");
+                context.Response.Write(new AshxResult().Fail("登录失败次数过多，请 " + LoginGuard.ToWaitMinutes(lockRetryAfter) + " 分钟后再试！"));
+                return;
+            }
             var ldapPath = BaseSystemInfo.LdapPath;
             var ldapDomain = BaseSystemInfo.LdapDomain;
             try
             {
+                if (isPersistCookie)
+                {
+                    ApplyPersistCookieLimit();
+                }
                 var status = Status.Ok;
                 var statusMessage = string.Empty;
 
@@ -513,6 +580,7 @@ namespace DotNet.WebApplication.Tools
                 //登录结果
                 if (userInfo != null)
                 {
+                    LoginGuard.ClearFailure(failKey, LoginFailWindow);
                     //登录时，需要把用户的操作权限，用户模块权限重新获取，提高程序的运行效率
                     Business.WebUtil.GetUserPermissionList(userInfo, userInfo.Id, BaseSystemInfo.SystemCode);
                     //登录成功,重新定向到跳转的页面
@@ -532,6 +600,8 @@ namespace DotNet.WebApplication.Tools
                 }
                 else
                 {
+                    var failCount = LoginGuard.RecordFailure(failKey, LoginFailWindow);
+                    LogUtil.WriteLog("LdapUserLogin 登录失败 ip=" + clientIp + ", userName=" + userName + ", status=" + status + ", message=" + statusMessage + ", failCount=" + failCount, "Login");
                     context.Response.Write(new AshxResult().Fail("请检查您的用户名和密码！"));
                     return;
                 }
@@ -632,6 +702,73 @@ namespace DotNet.WebApplication.Tools
             }
         }
         #endregion
+        /// <summary>
+        /// 读取 appSettings 配置，缺失或为空时返回默认值
+        /// </summary>
+        private static string GetAppSetting(string key, string defaultValue)
+        {
+            var value = ConfigurationManager.AppSettings[key];
+            return value.IsNullOrEmpty() ? defaultValue : value.Trim();
+        }
+
+        /// <summary>
+        /// 限制“记住我”持久 Cookie 的最长有效期，避免配置值过大（或为 0/负数）导致长期有效凭证
+        /// </summary>
+        private static void ApplyPersistCookieLimit()
+        {
+            var persistDays = GetAppSetting("CookieExpires", MaxPersistCookieDays.ToString()).ToInt();
+            if (persistDays <= 0 || persistDays > MaxPersistCookieDays)
+            {
+                persistDays = MaxPersistCookieDays;
+            }
+            BaseSystemInfo.CookieExpires = persistDays;
+        }
+
+        /// <summary>
+        /// 新用户注册试用天数：读取 appSettings:RegisterTrialDays（默认 30 天，最大 365 天）
+        /// </summary>
+        private static int GetRegisterTrialDays()
+        {
+            var days = GetAppSetting("RegisterTrialDays", "30").ToInt();
+            if (days <= 0)
+            {
+                days = 30;
+            }
+            if (days > 365)
+            {
+                days = 365;
+            }
+            return days;
+        }
+
+        /// <summary>
+        /// 新用户注册默认角色编号：读取 appSettings:RegisterDefaultRoleIds（逗号分隔，默认 49）
+        /// </summary>
+        private static string[] GetRegisterRoleIds()
+        {
+            var config = GetAppSetting("RegisterDefaultRoleIds", "49");
+            if (config.IsNullOrEmpty())
+            {
+                return new string[0];
+            }
+            return config.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(x => x.Trim())
+                .Where(x => x.Length > 0)
+                .ToArray();
+        }
+
+        /// <summary>
+        /// 日志中脱敏手机号（保留前 3 后 4 位）
+        /// </summary>
+        private static string MaskMobile(string mobile)
+        {
+            if (string.IsNullOrEmpty(mobile) || mobile.Length < 7)
+            {
+                return "****";
+            }
+            return mobile.Substring(0, 3) + "****" + mobile.Substring(mobile.Length - 4);
+        }
+
         /// <summary>
         /// 判断是否为本站相对地址（拒绝绝对 URL、协议相对 URL、反斜杠路径及脚本协议）
         /// </summary>
