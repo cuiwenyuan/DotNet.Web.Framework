@@ -315,8 +315,11 @@ public partial class MetadataProjectEdit : BasePage
         {
             //entity.AuditStatus = AuditStatus.Draft.ToString();
         }
-        Id = new MetadataProjectManager(UserInfo).Add(entity);
-        
+        var projectManager = new MetadataProjectManager(UserInfo);
+        Id = projectManager.Add(entity);
+        // 写操作后清除下拉菜单缓存，避免最长 24 小时读到旧数据
+        projectManager.ClearDataTableCache();
+
         return Id;
     }
 
@@ -356,7 +359,13 @@ public partial class MetadataProjectEdit : BasePage
     {
 
         var entity = GetEntity();
-        return new MetadataProjectManager(UserInfo).Update(entity);
+        var projectManager = new MetadataProjectManager(UserInfo);
+        var result = projectManager.Update(entity);
+        if (result > 0)
+        {
+            projectManager.ClearDataTableCache();
+        }
+        return result;
     }
 
     protected void btnUpdate_Click(object sender, EventArgs e)

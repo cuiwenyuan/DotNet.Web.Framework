@@ -113,7 +113,7 @@ namespace DotNet.Business
             var entity = GetEntity(id);
             if (entity != null)
             {
-                if (entity.Enabled == 0 || entity.Deleted == 1)
+                if (entity.Deleted == 1)
                 {
                     errorMessage = @"数据已被删除，无需再次删除";
                 }
@@ -124,7 +124,12 @@ namespace DotNet.Business
                 //检查是否为自己公司的数据
                 else if (UserInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled || entity.UserCompanyId.ToString().Equals(UserInfo.CompanyId))
                 {
-                    return base.SetDeleted(id, true, true);
+                    var deleted = base.SetDeleted(id, true, true);
+                    if (deleted > 0)
+                    {
+                        ClearDataTableCache();
+                    }
+                    return deleted;
                 }
                 else
                 {
@@ -149,7 +154,7 @@ namespace DotNet.Business
                 var entity = GetEntity(id);
                 if (entity != null)
                 {
-                    if (entity.Enabled == 0 || entity.Deleted == 1)
+                    if (entity.Deleted == 1)
                     {
                         errorMessage = @"数据已被删除，无需再次删除";
                     }
@@ -168,7 +173,10 @@ namespace DotNet.Business
                     }
                 }
             }
-
+            if (result > 0)
+            {
+                ClearDataTableCache();
+            }
             return result;
         }
         #endregion
@@ -188,7 +196,7 @@ namespace DotNet.Business
             var entity = GetEntity(id);
             if (entity != null)
             {
-                if (entity.Enabled == 1 || entity.Deleted == 0)
+                if (entity.Deleted == 0)
                 {
                     errorMessage = @"数据未被删除，无需撤销";
                 }
@@ -199,7 +207,12 @@ namespace DotNet.Business
                 //检查是否为自己公司的数据
                 else if (UserInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled || entity.UserCompanyId.ToString().Equals(UserInfo.CompanyId))
                 {
-                    return base.UndoSetDeleted(id, true, true);
+                    var resultValue = base.UndoSetDeleted(id, true, true);
+                    if (resultValue > 0)
+                    {
+                        ClearDataTableCache();
+                    }
+                    return resultValue;
                 }
                 else
                 {
@@ -224,7 +237,7 @@ namespace DotNet.Business
                 var entity = GetEntity(id);
                 if (entity != null)
                 {
-                    if (entity.Enabled == 1 || entity.Deleted == 0)
+                    if (entity.Deleted == 0)
                     {
                         errorMessage = @"数据未被删除，无需撤销";
                     }
@@ -235,13 +248,17 @@ namespace DotNet.Business
                     //检查是否为自己公司的数据
                     else if (UserInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled || entity.UserCompanyId.ToString().Equals(UserInfo.CompanyId))
                     {
-                        result += base.SetDeleted(id, true, true);
+                        result += base.UndoSetDeleted(id, true, true);
                     }
                     else
                     {
                         errorMessage = @"非本公司数据无权操作";
                     }
                 }
+            }
+            if (result > 0)
+            {
+                ClearDataTableCache();
             }
             return result;
         }
@@ -274,7 +291,12 @@ namespace DotNet.Business
                 //检查是否为自己公司的数据
                 else if (UserInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled || entity.UserCompanyId.ToString().Equals(UserInfo.CompanyId))
                 {
-                    return base.SetEnabled(id, recordUser: true);
+                    var enabled = base.SetEnabled(id, recordUser: true);
+                    if (enabled > 0)
+                    {
+                        ClearDataTableCache();
+                    }
+                    return enabled;
                 }
                 else
                 {
@@ -318,7 +340,10 @@ namespace DotNet.Business
                     }
                 }
             }
-
+            if (result > 0)
+            {
+                ClearDataTableCache();
+            }
             return result;
         }
         #endregion
@@ -349,7 +374,12 @@ namespace DotNet.Business
                 //检查是否为自己公司的数据
                 else if (UserInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled || entity.UserCompanyId.ToString().Equals(UserInfo.CompanyId))
                 {
-                    return base.SetDisabled(id, recordUser: true);
+                    var disabled = base.SetDisabled(id, recordUser: true);
+                    if (disabled > 0)
+                    {
+                        ClearDataTableCache();
+                    }
+                    return disabled;
                 }
                 else
                 {
@@ -385,7 +415,7 @@ namespace DotNet.Business
                     //检查是否为自己公司的数据
                     else if (UserInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled || entity.UserCompanyId.ToString().Equals(UserInfo.CompanyId))
                     {
-                        result += base.SetDisabled(id, true);
+                        result += base.SetDisabled(id, recordUser: true);
                     }
                     else
                     {
@@ -393,11 +423,34 @@ namespace DotNet.Business
                     }
                 }
             }
+            if (result > 0)
+            {
+                ClearDataTableCache();
+            }
             return result;
         }
         #endregion
 
         #region 下拉菜单
+
+        /// <summary>
+        /// 获取下拉菜单缓存 key 前缀（包含当前表名、租户公司Id与当前用户公司Id，避免跨租户串数据）
+        /// </summary>
+        private string GetDataTableCacheKeyPrefix()
+        {
+            var companyId = BaseSystemInfo.CustomerCompanyId.IsNullOrEmpty() ? UserInfo.CompanyId : BaseSystemInfo.CustomerCompanyId;
+            return "Dt." + CurrentTableName + "." + companyId + "." + UserInfo.CompanyId + ".";
+        }
+
+        /// <summary>
+        /// 清除下拉菜单缓存（写操作后调用，避免最长 24 小时读到旧数据）
+        /// </summary>
+        public void ClearDataTableCache()
+        {
+            var prefix = GetDataTableCacheKeyPrefix();
+            CacheUtil.Remove(prefix + "1", false);
+            CacheUtil.Remove(prefix + "0", false);
+        }
 
         /// <summary>
         /// 下拉菜单
@@ -412,8 +465,7 @@ namespace DotNet.Business
                 sb.Append("(" + MetadataProjectEntity.FieldUserCompanyId + " = 0 OR " + MetadataProjectEntity.FieldUserCompanyId + " = " + UserInfo.CompanyId + ")");
             }
             //return GetDataTable(sb.Return(), null, new KeyValuePair<string, object>(MetadataProjectEntity.FieldEnabled, 1), new KeyValuePair<string, object>(MetadataProjectEntity.FieldDeleted, 0));
-            var companyId = BaseSystemInfo.CustomerCompanyId.IsNullOrEmpty() ? UserInfo.CompanyId : BaseSystemInfo.CustomerCompanyId;
-            var cacheKey = "Dt." + CurrentTableName + "." + companyId + "." + (myCompanyOnly ? "1" : "0");
+            var cacheKey = GetDataTableCacheKeyPrefix() + (myCompanyOnly ? "1" : "0");
             var cacheTime = TimeSpan.FromMilliseconds(86400000);
             return CacheUtil.Cache<DataTable>(cacheKey, () => GetDataTable(sb.Return(), null, new KeyValuePair<string, object>(MetadataProjectEntity.FieldEnabled, 1), new KeyValuePair<string, object>(MetadataProjectEntity.FieldDeleted, 0)), true, false, cacheTime);
         }
