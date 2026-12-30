@@ -253,11 +253,7 @@ public partial class BaseUserRoleAdmin : BasePage
     {
         var recordCount = 0;
         var dt = GetData(PageIndex + 1, myNavigator.PageSize, out recordCount);
-        if (dt != null)
-        {
-            dt.DefaultView.Sort = SortExpression + " " + SortDirection;
-        }
-        else
+        if (dt == null)
         {
             DatabaseError = true;
         }
@@ -361,8 +357,7 @@ public partial class BaseUserRoleAdmin : BasePage
     /// </summary>
     private void GetDatabaseParameter()
     {
-        var manager = new BaseParameterManager(UserInfo);
-        var pageSize = manager.GetParameter("User", UserInfo.Id, "BaseUserRole.PageSize");
+        var pageSize = WebParameterCache.GetParameter(UserInfo, "BaseUserRole.PageSize");
         if (pageSize.Length > 0)
         {
             myNavigator.PageSize = pageSize.ToInt();

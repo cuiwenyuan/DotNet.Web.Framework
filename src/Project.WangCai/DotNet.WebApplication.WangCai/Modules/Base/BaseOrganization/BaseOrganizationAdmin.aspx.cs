@@ -189,11 +189,7 @@ public partial class BaseOrganizationAdmin : BasePage
         }
         var dt = GetData(pageIndex + 1, pageSize, out recordCount);
 
-        if (dt != null)
-        {
-            dt.DefaultView.Sort = SortExpression + " " + SortDirection;
-        }
-        else
+        if (dt == null)
         {
             DatabaseError = true;
         }
@@ -288,8 +284,7 @@ public partial class BaseOrganizationAdmin : BasePage
     /// </summary>
     private void GetDatabaseParameter()
     {
-        var manager = new BaseParameterManager(UserInfo);
-        var pageSize = manager.GetParameter("User", UserInfo.Id, "BaseOrganization.PageSize");
+        var pageSize = WebParameterCache.GetParameter(UserInfo, "BaseOrganization.PageSize");
         if (pageSize.Length > 0)
         {
             myNavigator.PageSize = pageSize.ToInt();

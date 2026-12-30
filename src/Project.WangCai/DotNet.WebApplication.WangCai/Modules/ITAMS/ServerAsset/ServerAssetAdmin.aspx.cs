@@ -174,11 +174,7 @@ public partial class ServerAssetAdmin : BasePage
     {
         var recordCount = 0;
         var dt = GetData(myNavigator.PageIndex + 1, myNavigator.PageSize, out recordCount);
-        if (dt != null)
-        {
-            dt.DefaultView.Sort = SortExpression + " " + SortDirection;
-        }
-        else
+        if (dt == null)
         {
             DatabaseError = true;
         }
@@ -268,8 +264,7 @@ public partial class ServerAssetAdmin : BasePage
     /// </summary>
     private void GetDataBaseParameter()
     {
-        var manager = new BaseParameterManager(UserInfo);
-        var pageSize = manager.GetParameter("User", UserInfo.Id, "ServerAsset.PageSize");
+        var pageSize = WebParameterCache.GetParameter(UserInfo, "ServerAsset.PageSize");
         if (pageSize.Length > 0)
         {
             myNavigator.PageSize = int.Parse(pageSize);
