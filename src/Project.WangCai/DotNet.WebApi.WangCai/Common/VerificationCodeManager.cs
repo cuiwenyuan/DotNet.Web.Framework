@@ -14,6 +14,24 @@ namespace DotNet.WebApi
     /// </summary>
     public static class VerificationCodeManager
     {
+        private const int LockCount = 64;
+        private static readonly object[] StripedLocks = CreateStripedLocks();
+
+        private static object[] CreateStripedLocks()
+        {
+            var locks = new object[LockCount];
+            for (var i = 0; i < locks.Length; i++)
+            {
+                locks[i] = new object();
+            }
+            return locks;
+        }
+
+        private static object GetLockForKey(string key)
+        {
+            return StripedLocks[(key.GetHashCode() & 0x7FFFFFFF) % LockCount];
+        }
+
         /// <summary>修改邮箱场景</summary>
         public const string SceneChangeEmail = "change-email";
 
@@ -58,9 +76,39 @@ namespace DotNet.WebApi
         /// </summary>
         public static void SaveCode(string scene, string target, string code)
         {
-            CacheUtil.Set<string>(GetCodeCacheKey(scene, target), code, CodeExpiration, false);
-            CacheUtil.Remove(GetAttemptsKey(scene, target), false);
+            var codeKey = GetCodeCacheKey(scene, target);
+            lock (GetLockForKey(codeKey))
+            {
+                CacheUtil.Set<string>(codeKey, code, CodeExpiration, false);
+                CacheUtil.Remove(GetAttemptsKey(scene, target), false);
+            }
             CacheUtil.Set<string>(GetSendLockKey(scene, target), "1", SendInterval, false);
+        }
+
+        /// <summary>
+        /// 原子获取发送锁：在锁内检查 60 秒发送锁并立即占位，防止并发同时通过 CanSend 重复发送短信/邮件
+        /// </summary>
+        private static bool TryAcquireSendLock(string scene, string target)
+        {
+            var lockKey = GetSendLockKey(scene, target);
+            lock (GetLockForKey(lockKey))
+            {
+                if (!string.IsNullOrEmpty(CacheUtil.Get<string>(lockKey, false)))
+                {
+                    return false;
+                }
+                CacheUtil.Set<string>(lockKey, "1", SendInterval, false);
+                return true;
+            }
+        }
+
+        private static void ReleaseSendLock(string scene, string target)
+        {
+            var lockKey = GetSendLockKey(scene, target);
+            lock (GetLockForKey(lockKey))
+            {
+                CacheUtil.Remove(lockKey, false);
+            }
         }
 
         /// <summary>
@@ -73,27 +121,34 @@ namespace DotNet.WebApi
                 return false;
             }
             var codeKey = GetCodeCacheKey(scene, target);
-            var attemptsKey = GetAttemptsKey(scene, target);
-            var attempts = CacheUtil.Get<int>(attemptsKey, false);
-            if (attempts >= MaxVerifyAttempts)
+            // 按 5 分钟固定桶记录失败次数，避免每次失败 Set 刷新有效期导致窗口无限顺延
+            var attemptsKey = GetAttemptsKey(scene, target) + ":" + (DateTime.UtcNow.Ticks / TimeSpan.FromMinutes(5).Ticks);
+            lock (GetLockForKey(codeKey))
             {
+                var attempts = CacheUtil.Get<int>(attemptsKey, false);
+                if (attempts >= MaxVerifyAttempts)
+                {
+                    CacheUtil.Remove(codeKey, false);
+                    return false;
+                }
+                var expected = CacheUtil.Get<string>(codeKey, false);
+                if (string.IsNullOrEmpty(expected))
+                {
+                    return false;
+                }
+                if (!FixedTimeEquals(expected, code.Trim()))
+                {
+                    CacheUtil.Set<int>(attemptsKey, attempts + 1, CodeExpiration, false);
+                    if (attempts + 1 >= MaxVerifyAttempts)
+                    {
+                        CacheUtil.Remove(codeKey, false);
+                    }
+                    return false;
+                }
                 CacheUtil.Remove(codeKey, false);
                 CacheUtil.Remove(attemptsKey, false);
-                return false;
+                return true;
             }
-            var expected = CacheUtil.Get<string>(codeKey, false);
-            if (string.IsNullOrEmpty(expected))
-            {
-                return false;
-            }
-            if (!FixedTimeEquals(expected, code.Trim()))
-            {
-                CacheUtil.Set<int>(attemptsKey, attempts + 1, CodeExpiration, false);
-                return false;
-            }
-            CacheUtil.Remove(codeKey, false);
-            CacheUtil.Remove(attemptsKey, false);
-            return true;
         }
 
         /// <summary>
@@ -102,13 +157,14 @@ namespace DotNet.WebApi
         public static bool TrySendEmail(string scene, string email, out string error)
         {
             error = string.Empty;
-            if (!CanSend(scene, email))
+            if (!TryAcquireSendLock(scene, email))
             {
                 error = "发送过于频繁，请稍后再试";
                 return false;
             }
             if (BaseSystemInfo.MailServer.IsNullOrEmpty() || BaseSystemInfo.MailUserName.IsNullOrEmpty() || BaseSystemInfo.MailPassword.IsNullOrEmpty())
             {
+                ReleaseSendLock(scene, email);
                 error = "未设置邮箱发送服务";
                 return false;
             }
@@ -119,6 +175,7 @@ namespace DotNet.WebApi
                 var body = "您的邮箱验证码为：" + code + "，有效期 5 分钟，请勿泄露给他人。";
                 if (!MailUtil.Send(email, subject, body, "", "utf-8", false))
                 {
+                    ReleaseSendLock(scene, email);
                     error = "验证码发送失败";
                     return false;
                 }
@@ -126,7 +183,7 @@ namespace DotNet.WebApi
             catch (Exception ex)
             {
                 LogUtil.WriteException(ex);
-                error = "验证码发送失败";
+                ReleaseSendLock(scene, email);
                 return false;
             }
             SaveCode(scene, email, code);
@@ -139,13 +196,14 @@ namespace DotNet.WebApi
         public static bool TrySendMobile(string scene, string mobile, out string error)
         {
             error = string.Empty;
-            if (!CanSend(scene, mobile))
+            if (!TryAcquireSendLock(scene, mobile))
             {
                 error = "发送过于频繁，请稍后再试";
                 return false;
             }
             if (!DataUtil.ToBoolean(ConfigurationUtil.AppSettings("SmsEnabled", false), false))
             {
+                ReleaseSendLock(scene, mobile);
                 error = "未开启短信服务";
                 return false;
             }
@@ -156,6 +214,7 @@ namespace DotNet.WebApi
             var serviceUrl = ConfigurationUtil.AppSettings("SmsServiceUrl", false);
             if (accessKeyId.IsNullOrEmpty() || accessKeySecret.IsNullOrEmpty() || signName.IsNullOrEmpty() || templateCode.IsNullOrEmpty() || serviceUrl.IsNullOrEmpty())
             {
+                ReleaseSendLock(scene, mobile);
                 error = "短信服务未配置";
                 return false;
             }
@@ -169,6 +228,7 @@ namespace DotNet.WebApi
                 if (!success)
                 {
                     LogUtil.WriteLog("短信验证码发送失败：" + message, "Exception");
+                    ReleaseSendLock(scene, mobile);
                     error = "验证码发送失败";
                     return false;
                 }
@@ -176,7 +236,7 @@ namespace DotNet.WebApi
             catch (Exception ex)
             {
                 LogUtil.WriteException(ex);
-                error = "验证码发送失败";
+                ReleaseSendLock(scene, mobile);
                 return false;
             }
             SaveCode(scene, mobile, code);

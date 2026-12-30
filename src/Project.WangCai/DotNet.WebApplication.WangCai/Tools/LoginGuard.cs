@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using DotNet.Util;
 
 namespace DotNet.WebApplication.Tools
@@ -9,6 +9,24 @@ namespace DotNet.WebApplication.Tools
     /// </summary>
     public static class LoginGuard
     {
+        private const int LockCount = 64;
+        private static readonly object[] StripedLocks = CreateStripedLocks();
+
+        private static object[] CreateStripedLocks()
+        {
+            var locks = new object[LockCount];
+            for (var i = 0; i < locks.Length; i++)
+            {
+                locks[i] = new object();
+            }
+            return locks;
+        }
+
+        private static object GetLockForKey(string key)
+        {
+            return StripedLocks[(key.GetHashCode() & 0x7FFFFFFF) % LockCount];
+        }
+
         private const string FailPrefix = "LoginGuard:Fail:";
         private const string RatePrefix = "LoginGuard:Rate:";
 
@@ -30,14 +48,17 @@ namespace DotNet.WebApplication.Tools
             var windowTicks = window.Ticks;
             var bucket = now.Ticks / windowTicks;
             retryAfter = TimeSpan.FromTicks(Math.Max(0, (bucket + 1) * windowTicks - now.Ticks));
-            var cacheKey = RatePrefix + key + ":" + bucket;
-            var current = CacheUtil.Get<int>(cacheKey, false);
-            if (current >= maxCount)
+            var cacheKey = "RateLimit:" + key + ":" + bucket;
+            lock (GetLockForKey(cacheKey))
             {
-                return false;
+                var current = CacheUtil.Get<int>(cacheKey, false);
+                if (current >= maxCount)
+                {
+                    return false;
+                }
+                CacheUtil.Set<int>(cacheKey, current + 1, retryAfter, false);
+                return true;
             }
-            CacheUtil.Set<int>(cacheKey, current + 1, retryAfter, false);
-            return true;
         }
 
         /// <summary>
@@ -57,7 +78,12 @@ namespace DotNet.WebApplication.Tools
             var now = DateTime.UtcNow;
             var windowTicks = window.Ticks;
             var bucket = now.Ticks / windowTicks;
-            var failCount = CacheUtil.Get<int>(FailPrefix + key + ":" + bucket, false);
+            int failCount;
+            var lockKey = FailPrefix + key + ":" + bucket;
+            lock (GetLockForKey(lockKey))
+            {
+                failCount = CacheUtil.Get<int>(lockKey, false);
+            }
             if (failCount < maxFailCount)
             {
                 return false;
@@ -83,10 +109,13 @@ namespace DotNet.WebApplication.Tools
             var windowTicks = window.Ticks;
             var bucket = now.Ticks / windowTicks;
             var cacheKey = FailPrefix + key + ":" + bucket;
-            var failCount = CacheUtil.Get<int>(cacheKey, false) + 1;
             var retryAfter = TimeSpan.FromTicks(Math.Max(0, (bucket + 1) * windowTicks - now.Ticks));
-            CacheUtil.Set<int>(cacheKey, failCount, retryAfter, false);
-            return failCount;
+            lock (GetLockForKey(cacheKey))
+            {
+                var failCount = CacheUtil.Get<int>(cacheKey, false) + 1;
+                CacheUtil.Set<int>(cacheKey, failCount, retryAfter, false);
+                return failCount;
+            }
         }
 
         /// <summary>

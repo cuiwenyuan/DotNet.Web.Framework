@@ -9,6 +9,24 @@ namespace DotNet.WebApi
     /// </summary>
     public static class RateLimiter
     {
+        private const int LockCount = 64;
+        private static readonly object[] StripedLocks = CreateStripedLocks();
+
+        private static object[] CreateStripedLocks()
+        {
+            var locks = new object[LockCount];
+            for (var i = 0; i < locks.Length; i++)
+            {
+                locks[i] = new object();
+            }
+            return locks;
+        }
+
+        private static object GetLockForKey(string key)
+        {
+            return StripedLocks[(key.GetHashCode() & 0x7FFFFFFF) % LockCount];
+        }
+
         /// <summary>
         /// 判断给定 key 在当前时间窗口内是否未超过最大次数；未超过则计数并返回 true
         /// </summary>
@@ -33,13 +51,16 @@ namespace DotNet.WebApi
             var bucketEndTicks = (bucket + 1) * windowTicks;
             retryAfter = TimeSpan.FromTicks(Math.Max(0, bucketEndTicks - now.Ticks));
             var cacheKey = "RateLimit:" + key + ":" + bucket;
-            var current = CacheUtil.Get<int>(cacheKey, false);
-            if (current >= maxCount)
+            lock (GetLockForKey(cacheKey))
             {
-                return false;
+                var current = CacheUtil.Get<int>(cacheKey, false);
+                if (current >= maxCount)
+                {
+                    return false;
+                }
+                CacheUtil.Set<int>(cacheKey, current + 1, retryAfter, false);
+                return true;
             }
-            CacheUtil.Set<int>(cacheKey, current + 1, retryAfter, false);
-            return true;
         }
 
         /// <summary>
@@ -67,7 +88,12 @@ namespace DotNet.WebApi
             var now = DateTime.UtcNow;
             var windowTicks = window.Ticks;
             var bucket = now.Ticks / windowTicks;
-            var failCount = CacheUtil.Get<int>("RateLimitFail:" + key + ":" + bucket, false);
+            int failCount;
+            var blockCacheKey = "RateLimitFail:" + key + ":" + bucket;
+            lock (GetLockForKey(blockCacheKey))
+            {
+                failCount = CacheUtil.Get<int>(blockCacheKey, false);
+            }
             if (failCount < maxFailCount)
             {
                 return false;
@@ -93,10 +119,13 @@ namespace DotNet.WebApi
             var windowTicks = window.Ticks;
             var bucket = now.Ticks / windowTicks;
             var cacheKey = "RateLimitFail:" + key + ":" + bucket;
-            var failCount = CacheUtil.Get<int>(cacheKey, false) + 1;
             var retryAfter = TimeSpan.FromTicks(Math.Max(0, (bucket + 1) * windowTicks - now.Ticks));
-            CacheUtil.Set<int>(cacheKey, failCount, retryAfter, false);
-            return failCount;
+            lock (GetLockForKey(cacheKey))
+            {
+                var failCount = CacheUtil.Get<int>(cacheKey, false) + 1;
+                CacheUtil.Set<int>(cacheKey, failCount, retryAfter, false);
+                return failCount;
+            }
         }
 
         /// <summary>
