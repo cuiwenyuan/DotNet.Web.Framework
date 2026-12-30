@@ -240,15 +240,16 @@ namespace DotNet.WebApi.Controllers
         #region ResetPassword重置密码(通过Email)
 
         /// <summary>
-        /// ResetPassword重置密码(通过Email)
+        /// ResetPassword重置密码(通过Email，需先调用 Captcha/ResetPasswordEmail 获取邮箱验证码)
         /// </summary>
         /// <param name="email">Email邮箱</param>
+        /// <param name="captcha">邮箱验证码</param>
         /// <remarks>返回结果</remarks>
         /// <returns></returns>
         [HttpPost]
         [SwaggerResponse(HttpStatusCode.OK, Type = typeof(JsonResult<bool>))]
         [AllowAnonymous]
-        public HttpResponseMessage ResetPassword(string email)
+        public HttpResponseMessage ResetPassword(string email, string captcha)
         {
             var result = false;
             var baseResult = new BaseResult();
@@ -262,12 +263,33 @@ namespace DotNet.WebApi.Controllers
                 baseResult.StatusMessage = Status.UserOnline.ToDescription();
             }
 
+            var clientIp = Utils.GetIp();
+            // 按 IP 限流，防止匿名接口被用于批量触发密码重置与邮件发送
+            if (isValid && !RateLimiter.IsAllowed("reset-password:ip:" + clientIp, 10, TimeSpan.FromHours(1)))
+            {
+                isValid = false;
+                baseResult.StatusCode = Status.Error.ToString();
+                baseResult.StatusMessage = "操作过于频繁，请稍后再试！";
+            }
+
             //Get Parameter
             if (isValid && string.IsNullOrWhiteSpace(email))
             {
                 isValid = false;
                 baseResult.StatusCode = "参数错误：邮箱";
                 baseResult.StatusMessage = "请提供邮箱！";
+            }
+            if (isValid && !ValidateUtil.IsEmail(email))
+            {
+                isValid = false;
+                baseResult.StatusCode = "参数错误：邮箱";
+                baseResult.StatusMessage = "请输入正确的邮箱地址！";
+            }
+            if (isValid && string.IsNullOrWhiteSpace(captcha))
+            {
+                isValid = false;
+                baseResult.StatusCode = "参数错误：验证码";
+                baseResult.StatusMessage = "请输入邮箱验证码！";
             }
             //这里是检查邮件服务器是否设置了，若没设置就没必要发送邮件了
             if (isValid && (BaseSystemInfo.MailServer.IsNullOrEmpty() || BaseSystemInfo.MailUserName.IsNullOrEmpty() || BaseSystemInfo.MailPassword.IsNullOrEmpty()))
@@ -276,10 +298,17 @@ namespace DotNet.WebApi.Controllers
                 baseResult.StatusCode = "参数错误：邮箱发送服务器";
                 baseResult.StatusMessage = "未设置邮箱发送服务";
             }
+            // 校验并消费邮箱验证码（一次性，失败 5 次失效），防止无验证码直接重置
+            if (isValid && !VerificationCodeManager.Verify(VerificationCodeManager.SceneResetPassword, email, captcha))
+            {
+                isValid = false;
+                baseResult.StatusCode = "参数错误：验证码";
+                baseResult.StatusMessage = "验证码错误或已过期，请重新获取！";
+            }
             if (isValid)
             {
-                result = WebUtil.ResetPassword(email, out Status status, out string statusMessage, out string newPassword);
-                if (result)
+                var resetResult = WebUtil.ResetPassword(email, out Status status, out string statusMessage, out string newPassword);
+                if (resetResult)
                 {
                     var entity = new BaseMessageQueueEntity
                     {
@@ -290,17 +319,18 @@ namespace DotNet.WebApi.Controllers
                                + "<br/> " + Environment.NewLine + BaseSystemInfo.SoftFullName,
                         SortCode = 1
                     };
-                    new BaseMessageQueueManager(BaseSystemInfo.UserInfo).Add(entity);
-
-                    baseResult.Status = true;
-                    baseResult.StatusCode = Status.Ok.ToString();
-                    baseResult.StatusMessage = Status.Ok.ToDescription();
+                    var enqueued = new BaseMessageQueueManager(BaseSystemInfo.UserInfo).Add(entity);
+                    LogUtil.WriteLog("ResetPassword ip=" + clientIp + ", email=" + email + ", reset=true, enqueued=" + !enqueued.IsNullOrEmpty(), "ResetPassword");
                 }
                 else
                 {
-                    baseResult.StatusCode = status.ToString();
-                    baseResult.StatusMessage = statusMessage;
+                    // 失败原因（如邮箱不存在）只记录服务端日志，不返回给客户端，避免邮箱枚举
+                    LogUtil.WriteLog("ResetPassword ip=" + clientIp + ", email=" + email + ", reset=false, status=" + status + ", message=" + statusMessage, "ResetPassword");
                 }
+                result = true;
+                baseResult.Status = true;
+                baseResult.StatusCode = Status.Ok.ToString();
+                baseResult.StatusMessage = "如果该邮箱已注册，重置后的新密码已发送至邮箱，请查收！";
             }
 
             var jsonResult = new JsonResult<bool>

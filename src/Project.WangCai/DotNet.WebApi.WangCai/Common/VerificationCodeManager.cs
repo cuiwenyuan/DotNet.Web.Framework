@@ -20,6 +20,9 @@ namespace DotNet.WebApi
         /// <summary>修改手机场景</summary>
         public const string SceneChangeMobile = "change-mobile";
 
+        /// <summary>忘记密码/重置密码场景</summary>
+        public const string SceneResetPassword = "reset-password";
+
         private const int CodeLength = 6;
         private const int MaxVerifyAttempts = 5;
         private static readonly TimeSpan CodeExpiration = TimeSpan.FromMinutes(5);

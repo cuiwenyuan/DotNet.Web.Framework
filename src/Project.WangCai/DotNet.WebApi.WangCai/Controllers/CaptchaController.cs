@@ -159,6 +159,72 @@ namespace DotNet.WebApi.Controllers
             return Request.CreateResponse(HttpStatusCode.OK, jsonResult);
         }
         #endregion
+
+        #region ResetPasswordEmail发送重置密码邮箱验证码
+
+        /// <summary>
+        /// 发送重置密码邮箱验证码（匿名可用，按 IP 与邮箱限频；不校验邮箱是否已注册，避免邮箱枚举）
+        /// </summary>
+        /// <param name="email">邮箱</param>
+        /// <returns></returns>
+        [HttpPost]
+        [AllowAnonymous]
+        [SwaggerResponse(HttpStatusCode.OK, Type = typeof(JsonResult<int>))]
+        public HttpResponseMessage ResetPasswordEmail(string email)
+        {
+            var result = 0;
+            var baseResult = new BaseResult();
+            var isValid = true;
+            var clientIp = Utils.GetIp();
+            if (!RateLimiter.IsAllowed("reset-password-email:ip:" + clientIp, 10, TimeSpan.FromHours(1)))
+            {
+                isValid = false;
+                baseResult.StatusCode = Status.Error.ToString();
+                baseResult.StatusMessage = "操作过于频繁，请稍后再试！";
+            }
+            if (isValid && email.IsNullOrEmpty())
+            {
+                isValid = false;
+                baseResult.StatusCode = "Validation Failed";
+                baseResult.StatusMessage = "请输入邮箱号码";
+            }
+            if (isValid && !ValidateUtil.IsEmail(email))
+            {
+                isValid = false;
+                baseResult.StatusCode = "Validation Failed";
+                baseResult.StatusMessage = "请输入正确的邮箱号码";
+            }
+
+            if (isValid)
+            {
+                // 无论邮箱是否已注册都尝试发送验证码（仅按目标地址与 IP 限频），避免通过响应差异枚举邮箱
+                if (VerificationCodeManager.TrySendEmail(VerificationCodeManager.SceneResetPassword, email, out var error))
+                {
+                    result = 1;
+                    baseResult.Status = true;
+                    baseResult.StatusCode = Status.Ok.ToString();
+                    baseResult.StatusMessage = "如果该邮箱可接收邮件，验证码已发送，请查收";
+                }
+                else
+                {
+                    baseResult.StatusCode = Status.Error.ToString();
+                    baseResult.StatusMessage = error;
+                }
+            }
+
+            var jsonResult = new JsonResult<int>
+            {
+                Result = baseResult.Result,
+                RecordCount = baseResult.RecordCount,
+                Status = baseResult.Status,
+                StatusCode = baseResult.StatusCode,
+                StatusMessage = baseResult.StatusMessage,
+                Data = result
+            };
+
+            return Request.CreateResponse(HttpStatusCode.OK, jsonResult);
+        }
+        #endregion
     }
 }
 
