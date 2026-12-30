@@ -14,7 +14,7 @@
 
 		$(defaultSetting.filter).each(function () {
 			this.check = function () {
-				setAllCheckBoxState($(this).attr("checked") && isAllChecked(selectStr));
+				setAllCheckBoxState($(this).prop("checked") && isAllChecked(selectStr));
 			}
 		});
 
@@ -33,7 +33,7 @@
 		function isAllChecked(selectStr) {
 			var res = true;
 			$(selectStr).each(function () {
-				if (!$(this).attr("checked")) {
+				if (!$(this).prop("checked")) {
 					res = false;
 					return false;
 				}
@@ -52,13 +52,12 @@
 		}
 
 		function setChecked(item, checked) {
-			if (checked) item.attr("checked", true);
-			else item.removeAttr("checked");
+			item.prop("checked", !!checked);
 		}
 
 		function setEventForchkAll(selectStr) {
 			self.bind("click", function () {
-				this.checkAll($(this).attr("checked"));
+				this.checkAll($(this).prop("checked"));
 			});
 
 			$(selectStr).bind("click", function () {
