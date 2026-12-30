@@ -268,7 +268,7 @@ namespace DotNet.WebApi.Controllers
                 baseResult.StatusMessage = "请选择正确的编号";
             }
             //判断权限
-            if (isValid && !(userInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled || !ApiContext.IsAuthorized(userInfo.Id, "BaseUser.ForceOffline")))
+            if (isValid && !(userInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled) && !ApiContext.IsAuthorized(userInfo.Id, "BaseUser.ForceOffline"))
             {
                 isValid = false;
                 baseResult.StatusCode = "权限禁止";
@@ -355,7 +355,7 @@ namespace DotNet.WebApi.Controllers
                 baseResult.StatusMessage = "请选择正确的编号";
             }
             //判断权限
-            if (isValid && !(userInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled || !ApiContext.IsAuthorized(userInfo.Id, "BaseUser.SetAdministrator")))
+            if (isValid && !(userInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled))
             {
                 isValid = false;
                 baseResult.StatusCode = "权限禁止";
@@ -442,7 +442,7 @@ namespace DotNet.WebApi.Controllers
                 baseResult.StatusMessage = "请选择正确的编号";
             }
             //判断权限
-            if (isValid && !(userInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled || !ApiContext.IsAuthorized(userInfo.Id, "BaseUser.UndoSetAdministrator")))
+            if (isValid && !(userInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled))
             {
                 isValid = false;
                 baseResult.StatusCode = "权限禁止";
@@ -529,7 +529,7 @@ namespace DotNet.WebApi.Controllers
                 baseResult.StatusMessage = "请选择正确的编号";
             }
             //判断权限
-            if (isValid && !(userInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled || !ApiContext.IsAuthorized(userInfo.Id, "BaseUser.SetConcurrentUser")))
+            if (isValid && !(userInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled) && !ApiContext.IsAuthorized(userInfo.Id, "BaseUser.SetConcurrentUser"))
             {
                 isValid = false;
                 baseResult.StatusCode = "权限禁止";
@@ -616,7 +616,7 @@ namespace DotNet.WebApi.Controllers
                 baseResult.StatusMessage = "请选择正确的编号";
             }
             //判断权限
-            if (isValid && !(userInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled || !ApiContext.IsAuthorized(userInfo.Id, "BaseUser.UndoSetConcurrentUser")))
+            if (isValid && !(userInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled) && !ApiContext.IsAuthorized(userInfo.Id, "BaseUser.UndoSetConcurrentUser"))
             {
                 isValid = false;
                 baseResult.StatusCode = "权限禁止";
@@ -669,7 +669,7 @@ namespace DotNet.WebApi.Controllers
         [HttpPost]
         //[ApiExplorerSettings(IgnoreApi = true)]
         [SwaggerResponse(HttpStatusCode.OK, Type = typeof(JsonResult<bool>))]
-        public HttpResponseMessage Lock(string id, int minutes = 999999)
+        public HttpResponseMessage Lock(string id, int minutes = 60)
         {
 
 
@@ -705,12 +705,31 @@ namespace DotNet.WebApi.Controllers
                 baseResult.StatusCode = "参数错误：id";
                 baseResult.StatusMessage = "请选择正确的编号";
             }
+            if (isValid && (minutes < 1 || minutes > 1440))
+            {
+                isValid = false;
+                baseResult.StatusCode = "参数错误：minutes";
+                baseResult.StatusMessage = "锁定分钟数必须在1~1440分钟之间";
+            }
             //判断权限
-            if (isValid && !(userInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled || !ApiContext.IsAuthorized(userInfo.Id, "BaseUser.Lock")))
+            if (isValid && !(userInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled) && !ApiContext.IsAuthorized(userInfo.Id, "BaseUser.Lock"))
             {
                 isValid = false;
                 baseResult.StatusCode = "权限禁止";
                 baseResult.StatusMessage = "您无权操作";
+            }
+            if (isValid)
+            {
+                foreach (var i in ids)
+                {
+                    if (i == userInfo.Id || BaseUserManager.IsAdministrator(i))
+                    {
+                        isValid = false;
+                        baseResult.StatusCode = "权限禁止";
+                        baseResult.StatusMessage = "不允许锁定超级管理员或当前登录账号";
+                        break;
+                    }
+                }
             }
             if (isValid)
             {
@@ -795,7 +814,7 @@ namespace DotNet.WebApi.Controllers
                 baseResult.StatusMessage = "请选择正确的编号";
             }
             //判断权限
-            if (isValid && !(userInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled || !ApiContext.IsAuthorized(userInfo.Id, "BaseUser.Unlock")))
+            if (isValid && !(userInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled) && !ApiContext.IsAuthorized(userInfo.Id, "BaseUser.Unlock"))
             {
                 isValid = false;
                 baseResult.StatusCode = "权限禁止";
@@ -1256,7 +1275,7 @@ namespace DotNet.WebApi.Controllers
                 }
             }
             //判断权限
-            if (isValid && !(userInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled) && !ApiContext.IsUserInRole("BaseRoleAdmin") && !ApiContext.IsAuthorized(userInfo.Id, "BaseUser.RemoveModule"))
+            if (isValid && !(userInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled) && !ApiContext.IsUserInRole("BaseUserAdmin") && !ApiContext.IsAuthorized(userInfo.Id, "BaseUser.RemoveModule"))
             {
                 isValid = false;
                 baseResult.StatusCode = "权限禁止";
