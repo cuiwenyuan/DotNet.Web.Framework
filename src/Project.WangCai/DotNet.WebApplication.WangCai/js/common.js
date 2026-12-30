@@ -13,6 +13,19 @@ if (typeof window.getPosition !== 'function') {
     };
 }
 
+// HTML 转义：layer 以 innerHTML 渲染 content，服务端返回的 message 可能包含用户输入或原始异常文本
+function escapeHtml(value) {
+    if (value === null || typeof value === 'undefined') {
+        return '';
+    }
+    return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 //执行回传函数
 function ExePostBack(objId, objmsg) {
     if ($(".checkall input:checked").length < 1) {
@@ -230,7 +243,6 @@ function postAjaxUrl(index, postData, postUrl, refreshSucceed, refreshFailed, ms
                         }
                         if (refreshSucceed) {
                             //location.reload(); //成功刷新页面
-                            window.location.href = window.location.href;
                             window.location.reload();
                             //刷新父窗体
                             //window.opener.location.href = window.opener.location.href;
@@ -242,13 +254,12 @@ function postAjaxUrl(index, postData, postUrl, refreshSucceed, refreshFailed, ms
                 if (msgFailed) {
                     if (refreshFailed) {
                         try {
-                            parent.layer.msg('错误提示：' + data.message, { icon: 2 });
+                            parent.layer.msg('错误提示：' + escapeHtml(data.message), { icon: 2 });
                         } catch (e) {
-                            layer.msg('错误提示：' + data.message, { icon: 2 });
+                            layer.msg('错误提示：' + escapeHtml(data.message), { icon: 2 });
                         }
                         setTimeout(function () {
                             //location.reload(); //失败刷新页面
-                            window.location.href = window.location.href;
                             window.location.reload();
                             //刷新父窗体
                             //window.opener.location.href = window.opener.location.href;
@@ -259,7 +270,7 @@ function postAjaxUrl(index, postData, postUrl, refreshSucceed, refreshFailed, ms
                         try {
                             parent.layer.open({
                                 title: '错误信息',
-                                content: data.message,
+                                content: escapeHtml(data.message),
                                 icon: 2,
                                 yes: function(index, layero) {
                                     //do something
@@ -274,7 +285,7 @@ function postAjaxUrl(index, postData, postUrl, refreshSucceed, refreshFailed, ms
                         } catch (e) {
                             layer.open({
                                 title: '错误信息',
-                                content: data.message,
+                                content: escapeHtml(data.message),
                                 icon: 2,
                                 yes: function (index, layero) {
                                     //do something
@@ -298,7 +309,7 @@ function postAjaxUrl(index, postData, postUrl, refreshSucceed, refreshFailed, ms
                 try {
                     parent.layer.open({
                         title: '错误信息',
-                        content: errorThrown,
+                        content: escapeHtml(errorThrown),
                         yes: function(index, layero) {
                             //do something
                             try {
@@ -313,7 +324,7 @@ function postAjaxUrl(index, postData, postUrl, refreshSucceed, refreshFailed, ms
                 catch (e){
                     layer.open({
                         title: '错误信息',
-                        content: errorThrown,
+                        content: escapeHtml(errorThrown),
                         yes: function (index, layero) {
                             //do something
                             try {
