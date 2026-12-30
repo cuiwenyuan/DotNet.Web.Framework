@@ -421,20 +421,17 @@ namespace DotNet.WebApplication.Tools
                     Business.WebUtil.GetUserPermissionList(userInfo, userInfo.Id, BaseSystemInfo.SystemCode);
                     //登录成功,重新定向到跳转的页面
                     //Page.Response.Redirect(ReturnUrl);
-                    //若是单点登录，还需要把OpenId传递过去，这样在其他子网站里可以获取到OpenId，而不是用户名密码了，可以进行加密登录了
-                    //仅允许本站相对地址，防止开放重定向及将 OpenId 泄露到外部站点
-                    if (IsLocalUrl(returnUrl) && !userInfo.OpenId.IsNullOrEmpty())
+                    //若为单点登录，把 OpenId 一并带过去；仅允许本站相对地址，防止开放重定向及 OpenId 泄露到外部站点
+                    if (!IsLocalUrl(returnUrl))
                     {
-                        if (returnUrl.IndexOf('?') > 0)
-                        {
-                            returnUrl = returnUrl + "&OpenId=" + userInfo.OpenId;
-                        }
-                        else
-                        {
-                            returnUrl = returnUrl + "?OpenId=" + userInfo.OpenId;
-                        }
+                        returnUrl = string.Empty;
                     }
-                    context.Response.Write(new AshxResult().Success("登录成功！系统拼命加载中..."));
+                    else if (!userInfo.OpenId.IsNullOrEmpty() && returnUrl.IndexOf("OpenId=", StringComparison.OrdinalIgnoreCase) < 0)
+                    {
+                        returnUrl = returnUrl + (returnUrl.IndexOf('?') > 0 ? "&" : "?") + "OpenId=" + userInfo.OpenId;
+                    }
+                    // 将最终跳转地址回写给前端（data 字段），由前端再次校验为本地地址后跳转
+                    context.Response.Write(new AshxResult().Success("登录成功！系统拼命加载中...", returnUrl));
                     return;
                 }
                 else
@@ -520,20 +517,17 @@ namespace DotNet.WebApplication.Tools
                     Business.WebUtil.GetUserPermissionList(userInfo, userInfo.Id, BaseSystemInfo.SystemCode);
                     //登录成功,重新定向到跳转的页面
                     //Page.Response.Redirect(ReturnUrl);
-                    //若是单点登录，还需要把OpenId传递过去，这样在其他子网站里可以获取到OpenId，而不是用户名密码了，可以进行加密登录了
-                    //仅允许本站相对地址，防止开放重定向及将 OpenId 泄露到外部站点
-                    if (IsLocalUrl(returnUrl) && !userInfo.OpenId.IsNullOrEmpty())
+                    //若为单点登录，把 OpenId 一并带过去；仅允许本站相对地址，防止开放重定向及 OpenId 泄露到外部站点
+                    if (!IsLocalUrl(returnUrl))
                     {
-                        if (returnUrl.IndexOf('?') > 0)
-                        {
-                            returnUrl = returnUrl + "&OpenId=" + userInfo.OpenId;
-                        }
-                        else
-                        {
-                            returnUrl = returnUrl + "?OpenId=" + userInfo.OpenId;
-                        }
+                        returnUrl = string.Empty;
                     }
-                    context.Response.Write(new AshxResult().Success("登录成功！正在载入系统页面中..."));
+                    else if (!userInfo.OpenId.IsNullOrEmpty() && returnUrl.IndexOf("OpenId=", StringComparison.OrdinalIgnoreCase) < 0)
+                    {
+                        returnUrl = returnUrl + (returnUrl.IndexOf('?') > 0 ? "&" : "?") + "OpenId=" + userInfo.OpenId;
+                    }
+                    // 将最终跳转地址回写给前端（data 字段），由前端再次校验为本地地址后跳转
+                    context.Response.Write(new AshxResult().Success("登录成功！正在载入系统页面中...", returnUrl));
                     return;
                 }
                 else

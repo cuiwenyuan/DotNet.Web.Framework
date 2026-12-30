@@ -20,12 +20,15 @@ function LoginAjaxPost(postData, postUrl, refreshSucceed, refreshFailed, msgSucc
                     //    anim: 1
                     //});
                     setTimeout(function () {
-                        if (refreshSucceed && (returnUrl === '' || returnUrl == null)) {
-                            location.reload(); //成功刷新页面
+                        // 优先使用服务端回写的跳转地址（已含 OpenId），并再次校验为本站相对地址
+                        var targetUrl = (typeof data.data === 'string' && data.data !== '') ? data.data : returnUrl;
+                        if (!targetUrl || !isLocalUrl(targetUrl)) {
+                            if (refreshSucceed) {
+                                location.reload(); //成功刷新页面
+                            }
+                            return;
                         }
-                        else {
-                            location.replace(returnUrl);
-                        }
+                        location.replace(targetUrl);
                     }, 3000);
                 }
             } else {
@@ -72,6 +75,36 @@ function LoginAjaxPost(postData, postUrl, refreshSucceed, refreshFailed, msgSucc
         }
     });
 }
+// 判断是否为本站相对地址（拒绝绝对 URL、协议相对 URL、反斜杠路径及脚本协议）
+function isLocalUrl(url) {
+    if (!url || typeof url !== 'string') {
+        return false;
+    }
+    url = url.replace(/^\s+|\s+$/g, '');
+    if (url === '' || /[\u0000\r\n]/.test(url)) {
+        return false;
+    }
+    if (url.indexOf('\\\\') === 0 || url.indexOf('//') === 0 || url.indexOf('/\\') === 0 || url.charAt(0) === '\\') {
+        return false;
+    }
+    var colonIndex = url.indexOf(':');
+    if (colonIndex >= 0) {
+        var cutSlash = url.indexOf('/');
+        var cutQuery = url.indexOf('?');
+        var cutHash = url.indexOf('#');
+        var cutIndex = -1;
+        var cuts = [cutSlash, cutQuery, cutHash];
+        for (var i = 0; i < cuts.length; i++) {
+            if (cuts[i] >= 0 && (cutIndex < 0 || cuts[i] < cutIndex)) {
+                cutIndex = cuts[i];
+            }
+        }
+        if (cutIndex < 0 || colonIndex < cutIndex) {
+            return false;
+        }
+    }
+    return true;
+}
 //LoginAjax
 function LoginAjax(action) {
     if ($('#txtUserName').val() === '') {
@@ -89,9 +122,15 @@ function LoginAjax(action) {
                 isPersistCookie = true;
             }
         });
-        var postData = { "UserName": $('#txtUserName').val(), "Password": $('#txtPassword').val(), "persistCookie": isPersistCookie };
+        // 校验隐藏域中的跳转地址为本站相对地址，非法则回退默认页
+        var returnUrl = $('#hfReturnUrl').val() || '';
+        if (!isLocalUrl(returnUrl)) {
+            returnUrl = 'Default.aspx';
+        }
+        // 提交 ReturnUrl 给服务端，由服务端统一追加 OpenId 并回写最终跳转地址
+        var postData = { "UserName": $('#txtUserName').val(), "Password": $('#txtPassword').val(), "persistCookie": isPersistCookie, "ReturnUrl": returnUrl };
         //LoginAjaxPost
-        LoginAjaxPost(postData, "./tools/Login.ashx?action=" + action, true, false, true, true, "" + $('#hfReturnUrl').val() + "");
+        LoginAjaxPost(postData, "./tools/Login.ashx?action=" + action, true, false, true, true, returnUrl);
     }
 }
 //ResetPasswordAjax

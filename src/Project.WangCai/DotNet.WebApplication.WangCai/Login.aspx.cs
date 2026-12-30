@@ -39,6 +39,11 @@ public partial class Login : BasePage
     public void GetParameters()
     {
         ReturnUrl = GetReturnUrl();
+        // 仅允许本站相对地址，防止开放重定向
+        if (ReturnUrl.IsNullOrEmpty() || !IsLocalUrl(ReturnUrl))
+        {
+            ReturnUrl = "Default.aspx";
+        }
     }
     #endregion
 
@@ -56,6 +61,11 @@ public partial class Login : BasePage
     /// </summary>
     private void DoPageLoad()
     {
+        // 仅允许本站相对地址，防止开放重定向
+        if (ReturnUrl.IsNullOrEmpty() || !IsLocalUrl(ReturnUrl))
+        {
+            ReturnUrl = "Default.aspx";
+        }
         //　判断是否登录了？
         if (WebUtil.UserIsLogon())
         {
@@ -84,8 +94,8 @@ public partial class Login : BasePage
 
                 if (!domainUserName.IsNullOrEmpty())
                 {
-                    Response.Write("域账号：" + domainUserName + "<br/>");
-                    Response.Write("认证类型：" + authenticationType + "<br/>");
+                    Response.Write("域账号：" + Server.HtmlEncode(domainUserName) + "<br/>");
+                    Response.Write("认证类型：" + Server.HtmlEncode(authenticationType) + "<br/>");
 
                     //这一段代码也可以不用，直接从domainUserName截取出来/后的用户名
                     //var userName = domainUserName.Split('\\')[1];
@@ -100,7 +110,13 @@ public partial class Login : BasePage
                     //var userName = user.SamAccountName;
 
                     //上述代码也可以不用，直接从domainUserName截取出来/后的用户名
-                    var userName = domainUserName.Split('\\')[1];
+                    // 兼容不含域前缀（缺少反斜杠）的账号名，避免 Split[1] 越界
+                    var userName = domainUserName;
+                    var slashIndex = domainUserName.LastIndexOf('\\');
+                    if (slashIndex >= 0 && slashIndex < domainUserName.Length - 1)
+                    {
+                        userName = domainUserName.Substring(slashIndex + 1);
+                    }
                     if (!userName.IsNullOrEmpty())
                     {
                         //自动登录
@@ -123,7 +139,7 @@ public partial class Login : BasePage
                         }
                         else
                         {
-                            Response.Write("Windows登录错误：业务系统不存在用户：" + userName + "<br/>");
+                            Response.Write("Windows登录错误：业务系统不存在用户：" + Server.HtmlEncode(userName) + "<br/>");
                         }
                     }
                 }
@@ -157,5 +173,36 @@ public partial class Login : BasePage
         }
     }
     #endregion
+
+    /// <summary>
+    /// 判断是否为本站相对地址（拒绝绝对 URL、协议相对 URL、反斜杠路径及脚本协议）
+    /// </summary>
+    private static bool IsLocalUrl(string url)
+    {
+        if (url.IsNullOrEmpty())
+        {
+            return false;
+        }
+        url = url.Trim();
+        if (url.IndexOf('\0') >= 0 || url.IndexOf('\r') >= 0 || url.IndexOf('\n') >= 0)
+        {
+            return false;
+        }
+        if (url.StartsWith("\\\\") || url.StartsWith("//") || url.StartsWith("/\\") || url.StartsWith("\\"))
+        {
+            return false;
+        }
+        //冒号若出现在路径/查询/锚点之前，说明带有协议（如 http:、javascript:），一律拒绝
+        var colonIndex = url.IndexOf(':');
+        if (colonIndex >= 0)
+        {
+            var cutIndex = url.IndexOfAny(new[] { '/', '?', '#' });
+            if (cutIndex < 0 || colonIndex < cutIndex)
+            {
+                return false;
+            }
+        }
+        return true;
+    }
 
 }
