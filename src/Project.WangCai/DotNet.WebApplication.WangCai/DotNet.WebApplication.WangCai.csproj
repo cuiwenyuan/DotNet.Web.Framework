@@ -943,6 +943,7 @@
       <DependentUpon>User.ashx</DependentUpon>
     </Compile>
     <Compile Include="Tools\LoginGuard.cs" />
+    <Compile Include="Tools\AshxWriteGuard.cs" />
     <Compile Include="Tools\Login.ashx.cs">
       <DependentUpon>Login.ashx</DependentUpon>
     </Compile>

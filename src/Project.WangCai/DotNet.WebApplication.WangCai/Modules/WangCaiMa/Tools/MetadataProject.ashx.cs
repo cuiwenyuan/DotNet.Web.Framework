@@ -31,6 +31,11 @@ namespace DotNet.WebApplication.Modules.WangCaiMa.Tools
             }
             //取得处事类型
             var action = RequestUtil.GetQueryString("action").ToLower();
+            //写操作强制 POST 并校验同源（读操作白名单内放行 GET）
+            if (!DotNet.WebApplication.Tools.AshxWriteGuard.Guard(context, action))
+            {
+                return;
+            }
             switch (action)
             {
                 //获取清单
