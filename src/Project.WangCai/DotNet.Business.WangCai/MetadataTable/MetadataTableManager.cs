@@ -64,13 +64,13 @@ namespace DotNet.Business
 
             if (ValidateUtil.IsInt(companyId))
             {
-                //sb.Append(" AND " + MetadataTableEntity.FieldCompanyId + " = " + companyId);
+                sb.Append(" AND " + MetadataTableEntity.FieldProjectId + " IN (SELECT " + BaseEntity.FieldId + " FROM " + MetadataProjectEntity.CurrentTableName + " WHERE " + MetadataProjectEntity.FieldUserCompanyId + " = " + companyId.ToInt() + ")");
             }
-            // 只有管理员才能看到所有的
-            //if (!(UserInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled))
-            //{
-                //sb.Append(" AND (" + MetadataTableEntity.FieldUserCompanyId + " = 0 OR " + MetadataTableEntity.FieldUserCompanyId + " = " + UserInfo.CompanyId + ")");
-            //}
+            // 非超级管理员只能看到公共或本公司的项目下挂的记录
+            if (!(UserInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled))
+            {
+                sb.Append(" AND " + GetCompanyScopeSql());
+            }
             if (ValidateUtil.IsInt(departmentId))
             {
                 //sb.Append(" AND " + MetadataTableEntity.FieldDepartmentId + " = " + departmentId);
@@ -110,14 +110,83 @@ namespace DotNet.Business
             var sb = PoolUtil.StringBuilder.Get();
             if (myCompanyOnly)
             {
-                //sb.Append("(" + MetadataTableEntity.FieldUserCompanyId + " = 0 OR " + MetadataTableEntity.FieldUserCompanyId + " = " + UserInfo.CompanyId + ")");
+                sb.Append("(" + GetCompanyScopeSql() + ")");
             }
-            //return GetDataTable(sb.Return(), null, new KeyValuePair<string, object>(MetadataTableEntity.FieldEnabled, 1), new KeyValuePair<string, object>(MetadataTableEntity.FieldDeleted, 0));
-            var companyId = BaseSystemInfo.CustomerCompanyId.IsNullOrEmpty() ? UserInfo.CompanyId : BaseSystemInfo.CustomerCompanyId;
-            var cacheKey = "Dt." + CurrentTableName + "." + companyId + "." + (myCompanyOnly ? "1" : "0");
+            var cacheKey = GetDataTableCacheKeyPrefix() + (myCompanyOnly ? "1" : "0");
             var cacheTime = TimeSpan.FromMilliseconds(86400000);
             return CacheUtil.Cache<DataTable>(cacheKey, () => GetDataTable(sb.Return(), null, new KeyValuePair<string, object>(MetadataTableEntity.FieldEnabled, 1), new KeyValuePair<string, object>(MetadataTableEntity.FieldDeleted, 0)), true, false, cacheTime);
         }
+
+        /// <summary>
+        /// 通过所属项目关联的公司字段过滤（子表本身无 CompanyId 列）
+        /// </summary>
+        private string GetCompanyScopeSql()
+        {
+            return MetadataTableEntity.FieldProjectId + " IN (SELECT " + BaseEntity.FieldId + " FROM " + MetadataProjectEntity.CurrentTableName + " WHERE (" + MetadataProjectEntity.FieldUserCompanyId + " = 0 OR " + MetadataProjectEntity.FieldUserCompanyId + " = " + UserInfo.CompanyId.ToInt() + ") AND " + MetadataProjectEntity.FieldDeleted + " = 0)";
+        }
+
+        /// <summary>
+        /// 下拉缓存 key 前缀，包含当前表名、租户公司Id与当前用户公司Id，避免跨公司缓存串数据
+        /// </summary>
+        private string GetDataTableCacheKeyPrefix()
+        {
+            var companyId = BaseSystemInfo.CustomerCompanyId.IsNullOrEmpty() ? UserInfo.CompanyId : BaseSystemInfo.CustomerCompanyId;
+            return "Dt." + CurrentTableName + "." + companyId + "." + UserInfo.CompanyId + ".";
+        }
+
+        /// <summary>
+        /// 清除下拉缓存（写操作成功后调用，避免 24 小时缓存不失效）
+        /// </summary>
+        public void ClearDataTableCache()
+        {
+            var prefix = GetDataTableCacheKeyPrefix();
+            CacheUtil.Remove(prefix + "1", false);
+            CacheUtil.Remove(prefix + "0", false);
+        }
+
+        #region 写操作后清理下拉缓存
+        public new string AddEntity(MetadataTableEntity entity)
+        {
+            var result = base.AddEntity(entity);
+            if (!result.IsNullOrEmpty() && result != "0") ClearDataTableCache();
+            return result;
+        }
+
+        public new int UpdateEntity(MetadataTableEntity entity)
+        {
+            var result = base.UpdateEntity(entity);
+            if (result > 0) ClearDataTableCache();
+            return result;
+        }
+
+        public new int SetDeleted(string[] ids, bool flag1, bool flag2)
+        {
+            var result = base.SetDeleted(ids, flag1, flag2);
+            if (result > 0) ClearDataTableCache();
+            return result;
+        }
+
+        public new int UndoSetDeleted(string[] ids, bool flag1, bool flag2)
+        {
+            var result = base.UndoSetDeleted(ids, flag1, flag2);
+            if (result > 0) ClearDataTableCache();
+            return result;
+        }
+
+        public new int SetEnabled(string[] ids, bool flag1, bool flag2)
+        {
+            var result = base.SetEnabled(ids, flag1, flag2);
+            if (result > 0) ClearDataTableCache();
+            return result;
+        }
+
+        public new int SetDisabled(string[] ids, bool flag1)
+        {
+            var result = base.SetDisabled(ids, flag1);
+            if (result > 0) ClearDataTableCache();
+            return result;
+        }
+        #endregion
 
         #endregion
     }

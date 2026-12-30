@@ -66,13 +66,13 @@ namespace DotNet.Business
 
             if (ValidateUtil.IsInt(companyId))
             {
-                //sb.Append(" AND " + MetadataColumnEntity.FieldCompanyId + " = " + companyId);
+                sb.Append(" AND " + MetadataColumnEntity.FieldTableId + " IN (SELECT " + BaseEntity.FieldId + " FROM " + MetadataTableEntity.CurrentTableName + " WHERE " + MetadataTableEntity.FieldProjectId + " IN (SELECT " + BaseEntity.FieldId + " FROM " + MetadataProjectEntity.CurrentTableName + " WHERE " + MetadataProjectEntity.FieldUserCompanyId + " = " + companyId.ToInt() + "))");
             }
-            // 只有管理员才能看到所有的
-            //if (!(UserInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled))
-            //{
-            //sb.Append(" AND (" + MetadataColumnEntity.FieldUserCompanyId + " = 0 OR " + MetadataColumnEntity.FieldUserCompanyId + " = " + UserInfo.CompanyId + ")");
-            //}
+            // 非超级管理员只能看到公共或本公司的项目下挂的记录
+            if (!(UserInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled))
+            {
+                sb.Append(" AND " + GetCompanyScopeSql());
+            }
             if (ValidateUtil.IsInt(departmentId))
             {
                 //sb.Append(" AND " + MetadataColumnEntity.FieldDepartmentId + " = " + departmentId);
