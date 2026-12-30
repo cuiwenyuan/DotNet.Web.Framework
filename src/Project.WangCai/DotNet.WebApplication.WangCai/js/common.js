@@ -1,4 +1,19 @@
-﻿//执行回传函数
+﻿// 兼容垫片：部分页面只引用 common.js 未引用 default.js，缺少以下扩展会导致输入负号时抛 TypeError
+if (typeof String.prototype.startWith !== 'function') {
+    String.prototype.startWith = function (str) {
+        return this.indexOf(str) === 0;
+    };
+}
+if (typeof window.getPosition !== 'function') {
+    window.getPosition = function (obj) {
+        if (obj && typeof obj.selectionStart === 'number') {
+            return obj.selectionStart;
+        }
+        return 0;
+    };
+}
+
+//执行回传函数
 function ExePostBack(objId, objmsg) {
     if ($(".checkall input:checked").length < 1) {
         parent.dialog({
