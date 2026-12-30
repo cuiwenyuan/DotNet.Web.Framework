@@ -212,10 +212,15 @@ public partial class BaseUserAdd : BasePage
         var entity = new BaseUserEntity();
         entity.UserName = txtUserName.Text.Trim();        
         entity.RealName = txtRealName.Text;
-        if (entity.RealName.IsNullOrEmpty())
+        if (!entity.RealName.IsNullOrEmpty())
         {
             entity.SimpleSpelling = StringUtil.GetSimpleSpelling(entity.RealName);
             entity.QuickQuery = StringUtil.GetPinyin(entity.RealName);
+        }
+        else
+        {
+            entity.SimpleSpelling = string.Empty;
+            entity.QuickQuery = string.Empty;
         }
         entity.NickName = txtNickName.Text;
         entity.Code = txtCode.Text;

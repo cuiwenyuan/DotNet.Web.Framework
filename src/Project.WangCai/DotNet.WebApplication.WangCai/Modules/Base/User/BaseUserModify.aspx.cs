@@ -348,6 +348,13 @@ public partial class BaseUserModify : BasePage
         if (!Id.IsNullOrEmpty())
         {
             entity = new BaseUserManager(UserInfo).GetEntity(Id);
+            if (entity == null)
+            {
+                //记录可能已被他人删除，避免后续对 null 实体赋值抛空引用
+                Page.Response.Redirect(WebUtil.NotFoundPage);
+                Page.Response.End();
+                return null;
+            }
         }
         else
         {
@@ -367,10 +374,15 @@ public partial class BaseUserModify : BasePage
         entity.NickName = txtNickName.Text;
         entity.Code = txtCode.Text;
         //entity.IDCard = txtIDCard.Text;
-        if (entity.RealName.IsNullOrEmpty())
+        if (!entity.RealName.IsNullOrEmpty())
         {
             entity.SimpleSpelling = StringUtil.GetSimpleSpelling(entity.RealName);
             entity.QuickQuery = StringUtil.GetPinyin(entity.RealName);
+        }
+        else
+        {
+            entity.SimpleSpelling = string.Empty;
+            entity.QuickQuery = string.Empty;
         }
 
         //entity.CompanyId = ddlCompanyId.SelectedValue.ToInt();
