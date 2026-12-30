@@ -30,8 +30,6 @@ namespace DotNet.WebApi.Controllers
         [SwaggerResponse(HttpStatusCode.OK, Type = typeof(JsonResult<VersionInfo>))]
         public HttpResponseMessage Get(string appName)
         {
-            LogUtil.WriteLog(ApiContext.GetRequestParameters());
-
             var baseResult = new BaseResult();
             var version = new VersionInfo();
 
@@ -43,7 +41,7 @@ namespace DotNet.WebApi.Controllers
             if (appName.IsNullOrEmpty())
             {
                 isValid = false;
-                baseResult.StatusCode = "非法参数：softwareName";
+                baseResult.StatusCode = "非法参数：appName";
                 baseResult.StatusMessage = "请提供软件名称";
             }
 
@@ -81,8 +79,6 @@ namespace DotNet.WebApi.Controllers
                 StatusMessage = baseResult.StatusMessage,
                 Data = version
             };
-
-            LogUtil.WriteLog(JsonConvert.SerializeObject(jsonResult));
 
             return Request.CreateResponse(HttpStatusCode.OK, jsonResult);
         }
