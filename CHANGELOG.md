@@ -11,6 +11,7 @@
 
 ## [Unreleased]
 
+- 将 `DotNet.WebApplication.WangCai/js/layer` 从官方 layer-v3.1.1 升级至独立版最新官方 layer-v3.5.1（仅 `layer.js`、`mobile/layer.js`、`theme/default/layer.css` 三个文件变化，文件清单不变、`.csproj` 无需调整）；保留原有调用方式与旧参数兼容（`fix`、`shift`、`moveType`），并修复 `layer.photos` 在 iframe 中通过 parent 弹出、Ajax 场景概率性关不掉层等问题；真实 Chrome 弹窗回归 40 项及 Tab 回归 207 项全部通过
 - 将 `DotNet.WebApplication.WangCai/zui` 从 ZUI 1.8.1 升级至官方 1.10.0（93 个官方文件更新、28 个新增组件文件并同步 `.csproj`）；保留项目本地定制（`dashboard.css`、`global.css`、`gridview.js`、`iframe.js`、`lib/tabs/zui.tabs.2018.js` 等），并为 tabs 插件适配 1.10.0 的 `contextmenu.items` 新接口、修复恢复上次关闭标签页内容空白的问题
 - 针对 Tab 功能做真实浏览器回归测试并修复残余问题：`getTabNav`/`getTabPane` 改为在当前实例内按 `data-id` 查找（解决多实例同 id 串扰及 `data-id` 数字/字符串比较差异）、`$.fn.tabs` 字符串方法在外层保存 `arguments` 修复 jQuery `each` 回调参数遮蔽导致方法参数丢失、禁用态右键菜单项移除 `onClick` 避免灰显项仍可触发动作、`openTab` 不再将 `///` 开头路径误判为协议相对 URL；`Tabs.open` 清理 `closedTabs` 中同 id 的过期记录，避免重新打开已关闭标签后“恢复上次关闭”覆盖当前标签
 - 移除从未被页面或代码引用的闲置前端组件 `js/ion.tabs` 目录及其在 `.csproj` 中的 8 项文件清单（纯静态死资源清理，无功能影响）
