@@ -49,5 +49,72 @@ namespace DotNet.WebApi
         {
             return IsAllowed(key, maxCount, window, out _);
         }
+
+        /// <summary>
+        /// 判断给定 key 在当前时间窗口内的失败次数是否已达上限（只读，不计数）
+        /// </summary>
+        public static bool IsBlocked(string key, int maxFailCount, TimeSpan window, out TimeSpan retryAfter)
+        {
+            retryAfter = TimeSpan.Zero;
+            if (maxFailCount <= 0 || string.IsNullOrEmpty(key))
+            {
+                return false;
+            }
+            if (window <= TimeSpan.Zero)
+            {
+                window = TimeSpan.FromMinutes(15);
+            }
+            var now = DateTime.UtcNow;
+            var windowTicks = window.Ticks;
+            var bucket = now.Ticks / windowTicks;
+            var failCount = CacheUtil.Get<int>("RateLimitFail:" + key + ":" + bucket, false);
+            if (failCount < maxFailCount)
+            {
+                return false;
+            }
+            retryAfter = TimeSpan.FromTicks(Math.Max(0, (bucket + 1) * windowTicks - now.Ticks));
+            return true;
+        }
+
+        /// <summary>
+        /// 记录一次失败，返回当前窗口内累计失败次数
+        /// </summary>
+        public static int RecordFailure(string key, TimeSpan window)
+        {
+            if (string.IsNullOrEmpty(key))
+            {
+                return 0;
+            }
+            if (window <= TimeSpan.Zero)
+            {
+                window = TimeSpan.FromMinutes(15);
+            }
+            var now = DateTime.UtcNow;
+            var windowTicks = window.Ticks;
+            var bucket = now.Ticks / windowTicks;
+            var cacheKey = "RateLimitFail:" + key + ":" + bucket;
+            var failCount = CacheUtil.Get<int>(cacheKey, false) + 1;
+            var retryAfter = TimeSpan.FromTicks(Math.Max(0, (bucket + 1) * windowTicks - now.Ticks));
+            CacheUtil.Set<int>(cacheKey, failCount, retryAfter, false);
+            return failCount;
+        }
+
+        /// <summary>
+        /// 清除当前窗口的失败计数（认证成功后调用）
+        /// </summary>
+        public static void ClearFailure(string key, TimeSpan window)
+        {
+            if (string.IsNullOrEmpty(key))
+            {
+                return;
+            }
+            if (window <= TimeSpan.Zero)
+            {
+                window = TimeSpan.FromMinutes(15);
+            }
+            var now = DateTime.UtcNow;
+            var bucket = now.Ticks / window.Ticks;
+            CacheUtil.Remove("RateLimitFail:" + key + ":" + bucket, false);
+        }
     }
 }

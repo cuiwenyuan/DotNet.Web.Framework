@@ -20,6 +20,21 @@ namespace DotNet.WebApi.Controllers
     /// </summary>
     public class UserController : ApiController
     {
+        //登录类接口限流：同一用户名+IP 15 分钟内失败 5 次临时锁定；单 IP 每小时最多 120 次登录尝试
+        private const int UserLoginMaxFailCount = 5;
+        private const int UserLoginIpMaxAttempts = 120;
+        private static readonly TimeSpan UserLoginFailWindow = TimeSpan.FromMinutes(15);
+        private static readonly TimeSpan UserLoginIpWindow = TimeSpan.FromHours(1);
+
+        /// <summary>
+        /// 把剩余等待时间格式化为至少 1 分钟
+        /// </summary>
+        private static int GetWaitMinutes(TimeSpan retryAfter)
+        {
+            var minutes = (int)Math.Ceiling(retryAfter.TotalMinutes);
+            return minutes < 1 ? 1 : minutes;
+        }
+
         #region ServerVersion
         /// <summary>
         /// Get Server Version
@@ -410,6 +425,14 @@ namespace DotNet.WebApi.Controllers
                 baseResult.StatusCode = "参数错误：未开放";
                 baseResult.StatusMessage = "系统未开放新用户注册！";
             }
+            var registerClientIp = Utils.GetIp();
+            if (isValid && !RateLimiter.IsAllowed("register:ip:" + registerClientIp, 10, TimeSpan.FromHours(1)))
+            {
+                isValid = false;
+                baseResult.StatusCode = "请求过于频繁";
+                baseResult.StatusMessage = "提交过于频繁，请稍后再试！";
+                LogUtil.WriteLog("Register 触发频率限制 ip=" + registerClientIp, "Register");
+            }
 
             //Get Parameter
             //手机即用户名
@@ -661,6 +684,14 @@ namespace DotNet.WebApi.Controllers
                 isValid = false;
                 baseResult.StatusCode = "参数错误：未开放";
                 baseResult.StatusMessage = "系统未开放新用户注册！";
+            }
+            var signupClientIp = Utils.GetIp();
+            if (isValid && !RateLimiter.IsAllowed("signup:ip:" + signupClientIp, 10, TimeSpan.FromHours(1)))
+            {
+                isValid = false;
+                baseResult.StatusCode = "请求过于频繁";
+                baseResult.StatusMessage = "提交过于频繁，请稍后再试！";
+                LogUtil.WriteLog("Signup 触发频率限制 ip=" + signupClientIp, "Signup");
             }
 
             //Get Parameter
@@ -930,6 +961,19 @@ namespace DotNet.WebApi.Controllers
                 };
                 return Request.CreateResponse(HttpStatusCode.OK, deniedResult);
             }
+            // 频率限制与审计日志：防止 appKey/appSecret 有效时被高频调用
+            var userNameOnlyIp = Utils.GetIp();
+            if (!RateLimiter.IsAllowed("login-by-username-only:ip:" + userNameOnlyIp, 60, TimeSpan.FromMinutes(15), out var uhRetryAfter))
+            {
+                LogUtil.WriteLog("LoginByUserNameOnly 触发频率限制 ip=" + userNameOnlyIp + ", userName=" + userName, "LoginByUserNameOnly");
+                var limitedResult = new JsonResult<BaseUserInfo>
+                {
+                    Status = false,
+                    StatusCode = "请求过于频繁",
+                    StatusMessage = "请求过于频繁，请 " + GetWaitMinutes(uhRetryAfter) + " 分钟后再试！"
+                };
+                return Request.CreateResponse(HttpStatusCode.OK, limitedResult);
+            }
 
             var userInfo = ApiContext.GetUserInfo();
             if (!userInfo.Id.IsNullOrEmpty())
@@ -975,6 +1019,7 @@ namespace DotNet.WebApi.Controllers
                 StatusMessage = baseResult.StatusMessage,
                 Data = userInfo
             };
+            LogUtil.WriteLog("LoginByUserNameOnly ip=" + userNameOnlyIp + ", systemCode=" + systemCode + ", userName=" + userName + ", success=" + (userInfo != null && baseResult.Status), "LoginByUserNameOnly");
 
             return Request.CreateResponse(HttpStatusCode.OK, jsonResult);
         }
@@ -1026,6 +1071,29 @@ namespace DotNet.WebApi.Controllers
                 baseResult.StatusCode = "参数错误：password";
                 baseResult.StatusMessage = "请提供登录密码";
             }
+            var clientIp = Utils.GetIp();
+            string failKey = null;
+            if (isValid)
+            {
+                if (!RateLimiter.IsAllowed("loginldap:ip:" + clientIp, UserLoginIpMaxAttempts, UserLoginIpWindow, out var ipRetryAfter))
+                {
+                    isValid = false;
+                    baseResult.StatusCode = "请求过于频繁";
+                    baseResult.StatusMessage = "登录尝试过于频繁，请 " + GetWaitMinutes(ipRetryAfter) + " 分钟后再试！";
+                    LogUtil.WriteLog("LoginLdap 触发频率限制 ip=" + clientIp + ", userName=" + userName, "LoginLdap");
+                }
+                else
+                {
+                    failKey = "loginldap:fail:" + userName.Trim().ToLowerInvariant() + ":" + clientIp;
+                    if (RateLimiter.IsBlocked(failKey, UserLoginMaxFailCount, UserLoginFailWindow, out var lockRetryAfter))
+                    {
+                        isValid = false;
+                        baseResult.StatusCode = "登录失败次数过多";
+                        baseResult.StatusMessage = "登录失败次数过多，请 " + GetWaitMinutes(lockRetryAfter) + " 分钟后再试！";
+                        LogUtil.WriteLog("LoginLdap 登录失败次数过多已临时锁定 ip=" + clientIp + ", userName=" + userName, "LoginLdap");
+                    }
+                }
+            }
             if (isValid && !userInfo.UserName.Equals(userName))
             {
                 //BaseUserInfo userInfo = null;
@@ -1040,7 +1108,13 @@ namespace DotNet.WebApi.Controllers
                 userInfo = WebUtil.LogonByLdap(BaseSystemInfo.LdapDomain, BaseSystemInfo.LdapPath, systemCode, userName, password, openId, permissionCode, true, false, out status, out statusMessage);
                 if (userInfo != null)
                 {
+                    RateLimiter.ClearFailure(failKey, UserLoginFailWindow);
                     baseResult.Status = true;
+                }
+                else
+                {
+                    var failCount = RateLimiter.RecordFailure(failKey, UserLoginFailWindow);
+                    LogUtil.WriteLog("LoginLdap 登录失败 ip=" + clientIp + ", userName=" + userName + ", status=" + status + ", message=" + statusMessage + ", failCount=" + failCount, "LoginLdap");
                 }
                 baseResult.StatusCode = status.ToString();
                 baseResult.StatusMessage = statusMessage;
@@ -1102,6 +1176,30 @@ namespace DotNet.WebApi.Controllers
                 baseResult.StatusMessage = "请提供登录密码";
             }
 
+            var clientIp = Utils.GetIp();
+            string failKey = null;
+            if (isValid)
+            {
+                if (!RateLimiter.IsAllowed("login:ip:" + clientIp, UserLoginIpMaxAttempts, UserLoginIpWindow, out var ipRetryAfter))
+                {
+                    isValid = false;
+                    baseResult.StatusCode = "请求过于频繁";
+                    baseResult.StatusMessage = "登录尝试过于频繁，请 " + GetWaitMinutes(ipRetryAfter) + " 分钟后再试！";
+                    LogUtil.WriteLog("Login 触发频率限制 ip=" + clientIp + ", userName=" + userName, "Login");
+                }
+                else
+                {
+                    failKey = "login:fail:" + userName.Trim().ToLowerInvariant() + ":" + clientIp;
+                    if (RateLimiter.IsBlocked(failKey, UserLoginMaxFailCount, UserLoginFailWindow, out var lockRetryAfter))
+                    {
+                        isValid = false;
+                        baseResult.StatusCode = "登录失败次数过多";
+                        baseResult.StatusMessage = "登录失败次数过多，请 " + GetWaitMinutes(lockRetryAfter) + " 分钟后再试！";
+                        LogUtil.WriteLog("Login 登录失败次数过多已临时锁定 ip=" + clientIp + ", userName=" + userName, "Login");
+                    }
+                }
+            }
+
             if (isValid)
             {
                 //有什么权限的人才可以登录到系统
@@ -1109,12 +1207,18 @@ namespace DotNet.WebApi.Controllers
                 userInfo = WebUtil.Logon(userName, password, string.Empty, permissionCode, Utils.GetIp(), systemCode, true, false, true, out var statusCode, out var statusMessage);
                 if (userInfo != null)
                 {
+                    RateLimiter.ClearFailure(failKey, UserLoginFailWindow);
                     //获取或创建当前用户的的系统设置
                     //new SystemSettingManager(userInfo).GetSystemSetting();
                     //登录时，需要把用户的操作权限，用户模块权限重新获取，提高程序的运行效率
                     WebUtil.GetUserPermissionList(userInfo, userInfo.Id, systemCode);
 
                     baseResult.Status = true;
+                }
+                else
+                {
+                    var failCount = RateLimiter.RecordFailure(failKey, UserLoginFailWindow);
+                    LogUtil.WriteLog("Login 登录失败 ip=" + clientIp + ", userName=" + userName + ", status=" + statusCode + ", message=" + statusMessage + ", failCount=" + failCount, "Login");
                 }
                 baseResult.StatusCode = statusCode.ToString();
                 baseResult.StatusMessage = statusMessage;
