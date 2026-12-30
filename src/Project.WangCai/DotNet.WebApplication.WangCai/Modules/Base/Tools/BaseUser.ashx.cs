@@ -113,12 +113,38 @@ namespace DotNet.WebApplication.Modules.Base.Tools
         #region 获取每日用户报表DailyUserReport
         private void DailyUserReport(HttpContext context)
         {
+            //检查操作权限（与 Base/Default.aspx 首页门槛一致：管理员、BaseAdmin、BaseGuest 及以上角色）
+            if (!CheckAction("BaseUser.Get", "每日用户报表"))
+            {
+                context.Response.Write(new AshxResult().Fail("您没有权限查看每日用户报表！"));
+                return;
+            }
             //devbridgeAutocomplete dataType默认为text，只要输出为json格式的字符串即可
             //context.Response.ContentType = "application/json";
             //获取参数
             var days = RequestUtil.GetInt("Days", 30);
+            if (days < 1 || days > 3660)
+            {
+                context.Response.Write(new AshxResult().Fail("查询天数必须在 1 到 3660 之间！"));
+                return;
+            }
             var startTime = RequestUtil.GetString("SystemStartDate");
+            if (!startTime.IsNullOrEmpty() && !ValidateUtil.IsDateTime(startTime))
+            {
+                context.Response.Write(new AshxResult().Fail("系统启用日期格式不正确！"));
+                return;
+            }
             var endTime = RequestUtil.GetString("SystemEndDate");
+            if (!endTime.IsNullOrEmpty() && !ValidateUtil.IsDateTime(endTime))
+            {
+                context.Response.Write(new AshxResult().Fail("系统到期日期格式不正确！"));
+                return;
+            }
+            if (!startTime.IsNullOrEmpty() && !endTime.IsNullOrEmpty() && DateTime.Parse(startTime) > DateTime.Parse(endTime))
+            {
+                context.Response.Write(new AshxResult().Fail("开始日期不能大于结束日期！"));
+                return;
+            }
             //查询条件
             var query = RequestUtil.GetQueryString("query");
             var dt = new BaseUserManager().DailyUserReport(days, startTime, endTime);
@@ -127,15 +153,27 @@ namespace DotNet.WebApplication.Modules.Base.Tools
             //    context.Response.Write("{ \"info\":\"没有数据\", \"status\":\"n\" }");
             //    return;
             //}
-            var sb = PoolUtil.StringBuilder.Get();
-            //data
-            sb.Append("{\"data\": ");
-            if (dt != null)
+            //手工拼 JSON 时必须保证 data 部分一定为合法 JSON：
+            //dt 为 null 时原来会输出 {"data": }（非法 JSON），序列化异常时同样会输出半截内容
+            var dataJson = "[]";
+            try
             {
-                sb.Append(JsonUtil.DataTableToJson(dt));
+                if (dt != null)
+                {
+                    var json = JsonUtil.DataTableToJson(dt);
+                    if (!json.IsNullOrEmpty())
+                    {
+                        dataJson = json;
+                    }
+                }
             }
-            sb.Append("}");
-            context.Response.Write(sb.Return());
+            catch (Exception ex)
+            {
+                LogUtil.WriteException(ex);
+                dataJson = "[]";
+            }
+            context.Response.ContentType = "application/json";
+            context.Response.Write("{\"data\":" + dataJson + "}");
         }
         #endregion
 

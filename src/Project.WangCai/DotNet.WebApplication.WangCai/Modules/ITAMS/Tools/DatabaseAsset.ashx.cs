@@ -80,10 +80,36 @@ namespace DotNet.WebApplication.Modules.ITAMS.Tools
         #region 获取汇总报表SummaryReport
         private void SummaryReport(HttpContext context)
         {
+            //检查操作权限（与 ITAMS/Default.aspx 首页门槛一致：管理员、ITAMSAdmin、ITAMSGuest 及以上角色）
+            if (!CheckAction("DatabaseAsset.Get", "查看汇总报表"))
+            {
+                context.Response.Write(new AshxResult().Fail("您没有权限查看汇总报表！"));
+                return;
+            }
             //获取参数
             var days = RequestUtil.GetInt("Days", 30);
+            if (days < 1 || days > 3660)
+            {
+                context.Response.Write(new AshxResult().Fail("查询天数必须在 1 到 3660 之间！"));
+                return;
+            }
             var startTime = RequestUtil.GetString("SystemStartDate");
+            if (!startTime.IsNullOrEmpty() && !ValidateUtil.IsDateTime(startTime))
+            {
+                context.Response.Write(new AshxResult().Fail("开始日期格式不正确！"));
+                return;
+            }
             var endTime = RequestUtil.GetString("SystemEndDate");
+            if (!endTime.IsNullOrEmpty() && !ValidateUtil.IsDateTime(endTime))
+            {
+                context.Response.Write(new AshxResult().Fail("结束日期格式不正确！"));
+                return;
+            }
+            if (!startTime.IsNullOrEmpty() && !endTime.IsNullOrEmpty() && DateTime.Parse(startTime) > DateTime.Parse(endTime))
+            {
+                context.Response.Write(new AshxResult().Fail("开始日期不能大于结束日期！"));
+                return;
+            }
             var isExpired = RequestUtil.GetString("IsExpired");
             var group = RequestUtil.GetString("Group");
             DataTable dt = null;
