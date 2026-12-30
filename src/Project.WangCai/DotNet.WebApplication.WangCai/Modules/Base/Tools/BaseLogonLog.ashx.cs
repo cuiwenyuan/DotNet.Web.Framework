@@ -78,9 +78,9 @@ namespace DotNet.WebApplication.Modules.Base.Tools
             //获取参数
             var pageNo = RequestUtil.GetInt("pageNo", 1);
             var pageSize = RequestUtil.GetInt("pageSize", 20);
-            if (pageSize < 0 || pageSize > 10000)
+            if (pageSize < 1 || pageSize > 1000)
             {
-                context.Response.Write(new AshxResult().Fail("请提供合法的每页记录数！"));
+                context.Response.Write(new AshxResult().Fail("请提供合法的每页记录数（1~1000）！"));
                 return;
             }
             var startTime = RequestUtil.GetString("startTime");

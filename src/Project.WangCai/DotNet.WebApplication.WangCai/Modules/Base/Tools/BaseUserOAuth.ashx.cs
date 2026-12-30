@@ -86,9 +86,9 @@ namespace DotNet.WebApplication.Modules.Base.Tools
             //获取参数
             var pageNo = RequestUtil.GetInt("pageNo", 1);
             var pageSize = RequestUtil.GetInt("pageSize", 20);
-            if (pageSize < 0 || pageSize > 10000)
+            if (pageSize < 1 || pageSize > 1000)
             {
-                context.Response.Write(new AshxResult().Fail("请提供合法的每页记录数！"));
+                context.Response.Write(new AshxResult().Fail("请提供合法的每页记录数（1~1000）！"));
                 return;
             }
             var startTime = RequestUtil.GetString("startTime");
@@ -117,9 +117,15 @@ namespace DotNet.WebApplication.Modules.Base.Tools
 
             try
             {
+                // 按当前用户过滤，避免跨用户/跨公司拉取全部 OAuth 绑定记录
                 list = new BaseUserOAuthManager(_currentUserInfo).GetDataTableByPage(string.Empty, string.Empty,
-                string.Empty, startTime, endTime, searchKey, out recordCount, pageNo: pageNo, pageSize: pageSize,
+                _currentUserInfo.Id, startTime, endTime, searchKey, out recordCount, pageNo: pageNo, pageSize: pageSize,
                 sortExpression: sortExpression, sortDirection: sortDirection, showDisabled: false, showDeleted: false).ToList<BaseUserOAuthEntity>();
+                foreach (var item in list)
+                {
+                    item.AccessToken = string.Empty;
+                    item.RefreshToken = string.Empty;
+                }
                 context.Response.Write(new AshxResult().Success("获取成功！", list));
                 return;
             }
@@ -160,6 +166,17 @@ namespace DotNet.WebApplication.Modules.Base.Tools
                 }
             }
 
+            var isSuperAdmin = _currentUserInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled;
+            if (!isSuperAdmin && entity.UserId.ToString() != _currentUserInfo.Id)
+            {
+                context.Response.Write(new AshxResult().Fail("您没有权限查看该用户的 OAuth 记录！"));
+                return;
+            }
+            if (!isSuperAdmin)
+            {
+                entity.AccessToken = "******";
+                entity.RefreshToken = "******";
+            }
             context.Response.Write(new AshxResult().Success("获取成功！", entity));
             return;
         }
