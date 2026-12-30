@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -341,11 +342,29 @@ namespace DotNet.WebApi.Controllers
 
             if (isValid && !avatarUrl.IsNullOrEmpty())
             {
-                if (HttpUtil.DownloadPicture(avatarUrl, out var filePath, fileName: mobile))
+                var downloaded = DownloadSafeAvatar(avatarUrl, out var filePath);
+                try
                 {
-                    //上传到阿里云OSS
-                    OssUtil.UploadImage(filePath, out var fileUrl, folder: "wechat");
-                    avatarUrl = fileUrl;
+                    if (!downloaded)
+                    {
+                        isValid = false;
+                        baseResult.StatusCode = "参数错误：avatarUrl";
+                        baseResult.StatusMessage = "头像地址无效或图片下载失败！";
+                    }
+                    else
+                    {
+                        //上传到阿里云OSS
+                        OssUtil.UploadImage(filePath, out var fileUrl, folder: "wechat");
+                        avatarUrl = fileUrl;
+                    }
+                }
+                finally
+                {
+                    //无论成功与否及时清理服务端临时文件，避免磁盘堆积
+                    if (!filePath.IsNullOrEmpty() && File.Exists(filePath))
+                    {
+                        try { File.Delete(filePath); } catch { }
+                    }
                 }
             }
 
@@ -920,11 +939,29 @@ namespace DotNet.WebApi.Controllers
 
             if (isValid && !avatarUrl.IsNullOrEmpty())
             {
-                if (HttpUtil.DownloadPicture(avatarUrl, out var filePath, fileName: mobile))
+                var downloaded = DownloadSafeAvatar(avatarUrl, out var filePath);
+                try
                 {
-                    //上传到阿里云OSS
-                    OssUtil.UploadImage(filePath, out var fileUrl, folder: "wechat");
-                    avatarUrl = fileUrl;
+                    if (!downloaded)
+                    {
+                        isValid = false;
+                        baseResult.StatusCode = "参数错误：avatarUrl";
+                        baseResult.StatusMessage = "头像地址无效或图片下载失败！";
+                    }
+                    else
+                    {
+                        //上传到阿里云OSS
+                        OssUtil.UploadImage(filePath, out var fileUrl, folder: "wechat");
+                        avatarUrl = fileUrl;
+                    }
+                }
+                finally
+                {
+                    //无论成功与否及时清理服务端临时文件，避免磁盘堆积
+                    if (!filePath.IsNullOrEmpty() && File.Exists(filePath))
+                    {
+                        try { File.Delete(filePath); } catch { }
+                    }
                 }
             }
 
@@ -1012,6 +1049,211 @@ namespace DotNet.WebApi.Controllers
         }
 
         #endregion
+
+        #region 安全下载头像（防 SSRF / 大小与格式限制 / 临时文件清理）
+
+        private const long MaxAvatarBytes = 2 * 1024 * 1024;
+
+        private static bool IsSafePublicHttpUri(string url, out Uri uri)
+        {
+            uri = null;
+            if (url.IsNullOrEmpty() || !Uri.TryCreate(url, UriKind.Absolute, out uri))
+            {
+                return false;
+            }
+            if (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)
+            {
+                return false;
+            }
+            if (uri.Port != 80 && uri.Port != 443)
+            {
+                return false;
+            }
+            try
+            {
+                IPAddress[] addresses;
+                if (IPAddress.TryParse(uri.DnsSafeHost, out var directIp))
+                {
+                    addresses = new[] { directIp };
+                }
+                else
+                {
+                    addresses = Dns.GetHostAddresses(uri.DnsSafeHost);
+                }
+                if (addresses == null || addresses.Length == 0)
+                {
+                    return false;
+                }
+                foreach (var ip in addresses)
+                {
+                    if (!IsPublicIp(ip))
+                    {
+                        return false;
+                    }
+                }
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static bool IsPublicIp(IPAddress ip)
+        {
+            if (ip == null || IPAddress.IsLoopback(ip))
+            {
+                return false;
+            }
+            if (ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6)
+            {
+                if (ip.IsIPv6Loopback || ip.IsIPv6LinkLocal || ip.IsIPv6SiteLocal || ip.IsIPv6Multicast)
+                {
+                    return false;
+                }
+                // 唯一本地地址 fc00::/7
+                var bytes6 = ip.GetAddressBytes();
+                if ((bytes6[0] & 0xFE) == 0xFC)
+                {
+                    return false;
+                }
+                if (ip.IsIPv4MappedToIPv6)
+                {
+                    ip = ip.MapToIPv4();
+                }
+                else
+                {
+                    return true;
+                }
+            }
+            if (ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)
+            {
+                var b = ip.GetAddressBytes();
+                // 0.0.0.0/8 本网络、10/8 私网、127/8 回环、169.254/16 链路本地与云元数据
+                if (b[0] == 0 || b[0] == 10 || b[0] == 127 || b[0] == 255) return false;
+                if (b[0] == 169 && b[1] == 254) return false;
+                // 100.64.0.0/10 运营商级 NAT
+                if (b[0] == 100 && b[1] >= 64 && b[1] <= 127) return false;
+                // 172.16.0.0/12 私网
+                if (b[0] == 172 && b[1] >= 16 && b[1] <= 31) return false;
+                // 192.168.0.0/16 私网
+                if (b[0] == 192 && b[1] == 168) return false;
+                // 192.0.0.0/24 保留协议地址、192.0.2.0/24 TEST-NET-1
+                if (b[0] == 192 && b[1] == 0 && b[2] == 0) return false;
+                // 198.18.0.0/15 基准测试网段
+                if (b[0] == 198 && b[1] >= 18 && b[1] <= 19) return false;
+                // 224.0.0.0/4 组播、240.0.0.0/4 保留
+                if (b[0] >= 224) return false;
+            }
+            return true;
+        }
+
+        private static bool LooksLikeImage(byte[] header, int readCount)
+        {
+            if (header == null || readCount < 4)
+            {
+                return false;
+            }
+            // JPEG: FF D8 FF
+            if (header[0] == 0xFF && header[1] == 0xD8 && header[2] == 0xFF) return true;
+            // PNG: 89 50 4E 47
+            if (header[0] == 0x89 && header[1] == 0x50 && header[2] == 0x4E && header[3] == 0x47) return true;
+            // GIF: 47 49 46
+            if (header[0] == 0x47 && header[1] == 0x49 && header[2] == 0x46) return true;
+            // BMP: 42 4D
+            if (header[0] == 0x42 && header[1] == 0x4D) return true;
+            // WebP: RIFF....WEBP
+            if (readCount >= 12
+                && header[0] == 0x52 && header[1] == 0x49 && header[2] == 0x46 && header[3] == 0x46
+                && header[8] == 0x57 && header[9] == 0x45 && header[10] == 0x42 && header[11] == 0x50) return true;
+            return false;
+        }
+
+        /// <summary>
+        /// 仅允许公网 http/https(80/443) 地址，手动校验重定向，限制 5 秒超时与 2MB 大小并校验图片魔数
+        /// </summary>
+        private static bool DownloadSafeAvatar(string avatarUrl, out string filePath)
+        {
+            filePath = string.Empty;
+            var currentUrl = avatarUrl;
+            for (var hop = 0; hop < 3; hop++)
+            {
+                if (!IsSafePublicHttpUri(currentUrl, out var uri))
+                {
+                    LogUtil.WriteLog("DownloadSafeAvatar 拒绝非安全目标地址", "Security");
+                    return false;
+                }
+                HttpWebRequest request = null;
+                try
+                {
+                    request = (HttpWebRequest)WebRequest.Create(uri);
+                    request.Method = "GET";
+                    request.Timeout = 5000;
+                    request.ReadWriteTimeout = 5000;
+                    request.AllowAutoRedirect = false;
+                    request.UserAgent = "Mozilla/5.0 (Compatible; SafeAvatarDownloader)";
+                    request.Accept = "image/*";
+                    using (var response = (HttpWebResponse)request.GetResponse())
+                    {
+                        var status = (int)response.StatusCode;
+                        if (status >= 300 && status < 400)
+                        {
+                            var location = response.Headers["Location"];
+                            if (location.IsNullOrEmpty())
+                            {
+                                return false;
+                            }
+                            currentUrl = new Uri(uri, location).ToString();
+                            continue;
+                        }
+                        if (response.StatusCode != HttpStatusCode.OK)
+                        {
+                            return false;
+                        }
+                        if (response.ContentLength > MaxAvatarBytes)
+                        {
+                            return false;
+                        }
+                        using (var stream = response.GetResponseStream())
+                        using (var ms = new MemoryStream())
+                        {
+                            var buffer = new byte[16384];
+                            var total = 0L;
+                            int read;
+                            while ((read = stream.Read(buffer, 0, buffer.Length)) > 0)
+                            {
+                                total += read;
+                                if (total > MaxAvatarBytes)
+                                {
+                                    return false;
+                                }
+                                ms.Write(buffer, 0, read);
+                            }
+                            var all = ms.ToArray();
+                            if (!LooksLikeImage(all, all.Length > 12 ? 12 : all.Length))
+                            {
+                                return false;
+                            }
+                            filePath = Path.Combine(Path.GetTempPath(), "wxavatar_" + Guid.NewGuid().ToString("N") + ".img");
+                            File.WriteAllBytes(filePath, all);
+                            return true;
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    LogUtil.WriteException(ex);
+                    if (!filePath.IsNullOrEmpty() && File.Exists(filePath))
+                    {
+                        try { File.Delete(filePath); } catch { }
+                    }
+                    filePath = string.Empty;
+                    return false;
+                }
+            }
+            return false;
+        }
+
+        #endregion
     }
 }
-
