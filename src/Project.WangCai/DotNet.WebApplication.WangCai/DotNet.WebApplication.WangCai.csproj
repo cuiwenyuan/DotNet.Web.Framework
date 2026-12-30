@@ -1606,7 +1606,7 @@
     <Content Include="zui\lib\selectable\zui.selectable.min.js" />
     <Content Include="zui\lib\sortable\zui.sortable.js" />
     <Content Include="zui\lib\sortable\zui.sortable.min.js" />
-    <Content Include="zui\lib\tabs\zui.tabs.2018.js" />
+    <Content Include="zui\lib\tabs\zui.tabs.2027.js" />
     <Content Include="zui\lib\tabs\zui.tabs.css" />
     <Content Include="zui\lib\tabs\zui.tabs.js" />
     <Content Include="zui\lib\tabs\zui.tabs.min.css" />

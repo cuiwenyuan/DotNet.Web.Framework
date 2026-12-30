@@ -162,10 +162,10 @@
         activeTab && that.open(activeTab, false);
 
         $nav.on('click.' + NAME, '.tab-nav-link', function () {
-            var tab = that.getTab($(this).data('id'));
+            var tab = that.getTab($(this).attr('data-id'));
             if (tab) that.open(tab, false);
         }).on('click.' + NAME, '.tab-nav-close', function (e) {
-            that.close($(this).closest('.tab-nav-link').data('id'));
+            that.close($(this).closest('.tab-nav-link').attr('data-id'));
             e.stopPropagation();
         }).on('resize.' + NAME, function () {
             that.adjustNavs();
@@ -176,7 +176,7 @@
             // 旧版 itemsCreator 已不再被识别；同时保留 itemsCreator 以兼容旧核心。
             var getContextMenuItems = function (e) {
                 var $link = $(e && e.target ? e.target : this).closest('.tab-nav-link');
-                var tab = that.getTab($link.data('id'));
+                var tab = that.getTab($link.attr('data-id'));
                 return tab ? that.createMenuItems(tab) : [];
             };
             $nav.contextmenu({
@@ -201,6 +201,22 @@
         var that = this;
         if (!tab) return [];
         var lang = that.lang;
+        //判断候选导航项中是否存在“可关闭”（非 forbidClose）的标签，避免右侧只剩禁止关闭标签时菜单仍可点
+        var hasClosable = function ($items, excludeId) {
+            var found = false;
+            $items.each(function () {
+                var id = String($(this).attr('data-id'));
+                if (excludeId !== undefined && id === String(excludeId)) return;
+                var t = that.getTab(id);
+                if (t && !t.forbidClose) {
+                    found = true;
+                    return false;
+                }
+            });
+            return found;
+        };
+        var $visibleNavs = that.$nav.find('.tab-nav-item:not(.hidden)');
+        var $targetNav = that.getTabNav(tab.id);
         var items = [{
             label: lang.reload,
             onClick: function () {
@@ -214,13 +230,13 @@
             }
         }, {
             label: lang.closeOthers,
-            disabled: that.$nav.find('.tab-nav-item:not(.hidden)').length <= 1,
+            disabled: !hasClosable($visibleNavs, tab.id),
             onClick: function () {
                 that.closeOthers(tab.id);
             }
         }, {
             label: lang.closeRight,
-            disabled: !that.getTabNav(tab.id).next('.tab-nav-item:not(.hidden)').length,
+            disabled: !hasClosable($targetNav.nextAll('.tab-nav-item:not(.hidden)')),
             onClick: function () {
                 that.closeRight(tab.id);
             }
@@ -502,29 +518,47 @@
 
     Tabs.prototype.closeOthers = function(tabId) {
         var that = this;
-        that.$nav.find('.tab-nav-link:not(.hidden)').each(function() {
-            var thisTabId = $(this).data('id');
-            if (thisTabId !== tabId) {
-                that.close(thisTabId);
-            }
-        });
-    };
-
-    Tabs.prototype.closeRight = function(tabId) {
-        var that = this;
+        var targetTab = that.getTab(tabId);
+        if (!targetTab) return;
+        var targetId = String(targetTab.id);
+        //先收集再逐个关闭，统一转为字符串比较，避免 jQuery .data() 把数字字符串转成数字导致 !== 误判关闭当前标签
         var ids = [];
-        that.getTabNav(tabId).nextAll('.tab-nav-item:not(.hidden)').each(function () {
-            ids.push($(this).data('id'));
+        that.$nav.find('.tab-nav-link:not(.hidden)').each(function() {
+            var thisTabId = String($(this).attr('data-id'));
+            if (thisTabId !== targetId) {
+                ids.push(thisTabId);
+            }
         });
         $.each(ids, function (index, id) {
             that.close(id);
         });
+        //确保目标标签保持激活（close 会按 openTime 激活其他剩余标签）
+        that.open(targetTab, false);
+    };
+
+    Tabs.prototype.closeRight = function(tabId) {
+        var that = this;
+        var targetTab = that.getTab(tabId);
+        var ids = [];
+        that.getTabNav(tabId).nextAll('.tab-nav-item:not(.hidden)').each(function () {
+            ids.push(String($(this).attr('data-id')));
+        });
+        $.each(ids, function (index, id) {
+            that.close(id);
+        });
+        if (targetTab && that.getTab(targetTab.id)) {
+            that.open(targetTab, false);
+        }
     };
 
     Tabs.prototype.closeAll = function() {
         var that = this;
+        var ids = [];
         that.$nav.find('.tab-nav-link:not(.hidden)').each(function() {
-            that.close($(this).data('id'));
+            ids.push(String($(this).attr('data-id')));
+        });
+        $.each(ids, function (index, id) {
+            that.close(id);
         });
     };
 
