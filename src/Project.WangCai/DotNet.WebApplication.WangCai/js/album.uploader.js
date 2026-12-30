@@ -53,7 +53,7 @@ function setRemark(obj) {
                     return false;
                 }
                 parentObj.parent().parent().find("li input[name='hid_photo_remark']").val(remarkObj.val());
-                parentObj.parent().parent().find("li .img-box .remark i").html(remarkObj.val());
+                parentObj.parent().parent().find("li .img-box .remark i").text(remarkObj.val());
             }
         }, {
             value: '单张描述',
@@ -72,7 +72,7 @@ function setRemark(obj) {
                     return false;
                 }
                 hidRemarkObj.val(remarkObj.val());
-                parentObj.siblings(".img-box").children(".remark").children("i").html(remarkObj.val());
+                parentObj.siblings(".img-box").children(".remark").children("i").text(remarkObj.val());
             },
             autofocus: true
         }]

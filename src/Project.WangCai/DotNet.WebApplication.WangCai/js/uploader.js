@@ -140,7 +140,7 @@
             //文件上传过程中创建进度条实时显示
             uploader.on('uploadProgress', function (file, percentage) {
                 var progressObj = parentObj.children(".upload-progress");
-                progressObj.children(".txt").html(file.name);
+                progressObj.children(".txt").text(file.name);
                 progressObj.find(".bar b").width(percentage * 100 + "%");
             });
 
@@ -154,7 +154,7 @@
             uploader.on('uploadSuccess', function (file, data) {
                 var progressObj = parentObj.children(".upload-progress");
                 if (data.status === 0) {
-                    progressObj.children(".txt").html(data.message);
+                    progressObj.children(".txt").text(data.message);
                     layer.msg(data.message);
                 }
                 if (data.status === 1) {

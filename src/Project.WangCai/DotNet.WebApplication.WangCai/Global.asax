@@ -13,27 +13,7 @@
         Application.Lock();
         Application["OnlineUsers"] = 0;
         Application.UnLock();
-        try
-        {
-            var exportFilesPath = System.Web.Hosting.HostingEnvironment.MapPath("~/ExportFiles/");
-            if (!Directory.Exists(exportFilesPath))
-            {
-                Directory.CreateDirectory(exportFilesPath);
-            }
-            var exportFilesStoreMaxDays = new XmlConfigUtil().GetValue("ExportFilesStoreMaxDays", "7", "Global");
-            Utils.EmptyFolder(exportFilesPath, fileExtension: null, days: exportFilesStoreMaxDays.ToInt());
-            var logPath = System.Web.Hosting.HostingEnvironment.MapPath("~/Log/");
-            if (!Directory.Exists(logPath))
-            {
-                Directory.CreateDirectory(logPath);
-            }
-            var logStoreMaxDays = new XmlConfigUtil().GetValue("LogStoreMaxDays", "90", "Global");
-            Utils.EmptyFolder(logPath, fileExtension: null, days: logStoreMaxDays.ToInt());
-        }
-        catch (Exception ex)
-        {
-            LogUtil.WriteException(ex);
-        }
+        DotNet.WebApplication.Tools.ExportCleanupJob.CleanupNow();
         //读取配置文件
         BaseConfiguration.GetSetting();
 
@@ -44,6 +24,8 @@
         FluentScheduler.JobManager.Initialize(new BaseMessageEmailRegistry());
         FluentScheduler.JobManager.Initialize(new BaseMessageApplicationRestartRegistry());
         FluentScheduler.JobManager.Initialize(new BaseMessageRefreshUserOnlineRegistry());
+        //注册每日过期导出文件与日志清理任务：启动时立即执行一次并每天重复，避免站点常驻不重启时过期文件一直不清理
+        FluentScheduler.JobManager.Initialize(new DotNet.WebApplication.Tools.ExportCleanupRegistry());
     }
 
     void Application_End(object sender, EventArgs e)

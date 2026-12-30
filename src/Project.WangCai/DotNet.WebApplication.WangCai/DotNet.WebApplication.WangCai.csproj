@@ -945,6 +945,7 @@
     <Compile Include="Tools\LoginGuard.cs" />
     <Compile Include="Tools\AshxWriteGuard.cs" />
     <Compile Include="Tools\SafeRedirectHelper.cs" />
+    <Compile Include="Tools\ExportCleanupJob.cs" />
     <Compile Include="Tools\Login.ashx.cs">
       <DependentUpon>Login.ashx</DependentUpon>
     </Compile>
