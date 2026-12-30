@@ -373,7 +373,7 @@ public partial class BaseRoleUserAdmin : BasePage
     private void SaveDatabaseParameter()
     {
         var manager = new BaseParameterManager(UserInfo);
-        manager.SetParameter("User", UserInfo.Id, "BaseRoleUser.PageSize", myNavigator.PageSize.ToString());
+        WebParameterCache.SetParameter(UserInfo, "BaseRoleUser.PageSize", myNavigator.PageSize.ToString());
     }
     #endregion
 

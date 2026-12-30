@@ -279,7 +279,7 @@ public partial class BaseCalendarAdmin : BasePage
     private void SaveDatabaseParameter()
     {
         var manager = new BaseParameterManager(UserInfo);
-        manager.SetParameter("User", UserInfo.Id, "BaseCalendar.PageSize", myNavigator.PageSize.ToString());
+        WebParameterCache.SetParameter(UserInfo, "BaseCalendar.PageSize", myNavigator.PageSize.ToString());
     }
     #endregion
 

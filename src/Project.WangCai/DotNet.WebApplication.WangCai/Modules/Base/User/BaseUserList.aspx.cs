@@ -278,7 +278,7 @@ public partial class BaseUserList : BasePage
     private void SaveDatabaseParameter()
     {
         var manager = new BaseParameterManager(UserInfo);
-        manager.SetParameter("User", UserInfo.Id, "UserList.PageSize", myNavigator.PageSize.ToString());
+        WebParameterCache.SetParameter(UserInfo, "UserList.PageSize", myNavigator.PageSize.ToString());
     }
     #endregion
 

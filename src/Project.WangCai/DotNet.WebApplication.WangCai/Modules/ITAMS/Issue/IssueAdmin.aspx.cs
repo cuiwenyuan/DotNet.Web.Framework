@@ -279,7 +279,7 @@ public partial class IssueAdmin : BasePage
     private void SaveDataBaseParameter()
     {
         var manager = new BaseParameterManager(UserInfo);
-        manager.SetParameter("User", UserInfo.Id, "Issue.PageSize", myNavigator.PageSize.ToString());
+        WebParameterCache.SetParameter(UserInfo, "Issue.PageSize", myNavigator.PageSize.ToString());
     }
     #endregion
 

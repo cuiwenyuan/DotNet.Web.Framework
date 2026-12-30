@@ -301,7 +301,7 @@ public partial class HardwareAssetChangeLogAdmin : BasePage
     private void SaveDataBaseParameter()
     {
         var manager = new BaseParameterManager(UserInfo);
-        manager.SetParameter("User", UserInfo.Id, "HardwareAssetChangeLog.PageSize", myNavigator.PageSize.ToString());
+        WebParameterCache.SetParameter(UserInfo, "HardwareAssetChangeLog.PageSize", myNavigator.PageSize.ToString());
     }
     #endregion
 

@@ -281,7 +281,7 @@ public partial class BaseMessageQueueAdmin : BasePage
     private void SaveDatabaseParameter()
     {
         var manager = new BaseParameterManager(UserInfo);
-        manager.SetParameter("User", UserInfo.Id, "BaseMessageQueue.PageSize", myNavigator.PageSize.ToString());
+        WebParameterCache.SetParameter(UserInfo, "BaseMessageQueue.PageSize", myNavigator.PageSize.ToString());
     }
     #endregion
 

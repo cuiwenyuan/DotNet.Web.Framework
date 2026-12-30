@@ -279,7 +279,7 @@ public partial class BaseUploadLogAdmin : BasePage
     private void SaveDatabaseParameter()
     {
         var manager = new BaseParameterManager(UserInfo);
-        manager.SetParameter("User", UserInfo.Id, "BaseUploadLog.PageSize", myNavigator.PageSize.ToString());
+        WebParameterCache.SetParameter(UserInfo, "BaseUploadLog.PageSize", myNavigator.PageSize.ToString());
     }
     #endregion
 

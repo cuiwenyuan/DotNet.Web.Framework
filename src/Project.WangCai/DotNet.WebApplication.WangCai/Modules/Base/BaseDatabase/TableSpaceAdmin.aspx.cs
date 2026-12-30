@@ -279,7 +279,7 @@ public partial class TableSpaceAdmin : BasePage
     private void SaveDatabaseParameter()
     {
         var manager = new BaseParameterManager(UserInfo);
-        manager.SetParameter("User", UserInfo.Id, "TableSpace.PageSize", myNavigator.PageSize.ToString());
+        WebParameterCache.SetParameter(UserInfo, "TableSpace.PageSize", myNavigator.PageSize.ToString());
     }
     #endregion
 

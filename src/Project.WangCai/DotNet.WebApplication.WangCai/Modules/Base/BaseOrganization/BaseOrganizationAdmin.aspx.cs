@@ -299,7 +299,7 @@ public partial class BaseOrganizationAdmin : BasePage
     private void SaveDatabaseParameter()
     {
         var manager = new BaseParameterManager(UserInfo);
-        manager.SetParameter("User", UserInfo.Id, "BaseOrganization.PageSize", myNavigator.PageSize.ToString());
+        WebParameterCache.SetParameter(UserInfo, "BaseOrganization.PageSize", myNavigator.PageSize.ToString());
     }
     #endregion
 

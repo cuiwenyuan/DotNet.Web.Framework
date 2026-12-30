@@ -279,7 +279,7 @@ public partial class BaseUserContactAdmin : BasePage
     private void SaveDatabaseParameter()
     {
         var manager = new BaseParameterManager(UserInfo);
-        manager.SetParameter("User", UserInfo.Id, "BaseUserContact.PageSize", myNavigator.PageSize.ToString());
+        WebParameterCache.SetParameter(UserInfo, "BaseUserContact.PageSize", myNavigator.PageSize.ToString());
     }
     #endregion
 

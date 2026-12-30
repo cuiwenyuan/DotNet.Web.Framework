@@ -279,7 +279,7 @@ public partial class BaseExceptionAdmin : BasePage
     private void SaveDatabaseParameter()
     {
         var manager = new BaseParameterManager(UserInfo);
-        manager.SetParameter("User", UserInfo.Id, "BaseException.PageSize", myNavigator.PageSize.ToString());
+        WebParameterCache.SetParameter(UserInfo, "BaseException.PageSize", myNavigator.PageSize.ToString());
     }
     #endregion
 

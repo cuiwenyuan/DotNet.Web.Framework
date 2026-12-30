@@ -273,7 +273,7 @@ public partial class MetadataProjectAdmin : BasePage
     private void SaveDatabaseParameter()
     {
         var manager = new BaseParameterManager(UserInfo);
-        manager.SetParameter("User", UserInfo.Id, "MetadataProject.PageSize", myNavigator.PageSize.ToString());
+        WebParameterCache.SetParameter(UserInfo, "MetadataProject.PageSize", myNavigator.PageSize.ToString());
     }
     #endregion
 

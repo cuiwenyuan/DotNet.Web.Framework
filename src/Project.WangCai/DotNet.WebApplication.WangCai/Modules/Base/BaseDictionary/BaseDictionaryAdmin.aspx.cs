@@ -279,7 +279,7 @@ public partial class BaseDictionaryAdmin : BasePage
     private void SaveDatabaseParameter()
     {
         var manager = new BaseParameterManager(UserInfo);
-        manager.SetParameter("User", UserInfo.Id, "BaseDictionary.PageSize", myNavigator.PageSize.ToString());
+        WebParameterCache.SetParameter(UserInfo, "BaseDictionary.PageSize", myNavigator.PageSize.ToString());
     }
     #endregion
 

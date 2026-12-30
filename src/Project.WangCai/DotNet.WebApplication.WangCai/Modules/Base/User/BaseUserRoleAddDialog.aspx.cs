@@ -358,7 +358,7 @@ public partial class BaseUserRoleAddDialog : BasePage
     private void SaveDatabaseParameter()
     {
         var manager = new BaseParameterManager(UserInfo);
-        manager.SetParameter("User", UserInfo.Id, "Role.PageSize", myNavigator.PageSize.ToString());
+        WebParameterCache.SetParameter(UserInfo, "Role.PageSize", myNavigator.PageSize.ToString());
     }
     #endregion
 

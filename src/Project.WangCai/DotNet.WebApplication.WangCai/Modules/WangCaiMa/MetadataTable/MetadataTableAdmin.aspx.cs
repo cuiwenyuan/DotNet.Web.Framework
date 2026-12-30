@@ -264,7 +264,7 @@ public partial class MetadataTableAdmin : BasePage
     private void SaveDatabaseParameter()
     {
         var manager = new BaseParameterManager(UserInfo);
-        manager.SetParameter("User", UserInfo.Id, "MetadataTable.PageSize", myNavigator.PageSize.ToString());
+        WebParameterCache.SetParameter(UserInfo, "MetadataTable.PageSize", myNavigator.PageSize.ToString());
     }
     #endregion
 

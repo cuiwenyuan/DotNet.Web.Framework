@@ -1659,6 +1659,12 @@ namespace DotNet.WebApi.Controllers
                 baseResult.StatusCode = "Validation Failed";
                 baseResult.StatusMessage = "请提供键名";
             }
+            if (isValid && (key.Length > 128 || !System.Text.RegularExpressions.Regex.IsMatch(key, @"^[A-Za-z0-9_.{}]+$")))
+            {
+                isValid = false;
+                baseResult.StatusCode = "Validation Failed";
+                baseResult.StatusMessage = "键名格式不合法（仅允许字母、数字、点、下划线、花括号且不超过128位）";
+            }
 
             if (isValid && value.IsNullOrEmpty())
             {
@@ -1670,6 +1676,8 @@ namespace DotNet.WebApi.Controllers
             {
                 if (new BaseParameterManager(userInfo).SetParameter("User", userInfo.Id, key, value) > 0)
                 {
+                    //同步清除与 WebForms WebParameterCache 相同键的用户参数缓存，避免改后仍读旧值
+                    CacheUtil.Remove("PageParameter:" + userInfo.Id + ":" + key, false);
                     baseResult.Status = true;
                     baseResult.StatusCode = Status.Ok.ToString();
                     baseResult.StatusMessage = "修改成功";

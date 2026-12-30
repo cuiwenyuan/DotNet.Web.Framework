@@ -362,7 +362,7 @@ public partial class BaseModuleUserAdd : BasePage
     private void SaveDatabaseParameter()
     {
         var manager = new BaseParameterManager(UserInfo);
-        manager.SetParameter("User", UserInfo.Id, "BaseModuleUserAdd.PageSize", myNavigator.PageSize.ToString());
+        WebParameterCache.SetParameter(UserInfo, "BaseModuleUserAdd.PageSize", myNavigator.PageSize.ToString());
     }
     #endregion
 

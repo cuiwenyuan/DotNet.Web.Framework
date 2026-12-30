@@ -314,7 +314,7 @@ public partial class BaseDictionaryItemAdmin : BasePage
     private void SaveDatabaseParameter()
     {
         var manager = new BaseParameterManager(UserInfo);
-        manager.SetParameter("User", UserInfo.Id, "BaseDictionaryItem.PageSize", myNavigator.PageSize.ToString());
+        WebParameterCache.SetParameter(UserInfo, "BaseDictionaryItem.PageSize", myNavigator.PageSize.ToString());
     }
     #endregion
 

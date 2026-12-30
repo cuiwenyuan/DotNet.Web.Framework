@@ -362,7 +362,7 @@ public partial class BaseImportLadpUser : BasePage
     private void SaveDatabaseParameter()
     {
         var manager = new BaseParameterManager(UserInfo);
-        manager.SetParameter("User", UserInfo.Id, "ImportLDAPUser.PageSize", myNavigator.PageSize.ToString());
+        WebParameterCache.SetParameter(UserInfo, "ImportLDAPUser.PageSize", myNavigator.PageSize.ToString());
     }
     #endregion
 

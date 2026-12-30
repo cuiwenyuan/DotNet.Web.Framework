@@ -281,7 +281,7 @@ public partial class BaseMessageFailedAdmin : BasePage
     private void SaveDatabaseParameter()
     {
         var manager = new BaseParameterManager(UserInfo);
-        manager.SetParameter("User", UserInfo.Id, "BaseMessageFailed.PageSize", myNavigator.PageSize.ToString());
+        WebParameterCache.SetParameter(UserInfo, "BaseMessageFailed.PageSize", myNavigator.PageSize.ToString());
     }
     #endregion
 

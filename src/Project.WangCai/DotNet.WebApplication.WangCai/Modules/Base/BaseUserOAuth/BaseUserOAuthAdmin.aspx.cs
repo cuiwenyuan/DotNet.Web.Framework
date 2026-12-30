@@ -279,7 +279,7 @@ public partial class BaseUserOAuthAdmin : BasePage
     private void SaveDatabaseParameter()
     {
         var manager = new BaseParameterManager(UserInfo);
-        manager.SetParameter("User", UserInfo.Id, "BaseUserOAuth.PageSize", myNavigator.PageSize.ToString());
+        WebParameterCache.SetParameter(UserInfo, "BaseUserOAuth.PageSize", myNavigator.PageSize.ToString());
     }
     #endregion
 

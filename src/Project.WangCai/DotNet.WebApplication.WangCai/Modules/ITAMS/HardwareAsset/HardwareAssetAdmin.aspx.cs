@@ -283,7 +283,7 @@ public partial class HardwareAssetAdmin : BasePage
     private void SaveDataBaseParameter()
     {
         var manager = new BaseParameterManager(UserInfo);
-        manager.SetParameter("User", UserInfo.Id, "HardwareAsset.PageSize", myNavigator.PageSize.ToString());
+        WebParameterCache.SetParameter(UserInfo, "HardwareAsset.PageSize", myNavigator.PageSize.ToString());
     }
     #endregion
 

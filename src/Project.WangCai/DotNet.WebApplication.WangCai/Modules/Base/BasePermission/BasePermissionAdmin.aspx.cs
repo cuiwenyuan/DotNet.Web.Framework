@@ -279,7 +279,7 @@ public partial class BasePermissionAdmin : BasePage
     private void SaveDatabaseParameter()
     {
         var manager = new BaseParameterManager(UserInfo);
-        manager.SetParameter("User", UserInfo.Id, "BasePermission.PageSize", myNavigator.PageSize.ToString());
+        WebParameterCache.SetParameter(UserInfo, "BasePermission.PageSize", myNavigator.PageSize.ToString());
     }
     #endregion
 

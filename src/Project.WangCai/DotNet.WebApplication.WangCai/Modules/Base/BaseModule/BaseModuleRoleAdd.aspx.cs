@@ -353,7 +353,7 @@ public partial class BaseModuleRoleAdd : BasePage
     private void SaveDatabaseParameter()
     {
         var manager = new BaseParameterManager(UserInfo);
-        manager.SetParameter("User", UserInfo.Id, "BaseModuleRoleAdd.PageSize", myNavigator.PageSize.ToString());
+        WebParameterCache.SetParameter(UserInfo, "BaseModuleRoleAdd.PageSize", myNavigator.PageSize.ToString());
     }
     #endregion
 

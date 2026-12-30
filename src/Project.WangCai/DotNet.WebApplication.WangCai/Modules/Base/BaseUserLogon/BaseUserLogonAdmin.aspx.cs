@@ -279,7 +279,7 @@ public partial class BaseUserLogonAdmin : BasePage
     private void SaveDatabaseParameter()
     {
         var manager = new BaseParameterManager(UserInfo);
-        manager.SetParameter("User", UserInfo.Id, "BaseUserLogon.PageSize", myNavigator.PageSize.ToString());
+        WebParameterCache.SetParameter(UserInfo, "BaseUserLogon.PageSize", myNavigator.PageSize.ToString());
     }
     #endregion
 
