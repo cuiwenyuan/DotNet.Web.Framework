@@ -1555,7 +1555,8 @@
     <Content Include="zui\lib\imgcutter\zui.imgcutter.min.js" />
     <Content Include="zui\lib\imgready\imgready.js" />
     <Content Include="zui\lib\imgready\imgready.min.js" />
-    <Content Include="zui\lib\jquery\jquery.js" />
+    <Content Include="zui\lib\jquery\jquery-3.7.1.min.js" />
+    <Content Include="zui\lib\jquery\jquery-3.7.1.min.map" />
     <Content Include="zui\lib\kindeditor\kindeditor.css" />
     <Content Include="zui\lib\kindeditor\kindeditor.js" />
     <Content Include="zui\lib\kindeditor\kindeditor.min.css" />
@@ -1632,9 +1633,8 @@
     <Content Include="zui\lib\ajaxFake\zui.ajaxFake.min.js" />
     <Content Include="zui\lib\contextmenu\zui.contextmenu.js" />
     <Content Include="zui\lib\contextmenu\zui.contextmenu.min.js" />
-    <Content Include="zui\lib\jquery\jquery-3.4.1.min.js" />
-    <Content Include="zui\lib\jquery\jquery-migrate-3.1.0.js" />
-    <Content Include="zui\lib\jquery\jquery-migrate-3.1.0.min.js" />
+    <Content Include="zui\lib\jquery\jquery-migrate-3.6.0.js" />
+    <Content Include="zui\lib\jquery\jquery-migrate-3.6.0.min.js" />
     <Content Include="zui\lib\kindeditor\lang\ar.js" />
     <Content Include="zui\lib\kindeditor\lang\fr.js" />
     <Content Include="zui\lib\kindeditor\lang\ja.js" />

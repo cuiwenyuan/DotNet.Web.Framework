@@ -1,6 +1,6 @@
 ﻿//执行回传函数
 function ExePostBack(objId, objmsg) {
-    if ($(".checkall input:checked").size() < 1) {
+    if ($(".checkall input:checked").length < 1) {
         parent.dialog({
             title: '提示',
             content: '对不起，请选中您要操作的记录！',
@@ -32,7 +32,7 @@ function CheckPostBack(objId, objmsg) {
     if (arguments.length === 2) {
         msg = objmsg;
     }
-    if ($(".checkall input:checked").size() < 1) {
+    if ($(".checkall input:checked").length < 1) {
         parent.dialog({
             title: '提示',
             content: msg,
