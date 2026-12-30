@@ -31,10 +31,6 @@ namespace DotNet.WebApi.Controllers
         [SwaggerResponse(HttpStatusCode.OK, Type = typeof(JsonResult<string>))]
         public HttpResponseMessage ServerVersion()
         {
-            if (Request.Headers != null && Request.Headers.TryGetValues("appId", out var values) && values != null && values.Count() > 0)
-            {
-                var appId = values.FirstOrDefault();
-            }
             var jsonResult = new JsonResult<string>();
             var result = string.Empty;
 
@@ -94,6 +90,19 @@ namespace DotNet.WebApi.Controllers
             var jsonResult = new JsonResult<string>();
             var ips = string.Empty;
 
+            // 内网 IP 列表只允许本机或已登录用户获取，避免匿名泄露服务器网络拓扑
+            var isLocal = System.Web.HttpContext.Current != null && System.Web.HttpContext.Current.Request != null && System.Web.HttpContext.Current.Request.IsLocal;
+            if (!isLocal && ApiContext.GetUserInfo().Id.IsNullOrEmpty())
+            {
+                return Request.CreateResponse(HttpStatusCode.OK, new JsonResult<string>
+                {
+                    Status = false,
+                    StatusCode = Status.UserNotLogin.ToString(),
+                    StatusMessage = Status.UserNotLogin.ToDescription(),
+                    Data = string.Empty
+                });
+            }
+
             var ipList = MachineInfo.GetIpAddressList();
             foreach (var ip in ipList)
             {
@@ -126,18 +135,23 @@ namespace DotNet.WebApi.Controllers
             var jsonResult = new JsonResult<string>();
             try
             {
-                using (var dbHelper = DbHelperFactory.Create(BaseSystemInfo.UserCenterDbType, BaseSystemInfo.UserCenterDbConnection))
+                // 数据库时间缓存 5 秒，避免匿名请求每次都开数据库连接刷连接池
+                var currentDateTime = CacheUtil.Get<string>("UserController.DbTime", false);
+                if (currentDateTime.IsNullOrEmpty())
                 {
-                    var currentDateTime = DateTime.Parse(dbHelper.GetDbDateTime()).ToString(BaseSystemInfo.DateTimeFormat);
-
-                    jsonResult = new JsonResult<string>
+                    using (var dbHelper = DbHelperFactory.Create(BaseSystemInfo.UserCenterDbType, BaseSystemInfo.UserCenterDbConnection))
                     {
-                        Status = true,
-                        StatusCode = Status.Ok.ToString(),
-                        StatusMessage = Status.Ok.ToDescription(),
-                        Data = currentDateTime
-                    };
+                        currentDateTime = DateTime.Parse(dbHelper.GetDbDateTime()).ToString(BaseSystemInfo.DateTimeFormat);
+                    }
+                    CacheUtil.Set<string>("UserController.DbTime", currentDateTime, TimeSpan.FromSeconds(5), false);
                 }
+                jsonResult = new JsonResult<string>
+                {
+                    Status = true,
+                    StatusCode = Status.Ok.ToString(),
+                    StatusMessage = Status.Ok.ToDescription(),
+                    Data = currentDateTime
+                };
             }
             catch (Exception ex)
             {
@@ -167,10 +181,6 @@ namespace DotNet.WebApi.Controllers
         [SwaggerResponse(HttpStatusCode.OK, Type = typeof(JsonResult<string>))]
         public HttpResponseMessage ServerTime()
         {
-            if (Request.Headers != null && Request.Headers.TryGetValues("appId", out var values) && values != null && values.Count() > 0)
-            {
-                var appId = values.FirstOrDefault();
-            }
             var currentDateTime = DateTime.Now.ToString(BaseSystemInfo.DateTimeFormat);
 
             var jsonResult = new JsonResult<string>
@@ -198,7 +208,13 @@ namespace DotNet.WebApi.Controllers
         {
             var jsonResult = new JsonResult<int>();
             var result = 0;
-            result = new BaseUserManager().GetTotalCount();
+            // 结果缓存 60 秒，避免匿名请求放大数据库压力
+            var cached = CacheUtil.Get<string>("UserController.UserCount", false);
+            if (cached.IsNullOrEmpty() || !int.TryParse(cached, out result))
+            {
+                result = new BaseUserManager().GetTotalCount();
+                CacheUtil.Set<string>("UserController.UserCount", result.ToString(), TimeSpan.FromSeconds(60), false);
+            }
             jsonResult = new JsonResult<int>
             {
                 Status = true,
@@ -224,7 +240,13 @@ namespace DotNet.WebApi.Controllers
         {
             var jsonResult = new JsonResult<int>();
             var result = 0;
-            result = new BaseOrganizationManager().GetTotalCount("ParentId = 0");
+            // 结果缓存 60 秒，避免匿名请求放大数据库压力
+            var cached = CacheUtil.Get<string>("UserController.CompanyCount", false);
+            if (cached.IsNullOrEmpty() || !int.TryParse(cached, out result))
+            {
+                result = new BaseOrganizationManager().GetTotalCount("ParentId = 0");
+                CacheUtil.Set<string>("UserController.CompanyCount", result.ToString(), TimeSpan.FromSeconds(60), false);
+            }
             jsonResult = new JsonResult<int>
             {
                 Status = true,
