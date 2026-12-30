@@ -83,32 +83,32 @@ public partial class DomainAssetShow : BasePage
 
             if (entity.DomainName != null)
             {
-                lblDomainName.Text = entity.DomainName.Replace("\r\n", "<br />");
+                lblDomainName.Text = Server.HtmlEncode(entity.DomainName).Replace("\r\n", "<br />");
             }
 
             if (entity.DomainGroup != null)
             {
-                lblDomainGroup.Text = entity.DomainGroup.Replace("\r\n", "<br />");
+                lblDomainGroup.Text = Server.HtmlEncode(entity.DomainGroup).Replace("\r\n", "<br />");
             }
 
             if (entity.Registrant != null)
             {
-                lblRegistrant.Text = entity.Registrant.Replace("\r\n", "<br />");
+                lblRegistrant.Text = Server.HtmlEncode(entity.Registrant).Replace("\r\n", "<br />");
             }
 
             if (entity.Registrar != null)
             {
-                lblRegistrar.Text = entity.Registrar.Replace("\r\n", "<br />");
+                lblRegistrar.Text = Server.HtmlEncode(entity.Registrar).Replace("\r\n", "<br />");
             }
 
             if (entity.RegistrarUrl != null)
             {
-                lblRegistrarUrl.Text = entity.RegistrarUrl.Replace("\r\n", "<br />");
+                lblRegistrarUrl.Text = Server.HtmlEncode(entity.RegistrarUrl).Replace("\r\n", "<br />");
             }
 
             if (entity.DNSServiceProvider != null)
             {
-                lblDNSServiceProvider.Text = entity.DNSServiceProvider.Replace("\r\n", "<br />");
+                lblDNSServiceProvider.Text = Server.HtmlEncode(entity.DNSServiceProvider).Replace("\r\n", "<br />");
             }
 
             if (entity.RegistrationDate != null)
@@ -123,17 +123,17 @@ public partial class DomainAssetShow : BasePage
 
             if (entity.ContactEmail != null)
             {
-                lblContactEmail.Text = entity.ContactEmail.Replace("\r\n", "<br />");
+                lblContactEmail.Text = Server.HtmlEncode(entity.ContactEmail).Replace("\r\n", "<br />");
             }
 
             if (entity.AdministratorAccount != null)
             {
-                lblAdministratorAccount.Text = entity.AdministratorAccount.Replace("\r\n", "<br />");
+                lblAdministratorAccount.Text = Server.HtmlEncode(entity.AdministratorAccount).Replace("\r\n", "<br />");
             }
 
             if (entity.Description != null)
             {
-                lblDescription.Text = entity.Description.Replace("\r\n", "<br />");
+                lblDescription.Text = Server.HtmlEncode(entity.Description).Replace("\r\n", "<br />");
             }
 
         }

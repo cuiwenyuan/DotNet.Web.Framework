@@ -83,32 +83,32 @@ public partial class BaseSequenceShow : BasePage
 
             if (entity.Name != null)
             {
-                lblName.Text = entity.Name.Replace("\r\n", "<br />");
+                lblName.Text = Server.HtmlEncode(entity.Name).Replace("\r\n", "<br />");
             }
 
             if (entity.Prefix != null)
             {
-                lblPrefix.Text = entity.Prefix.Replace("\r\n", "<br />");
+                lblPrefix.Text = Server.HtmlEncode(entity.Prefix).Replace("\r\n", "<br />");
             }
 
             if (entity.Delimiter != null)
             {
-                lblDelimiter.Text = entity.Delimiter.Replace("\r\n", "<br />");
+                lblDelimiter.Text = Server.HtmlEncode(entity.Delimiter).Replace("\r\n", "<br />");
             }
 
             //if (entity.Sequence != null)
             //{
-                lblSequence.Text = entity.Sequence.ToString();
+                lblSequence.Text = Server.HtmlEncode(entity.Sequence.ToString());
             //}
 
             //if (entity.Reduction != null)
             //{
-                lblReduction.Text = entity.Reduction.ToString();
+                lblReduction.Text = Server.HtmlEncode(entity.Reduction.ToString());
             //}
 
             //if (entity.Step != null)
             //{
-                lblStep.Text = entity.Step.ToString();
+                lblStep.Text = Server.HtmlEncode(entity.Step.ToString());
             //}
 
             //if (entity.IsVisible != null)
@@ -118,7 +118,7 @@ public partial class BaseSequenceShow : BasePage
 
             if (entity.Description != null)
             {
-                lblDescription.Text = entity.Description.Replace("\r\n", "<br />");
+                lblDescription.Text = Server.HtmlEncode(entity.Description).Replace("\r\n", "<br />");
             }
 
         }

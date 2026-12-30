@@ -647,8 +647,8 @@ public partial class BaseUserCopyPermission : BasePage
         if (!Id.IsNullOrEmpty())
         {
             var entity = new BaseUserManager(UserInfo).GetEntity(Id);
-            lblUserName.Text = entity.UserName;
-            lblRealName.Text = entity.RealName;
+            lblUserName.Text = Server.HtmlEncode(entity.UserName);
+            lblRealName.Text = Server.HtmlEncode(entity.RealName);
         }
         else
         {

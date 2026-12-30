@@ -83,52 +83,52 @@ public partial class BaseChangeLogShow : BasePage
 
             if (entity.SystemCode != null)
             {
-                lblSystemCode.Text = entity.SystemCode.Replace("\r\n", "<br />");
+                lblSystemCode.Text = Server.HtmlEncode(entity.SystemCode).Replace("\r\n", "<br />");
             }
 
             if (entity.TableName != null)
             {
-                lblTableName.Text = entity.TableName.Replace("\r\n", "<br />");
+                lblTableName.Text = Server.HtmlEncode(entity.TableName).Replace("\r\n", "<br />");
             }
 
             if (entity.TableDescription != null)
             {
-                lblTableDescription.Text = entity.TableDescription.Replace("\r\n", "<br />");
+                lblTableDescription.Text = Server.HtmlEncode(entity.TableDescription).Replace("\r\n", "<br />");
             }
 
             if (entity.ColumnName != null)
             {
-                lblColumnName.Text = entity.ColumnName.Replace("\r\n", "<br />");
+                lblColumnName.Text = Server.HtmlEncode(entity.ColumnName).Replace("\r\n", "<br />");
             }
 
             if (entity.ColumnDescription != null)
             {
-                lblColumnDescription.Text = entity.ColumnDescription.Replace("\r\n", "<br />");
+                lblColumnDescription.Text = Server.HtmlEncode(entity.ColumnDescription).Replace("\r\n", "<br />");
             }
 
             if (entity.RecordKey != null)
             {
-                lblRecordKey.Text = entity.RecordKey.Replace("\r\n", "<br />");
+                lblRecordKey.Text = Server.HtmlEncode(entity.RecordKey).Replace("\r\n", "<br />");
             }
 
             if (entity.OldKey != null)
             {
-                lblOldKey.Text = entity.OldKey.Replace("\r\n", "<br />");
+                lblOldKey.Text = Server.HtmlEncode(entity.OldKey).Replace("\r\n", "<br />");
             }
 
             if (entity.OldValue != null)
             {
-                lblOldValue.Text = entity.OldValue.Replace("\r\n", "<br />");
+                lblOldValue.Text = Server.HtmlEncode(entity.OldValue).Replace("\r\n", "<br />");
             }
 
             if (entity.NewKey != null)
             {
-                lblNewKey.Text = entity.NewKey.Replace("\r\n", "<br />");
+                lblNewKey.Text = Server.HtmlEncode(entity.NewKey).Replace("\r\n", "<br />");
             }
 
             if (entity.NewValue != null)
             {
-                lblNewValue.Text = entity.NewValue.Replace("\r\n", "<br />");
+                lblNewValue.Text = Server.HtmlEncode(entity.NewValue).Replace("\r\n", "<br />");
             }
 
         }

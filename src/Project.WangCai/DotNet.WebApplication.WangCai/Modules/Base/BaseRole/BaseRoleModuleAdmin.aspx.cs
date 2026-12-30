@@ -106,9 +106,9 @@ public partial class BaseRoleModuleAdmin : BasePage
             var entity = new BaseRoleManager(UserInfo, tableName).GetEntity(Id);
             if (entity != null)
             {
-                lblCode.Text = entity.Code;
-                lblName.Text = entity.Name;
-                lblDescription.Text = entity.Description;
+                lblCode.Text = Server.HtmlEncode(entity.Code);
+                lblName.Text = Server.HtmlEncode(entity.Name);
+                lblDescription.Text = Server.HtmlEncode(entity.Description);
             }
         }
         else

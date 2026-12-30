@@ -83,27 +83,27 @@ public partial class BaseOperationLogShow : BasePage
 
             if (entity.SystemCode != null)
             {
-                lblSystemCode.Text = entity.SystemCode.Replace("\r\n", "<br />");
+                lblSystemCode.Text = Server.HtmlEncode(entity.SystemCode).Replace("\r\n", "<br />");
             }
 
             if (entity.TableName != null)
             {
-                lblTableName.Text = entity.TableName.Replace("\r\n", "<br />");
+                lblTableName.Text = Server.HtmlEncode(entity.TableName).Replace("\r\n", "<br />");
             }
 
             if (entity.TableDescription != null)
             {
-                lblTableDescription.Text = entity.TableDescription.Replace("\r\n", "<br />");
+                lblTableDescription.Text = Server.HtmlEncode(entity.TableDescription).Replace("\r\n", "<br />");
             }
 
             if (entity.Operation != null)
             {
-                lblOperation.Text = entity.Operation.Replace("\r\n", "<br />");
+                lblOperation.Text = Server.HtmlEncode(entity.Operation).Replace("\r\n", "<br />");
             }
 
             if (entity.RecordKey != null)
             {
-                lblRecordKey.Text = entity.RecordKey.Replace("\r\n", "<br />");
+                lblRecordKey.Text = Server.HtmlEncode(entity.RecordKey).Replace("\r\n", "<br />");
             }
 
         }

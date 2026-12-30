@@ -83,22 +83,22 @@ public partial class IssueShow : BasePage
 
             if (entity.Subject != null)
             {
-                lblSubject.Text = entity.Subject.Replace("\r\n", "<br />");
+                lblSubject.Text = Server.HtmlEncode(entity.Subject).Replace("\r\n", "<br />");
             }
 
             //if (entity.CategoryId != null)
             //{
-                lblCategoryId.Text = entity.CategoryId.ToString();
+                lblCategoryId.Text = Server.HtmlEncode(entity.CategoryId.ToString());
             //}
 
             if (entity.Description != null)
             {
-                lblDescription.Text = entity.Description.Replace("\r\n", "<br />");
+                lblDescription.Text = Server.HtmlEncode(entity.Description).Replace("\r\n", "<br />");
             }
 
             if (entity.ReportBy != null)
             {
-                lblReportBy.Text = entity.ReportBy.Replace("\r\n", "<br />");
+                lblReportBy.Text = Server.HtmlEncode(entity.ReportBy).Replace("\r\n", "<br />");
             }
 
             if (entity.ReportTime != null)
@@ -118,17 +118,17 @@ public partial class IssueShow : BasePage
 
             if (entity.Owner != null)
             {
-                lblOwner.Text = entity.Owner.Replace("\r\n", "<br />");
+                lblOwner.Text = Server.HtmlEncode(entity.Owner).Replace("\r\n", "<br />");
             }
 
             if (entity.Solution != null)
             {
-                lblSolution.Text = entity.Solution.Replace("\r\n", "<br />");
+                lblSolution.Text = Server.HtmlEncode(entity.Solution).Replace("\r\n", "<br />");
             }
 
             if (!(entity.Attachment).IsNullOrEmpty())
             {
-                lnkAttachment.Text = entity.Attachment.Replace("\r\n", "<br />");
+                lnkAttachment.Text = Server.HtmlEncode(entity.Attachment).Replace("\r\n", "<br />");
                 lnkAttachment.NavigateUrl = entity.Attachment.Replace("\r\n", "<br />");
             }
 

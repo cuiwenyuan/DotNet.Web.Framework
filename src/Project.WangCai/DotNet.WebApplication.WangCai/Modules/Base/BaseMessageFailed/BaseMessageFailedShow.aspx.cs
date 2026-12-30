@@ -83,37 +83,37 @@ public partial class BaseMessageFailedShow : BasePage
 
             if (entity.Source != null)
             {
-                lblSource.Text = entity.Source.Replace("\r\n", "<br />");
+                lblSource.Text = Server.HtmlEncode(entity.Source).Replace("\r\n", "<br />");
             }
 
             if (entity.MessageType != null)
             {
-                lblMessageType.Text = entity.MessageType.Replace("\r\n", "<br />");
+                lblMessageType.Text = Server.HtmlEncode(entity.MessageType).Replace("\r\n", "<br />");
             }
 
             if (entity.Recipient != null)
             {
-                lblRecipient.Text = entity.Recipient.Replace("\r\n", "<br />");
+                lblRecipient.Text = Server.HtmlEncode(entity.Recipient).Replace("\r\n", "<br />");
             }
 
             if (entity.Subject != null)
             {
-                lblSubject.Text = entity.Subject.Replace("\r\n", "<br />");
+                lblSubject.Text = Server.HtmlEncode(entity.Subject).Replace("\r\n", "<br />");
             }
 
             if (entity.Body != null)
             {
-                lblBody.Text = entity.Body.Replace("\r\n", "<br />");
+                lblBody.Text = Server.HtmlEncode(entity.Body).Replace("\r\n", "<br />");
             }
 
             //if (entity.FailCount != null)
             //{
-                lblFailCount.Text = entity.FailCount.ToString();
+                lblFailCount.Text = Server.HtmlEncode(entity.FailCount.ToString());
             //}
 
             if (entity.Error != null)
             {
-                lblError.Text = entity.Error.Replace("\r\n", "<br />");
+                lblError.Text = Server.HtmlEncode(entity.Error).Replace("\r\n", "<br />");
             }
 
         }

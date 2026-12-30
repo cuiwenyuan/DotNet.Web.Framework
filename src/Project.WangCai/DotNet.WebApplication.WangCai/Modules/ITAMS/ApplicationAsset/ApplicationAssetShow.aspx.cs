@@ -83,72 +83,72 @@ public partial class ApplicationAssetShow : BasePage
 
             if (entity.ApplicationCode != null)
             {
-                lblApplicationCode.Text = entity.ApplicationCode.Replace("\r\n", "<br />");
+                lblApplicationCode.Text = Server.HtmlEncode(entity.ApplicationCode).Replace("\r\n", "<br />");
             }
 
             if (entity.ApplicationName != null)
             {
-                lblApplicationName.Text = entity.ApplicationName.Replace("\r\n", "<br />");
+                lblApplicationName.Text = Server.HtmlEncode(entity.ApplicationName).Replace("\r\n", "<br />");
             }
 
             if (entity.ApplicationGroup != null)
             {
-                lblApplicationGroup.Text = entity.ApplicationGroup.Replace("\r\n", "<br />");
+                lblApplicationGroup.Text = Server.HtmlEncode(entity.ApplicationGroup).Replace("\r\n", "<br />");
             }
 
             if (entity.ApplicationType != null)
             {
-                lblApplicationType.Text = entity.ApplicationType.Replace("\r\n", "<br />");
+                lblApplicationType.Text = Server.HtmlEncode(entity.ApplicationType).Replace("\r\n", "<br />");
             }
 
             if (entity.ApplicationUrl != null)
             {
-                lblApplicationUrl.Text = entity.ApplicationUrl.Replace("\r\n", "<br />");
+                lblApplicationUrl.Text = Server.HtmlEncode(entity.ApplicationUrl).Replace("\r\n", "<br />");
             }
 
             if (entity.ApplicationServer != null)
             {
-                lblApplicationServer.Text = entity.ApplicationServer.Replace("\r\n", "<br />");
+                lblApplicationServer.Text = Server.HtmlEncode(entity.ApplicationServer).Replace("\r\n", "<br />");
             }
 
             if (entity.DatabaseServer != null)
             {
-                lblDatabaseServer.Text = entity.DatabaseServer.Replace("\r\n", "<br />");
+                lblDatabaseServer.Text = Server.HtmlEncode(entity.DatabaseServer).Replace("\r\n", "<br />");
             }
 
             if (entity.RedisServer != null)
             {
-                lblRedisServer.Text = entity.RedisServer.Replace("\r\n", "<br />");
+                lblRedisServer.Text = Server.HtmlEncode(entity.RedisServer).Replace("\r\n", "<br />");
             }
 
             if (entity.ApiServer != null)
             {
-                lblApiServer.Text = entity.ApiServer.Replace("\r\n", "<br />");
+                lblApiServer.Text = Server.HtmlEncode(entity.ApiServer).Replace("\r\n", "<br />");
             }
 
             if (entity.Location != null)
             {
-                lblLocation.Text = entity.Location.Replace("\r\n", "<br />");
+                lblLocation.Text = Server.HtmlEncode(entity.Location).Replace("\r\n", "<br />");
             }
 
             if (entity.Owner != null)
             {
-                lblOwner.Text = entity.Owner.Replace("\r\n", "<br />");
+                lblOwner.Text = Server.HtmlEncode(entity.Owner).Replace("\r\n", "<br />");
             }
 
             if (entity.Status != null)
             {
-                lblStatus.Text = entity.Status.Replace("\r\n", "<br />");
+                lblStatus.Text = Server.HtmlEncode(entity.Status).Replace("\r\n", "<br />");
             }
 
             if (entity.SourceCode != null)
             {
-                lblSourceCode.Text = entity.SourceCode.Replace("\r\n", "<br />");
+                lblSourceCode.Text = Server.HtmlEncode(entity.SourceCode).Replace("\r\n", "<br />");
             }
 
             if (entity.Dependency != null)
             {
-                lblDependency.Text = entity.Dependency.Replace("\r\n", "<br />");
+                lblDependency.Text = Server.HtmlEncode(entity.Dependency).Replace("\r\n", "<br />");
             }
 
             if (entity.ActivationDate != null)
@@ -163,17 +163,17 @@ public partial class ApplicationAssetShow : BasePage
 
             if (entity.AdministratorAccount != null)
             {
-                lblAdministratorAccount.Text = entity.AdministratorAccount.Replace("\r\n", "<br />");
+                lblAdministratorAccount.Text = Server.HtmlEncode(entity.AdministratorAccount).Replace("\r\n", "<br />");
             }
 
             if (entity.TestAccount != null)
             {
-                lblTestAccount.Text = entity.TestAccount.Replace("\r\n", "<br />");
+                lblTestAccount.Text = Server.HtmlEncode(entity.TestAccount).Replace("\r\n", "<br />");
             }
 
             if (entity.Description != null)
             {
-                lblDescription.Text = entity.Description.Replace("\r\n", "<br />");
+                lblDescription.Text = Server.HtmlEncode(entity.Description).Replace("\r\n", "<br />");
             }
 
         }

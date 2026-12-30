@@ -155,147 +155,147 @@
                         </ItemTemplate>
                     </asp:TemplateField>--%>
 
-                    <asp:BoundField DataField="AssetCode" HeaderText="资产编码" HtmlEncode="False" SortExpression="AssetCode">
+                    <asp:BoundField DataField="AssetCode" HeaderText="资产编码" HtmlEncode="True" SortExpression="AssetCode">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="AssetName" HeaderText="资产名称" HtmlEncode="False" SortExpression="AssetName">
+                    <asp:BoundField DataField="AssetName" HeaderText="资产名称" HtmlEncode="True" SortExpression="AssetName">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="CurrentCompany" HeaderText="使用公司" HtmlEncode="False" SortExpression="CurrentCompany">
+                    <asp:BoundField DataField="CurrentCompany" HeaderText="使用公司" HtmlEncode="True" SortExpression="CurrentCompany">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="CurrentDepartment" HeaderText="使用部门" HtmlEncode="False" SortExpression="CurrentDepartment">
+                    <asp:BoundField DataField="CurrentDepartment" HeaderText="使用部门" HtmlEncode="True" SortExpression="CurrentDepartment">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="CurrentLocation" HeaderText="存放地点" HtmlEncode="False" SortExpression="CurrentLocation">
+                    <asp:BoundField DataField="CurrentLocation" HeaderText="存放地点" HtmlEncode="True" SortExpression="CurrentLocation">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="CurrentOwner" HeaderText="负责人" HtmlEncode="False" SortExpression="CurrentOwner">
+                    <asp:BoundField DataField="CurrentOwner" HeaderText="负责人" HtmlEncode="True" SortExpression="CurrentOwner">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="CurrentUserName" HeaderText="当前使用人账号" HtmlEncode="False" SortExpression="CurrentUserName">
+                    <asp:BoundField DataField="CurrentUserName" HeaderText="当前使用人账号" HtmlEncode="True" SortExpression="CurrentUserName">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="CurrentUser" HeaderText="当前使用人" HtmlEncode="False" SortExpression="CurrentUser">
+                    <asp:BoundField DataField="CurrentUser" HeaderText="当前使用人" HtmlEncode="True" SortExpression="CurrentUser">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <%--<asp:BoundField DataField="TypeId" HeaderText="类别编号" HtmlEncode="False" SortExpression="TypeId">
+                    <%--<asp:BoundField DataField="TypeId" HeaderText="类别编号" HtmlEncode="True" SortExpression="TypeId">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>--%>
 
-                    <asp:BoundField DataField="TypeName" HeaderText="类别" HtmlEncode="False" SortExpression="TypeName">
+                    <asp:BoundField DataField="TypeName" HeaderText="类别" HtmlEncode="True" SortExpression="TypeName">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="Brand" HeaderText="品牌" HtmlEncode="False" SortExpression="Brand">
+                    <asp:BoundField DataField="Brand" HeaderText="品牌" HtmlEncode="True" SortExpression="Brand">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="Model" HeaderText="型号" HtmlEncode="False" SortExpression="Model">
+                    <asp:BoundField DataField="Model" HeaderText="型号" HtmlEncode="True" SortExpression="Model">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="InternalCode" HeaderText="内部编码" HtmlEncode="False" SortExpression="InternalCode">
+                    <asp:BoundField DataField="InternalCode" HeaderText="内部编码" HtmlEncode="True" SortExpression="InternalCode">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="FixAssetCode" HeaderText="固定资产编码" HtmlEncode="False" SortExpression="FixAssetCode">
+                    <asp:BoundField DataField="FixAssetCode" HeaderText="固定资产编码" HtmlEncode="True" SortExpression="FixAssetCode">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="PurchaseDate" HeaderText="采购日期" HtmlEncode="False" DataFormatString="{0:yyyy-MM-dd}" SortExpression="PurchaseDate">
+                    <asp:BoundField DataField="PurchaseDate" HeaderText="采购日期" HtmlEncode="True" DataFormatString="{0:yyyy-MM-dd}" SortExpression="PurchaseDate">
                         <HeaderStyle Width="120px" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="PurchasePrice" HeaderText="采购价格" HtmlEncode="False" SortExpression="PurchasePrice">
+                    <asp:BoundField DataField="PurchasePrice" HeaderText="采购价格" HtmlEncode="True" SortExpression="PurchasePrice">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="FirstUser" HeaderText="初次使用者" HtmlEncode="False" SortExpression="FirstUser">
+                    <asp:BoundField DataField="FirstUser" HeaderText="初次使用者" HtmlEncode="True" SortExpression="FirstUser">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="ServiceTag" HeaderText="服务编号" HtmlEncode="False" SortExpression="ServiceTag">
+                    <asp:BoundField DataField="ServiceTag" HeaderText="服务编号" HtmlEncode="True" SortExpression="ServiceTag">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="ExpressServiceTag" HeaderText="快速服务代码" HtmlEncode="False" SortExpression="ExpressServiceTag">
+                    <asp:BoundField DataField="ExpressServiceTag" HeaderText="快速服务代码" HtmlEncode="True" SortExpression="ExpressServiceTag">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="OS" HeaderText="操作系统" HtmlEncode="False" SortExpression="OS">
+                    <asp:BoundField DataField="OS" HeaderText="操作系统" HtmlEncode="True" SortExpression="OS">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="CPU" HeaderText="CPU" HtmlEncode="False" SortExpression="CPU">
+                    <asp:BoundField DataField="CPU" HeaderText="CPU" HtmlEncode="True" SortExpression="CPU">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="HardDisk" HeaderText="硬盘" HtmlEncode="False" SortExpression="HardDisk">
+                    <asp:BoundField DataField="HardDisk" HeaderText="硬盘" HtmlEncode="True" SortExpression="HardDisk">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="Memory" HeaderText="内存" HtmlEncode="False" SortExpression="Memory">
+                    <asp:BoundField DataField="Memory" HeaderText="内存" HtmlEncode="True" SortExpression="Memory">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="Monitor" HeaderText="显示器" HtmlEncode="False" SortExpression="Monitor">
+                    <asp:BoundField DataField="Monitor" HeaderText="显示器" HtmlEncode="True" SortExpression="Monitor">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="Configuration" HeaderText="配置" HtmlEncode="False" SortExpression="Configuration">
+                    <asp:BoundField DataField="Configuration" HeaderText="配置" HtmlEncode="True" SortExpression="Configuration">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="CurrentStatus" HeaderText="当前状态" HtmlEncode="False" SortExpression="CurrentStatus">
+                    <asp:BoundField DataField="CurrentStatus" HeaderText="当前状态" HtmlEncode="True" SortExpression="CurrentStatus">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="SupplierCode" HeaderText="供应商编码" HtmlEncode="False" SortExpression="SupplierCode">
+                    <asp:BoundField DataField="SupplierCode" HeaderText="供应商编码" HtmlEncode="True" SortExpression="SupplierCode">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="SupplierName" HeaderText="供应商名称" HtmlEncode="False" SortExpression="SupplierName">
+                    <asp:BoundField DataField="SupplierName" HeaderText="供应商名称" HtmlEncode="True" SortExpression="SupplierName">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="Remark" HeaderText="备注" HtmlEncode="False" SortExpression="Remark">
+                    <asp:BoundField DataField="Remark" HeaderText="备注" HtmlEncode="True" SortExpression="Remark">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
@@ -308,27 +308,27 @@
                         <ItemStyle Wrap="False" />
                     </asp:TemplateField>
 
-                    <asp:BoundField DataField="ScrapedDate" HeaderText="报废日期" HtmlEncode="False" DataFormatString="{0:yyyy-MM-dd}" SortExpression="ScrapedDate">
+                    <asp:BoundField DataField="ScrapedDate" HeaderText="报废日期" HtmlEncode="True" DataFormatString="{0:yyyy-MM-dd}" SortExpression="ScrapedDate">
                         <HeaderStyle Width="120px" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="CreateBy" HeaderText="创建人" HtmlEncode="False" SortExpression="CreateBy">
+                    <asp:BoundField DataField="CreateBy" HeaderText="创建人" HtmlEncode="True" SortExpression="CreateBy">
                         <HeaderStyle Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="CreateTime" HeaderText="创建时间" HtmlEncode="False" SortExpression="CreateTime" DataFormatString="{0:yyyy-MM-dd HH:mm:ss}">
+                    <asp:BoundField DataField="CreateTime" HeaderText="创建时间" HtmlEncode="True" SortExpression="CreateTime" DataFormatString="{0:yyyy-MM-dd HH:mm:ss}">
                         <HeaderStyle Width="120px" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="UpdateBy" HeaderText="修改人" HtmlEncode="False" SortExpression="UpdateBy">
+                    <asp:BoundField DataField="UpdateBy" HeaderText="修改人" HtmlEncode="True" SortExpression="UpdateBy">
                         <HeaderStyle Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="UpdateTime" HeaderText="修改时间" HtmlEncode="False" SortExpression="UpdateTime" DataFormatString="{0:yyyy-MM-dd HH:mm:ss}">
+                    <asp:BoundField DataField="UpdateTime" HeaderText="修改时间" HtmlEncode="True" SortExpression="UpdateTime" DataFormatString="{0:yyyy-MM-dd HH:mm:ss}">
                         <HeaderStyle Width="120px" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>

@@ -83,42 +83,42 @@ public partial class DatabaseAssetShow : BasePage
 
             if (entity.DatabaseCode != null)
             {
-                lblDatabaseCode.Text = entity.DatabaseCode.Replace("\r\n", "<br />");
+                lblDatabaseCode.Text = Server.HtmlEncode(entity.DatabaseCode).Replace("\r\n", "<br />");
             }
 
             if (entity.DatabaseName != null)
             {
-                lblDatabaseName.Text = entity.DatabaseName.Replace("\r\n", "<br />");
+                lblDatabaseName.Text = Server.HtmlEncode(entity.DatabaseName).Replace("\r\n", "<br />");
             }
 
             if (entity.DatabaseServer != null)
             {
-                lblDatabaseServer.Text = entity.DatabaseServer.Replace("\r\n", "<br />");
+                lblDatabaseServer.Text = Server.HtmlEncode(entity.DatabaseServer).Replace("\r\n", "<br />");
             }
 
             if (entity.DatabaseGroup != null)
             {
-                lblDatabaseGroup.Text = entity.DatabaseGroup.Replace("\r\n", "<br />");
+                lblDatabaseGroup.Text = Server.HtmlEncode(entity.DatabaseGroup).Replace("\r\n", "<br />");
             }
 
             if (entity.DatabaseType != null)
             {
-                lblDatabaseType.Text = entity.DatabaseType.Replace("\r\n", "<br />");
+                lblDatabaseType.Text = Server.HtmlEncode(entity.DatabaseType).Replace("\r\n", "<br />");
             }
 
             if (entity.DatabaseVersion != null)
             {
-                lblDatabaseVersion.Text = entity.DatabaseVersion.Replace("\r\n", "<br />");
+                lblDatabaseVersion.Text = Server.HtmlEncode(entity.DatabaseVersion).Replace("\r\n", "<br />");
             }
 
             if (entity.DatabaseSize != null)
             {
-                lblDatabaseSize.Text = entity.DatabaseSize.Replace("\r\n", "<br />");
+                lblDatabaseSize.Text = Server.HtmlEncode(entity.DatabaseSize).Replace("\r\n", "<br />");
             }
 
             if (entity.BackupStrategy != null)
             {
-                lblBackupStrategy.Text = entity.BackupStrategy.Replace("\r\n", "<br />");
+                lblBackupStrategy.Text = Server.HtmlEncode(entity.BackupStrategy).Replace("\r\n", "<br />");
             }
 
             //if (entity.IsProduction != null)
@@ -128,12 +128,12 @@ public partial class DatabaseAssetShow : BasePage
 
             if (entity.Owner != null)
             {
-                lblOwner.Text = entity.Owner.Replace("\r\n", "<br />");
+                lblOwner.Text = Server.HtmlEncode(entity.Owner).Replace("\r\n", "<br />");
             }
 
             if (entity.Status != null)
             {
-                lblStatus.Text = entity.Status.Replace("\r\n", "<br />");
+                lblStatus.Text = Server.HtmlEncode(entity.Status).Replace("\r\n", "<br />");
             }
 
             if (entity.ActivationDate != null)
@@ -148,12 +148,12 @@ public partial class DatabaseAssetShow : BasePage
 
             if (entity.AdministratorAccount != null)
             {
-                lblAdministratorAccount.Text = entity.AdministratorAccount.Replace("\r\n", "<br />");
+                lblAdministratorAccount.Text = Server.HtmlEncode(entity.AdministratorAccount).Replace("\r\n", "<br />");
             }
 
             if (entity.Description != null)
             {
-                lblDescription.Text = entity.Description.Replace("\r\n", "<br />");
+                lblDescription.Text = Server.HtmlEncode(entity.Description).Replace("\r\n", "<br />");
             }
 
         }

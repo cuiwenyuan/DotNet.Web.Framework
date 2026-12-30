@@ -83,17 +83,17 @@ public partial class BaseUserLogonShow : BasePage
 
             //if (entity.UserId != null)
             //{
-                lblUserId.Text = entity.UserId.ToString();
+                lblUserId.Text = Server.HtmlEncode(entity.UserId.ToString());
             //}
 
             if (entity.UserPassword != null)
             {
-                lblUserPassword.Text = entity.UserPassword.Replace("\r\n", "<br />");
+                lblUserPassword.Text = Server.HtmlEncode(entity.UserPassword).Replace("\r\n", "<br />");
             }
 
             if (entity.OpenId != null)
             {
-                lblOpenId.Text = entity.OpenId.Replace("\r\n", "<br />");
+                lblOpenId.Text = Server.HtmlEncode(entity.OpenId).Replace("\r\n", "<br />");
             }
 
             if (entity.AllowStartTime != null)
@@ -138,62 +138,62 @@ public partial class BaseUserLogonShow : BasePage
 
             //if (entity.LogonCount != null)
             //{
-                lblLogonCount.Text = entity.LogonCount.ToString();
+                lblLogonCount.Text = Server.HtmlEncode(entity.LogonCount.ToString());
             //}
 
             //if (entity.ConcurrentUser != null)
             //{
-                lblConcurrentUser.Text = entity.ConcurrentUser.ToString();
+                lblConcurrentUser.Text = Server.HtmlEncode(entity.ConcurrentUser.ToString());
             //}
 
             //if (entity.ShowCount != null)
             //{
-                lblShowCount.Text = entity.ShowCount.ToString();
+                lblShowCount.Text = Server.HtmlEncode(entity.ShowCount.ToString());
             //}
 
             //if (entity.PasswordErrorCount != null)
             //{
-                lblPasswordErrorCount.Text = entity.PasswordErrorCount.ToString();
+                lblPasswordErrorCount.Text = Server.HtmlEncode(entity.PasswordErrorCount.ToString());
             //}
 
             //if (entity.UserOnline != null)
             //{
-                lblUserOnline.Text = entity.UserOnline.ToString();
+                lblUserOnline.Text = Server.HtmlEncode(entity.UserOnline.ToString());
             //}
 
             //if (entity.CheckIpAddress != null)
             //{
-                lblCheckIpAddress.Text = entity.CheckIpAddress.ToString();
+                lblCheckIpAddress.Text = Server.HtmlEncode(entity.CheckIpAddress.ToString());
             //}
 
             if (entity.VerificationCode != null)
             {
-                lblVerificationCode.Text = entity.VerificationCode.Replace("\r\n", "<br />");
+                lblVerificationCode.Text = Server.HtmlEncode(entity.VerificationCode).Replace("\r\n", "<br />");
             }
 
             if (entity.IpAddress != null)
             {
-                lblIpAddress.Text = entity.IpAddress.Replace("\r\n", "<br />");
+                lblIpAddress.Text = Server.HtmlEncode(entity.IpAddress).Replace("\r\n", "<br />");
             }
 
             if (entity.MacAddress != null)
             {
-                lblMacAddress.Text = entity.MacAddress.Replace("\r\n", "<br />");
+                lblMacAddress.Text = Server.HtmlEncode(entity.MacAddress).Replace("\r\n", "<br />");
             }
 
             if (entity.Question != null)
             {
-                lblQuestion.Text = entity.Question.Replace("\r\n", "<br />");
+                lblQuestion.Text = Server.HtmlEncode(entity.Question).Replace("\r\n", "<br />");
             }
 
             if (entity.AnswerQuestion != null)
             {
-                lblAnswerQuestion.Text = entity.AnswerQuestion.Replace("\r\n", "<br />");
+                lblAnswerQuestion.Text = Server.HtmlEncode(entity.AnswerQuestion).Replace("\r\n", "<br />");
             }
 
             if (entity.Salt != null)
             {
-                lblSalt.Text = entity.Salt.Replace("\r\n", "<br />");
+                lblSalt.Text = Server.HtmlEncode(entity.Salt).Replace("\r\n", "<br />");
             }
 
             if (entity.OpenIdTimeoutTime != null)
@@ -203,27 +203,27 @@ public partial class BaseUserLogonShow : BasePage
 
             if (entity.SystemCode != null)
             {
-                lblSystemCode.Text = entity.SystemCode.Replace("\r\n", "<br />");
+                lblSystemCode.Text = Server.HtmlEncode(entity.SystemCode).Replace("\r\n", "<br />");
             }
 
             if (entity.IpAddressName != null)
             {
-                lblIpAddressName.Text = entity.IpAddressName.Replace("\r\n", "<br />");
+                lblIpAddressName.Text = Server.HtmlEncode(entity.IpAddressName).Replace("\r\n", "<br />");
             }
 
             //if (entity.PasswordStrength != null)
             //{
-                lblPasswordStrength.Text = entity.PasswordStrength.ToString();
+                lblPasswordStrength.Text = Server.HtmlEncode(entity.PasswordStrength.ToString());
             //}
 
             if (entity.ComputerName != null)
             {
-                lblComputerName.Text = entity.ComputerName.Replace("\r\n", "<br />");
+                lblComputerName.Text = Server.HtmlEncode(entity.ComputerName).Replace("\r\n", "<br />");
             }
 
             //if (entity.NeedModifyPassword != null)
             //{
-                lblNeedModifyPassword.Text = entity.NeedModifyPassword.ToString();
+                lblNeedModifyPassword.Text = Server.HtmlEncode(entity.NeedModifyPassword.ToString());
             //}
 
         }

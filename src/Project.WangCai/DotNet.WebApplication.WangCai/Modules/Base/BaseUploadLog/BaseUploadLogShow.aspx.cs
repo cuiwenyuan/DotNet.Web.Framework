@@ -83,33 +83,33 @@ public partial class BaseUploadLogShow : BasePage
 
             if (entity.SystemCode != null)
             {
-                lblSystemCode.Text = entity.SystemCode.Replace("\r\n", "<br />");
+                lblSystemCode.Text = Server.HtmlEncode(entity.SystemCode).Replace("\r\n", "<br />");
             }
 
             if (entity.FileName != null)
             {
-                lblFileName.Text = entity.FileName.Replace("\r\n", "<br />");
+                lblFileName.Text = Server.HtmlEncode(entity.FileName).Replace("\r\n", "<br />");
             }
 
             if (entity.FileExtension != null)
             {
-                lblFileExtension.Text = entity.FileExtension.Replace("\r\n", "<br />");
+                lblFileExtension.Text = Server.HtmlEncode(entity.FileExtension).Replace("\r\n", "<br />");
             }
 
             if (!entity.FilePath.IsNullOrEmpty())
             {
-                lnkFilePath.Text = entity.FilePath.Replace("\r\n", "<br />");
+                lnkFilePath.Text = Server.HtmlEncode(entity.FilePath).Replace("\r\n", "<br />");
                 lnkFilePath.NavigateUrl = entity.FilePath.Replace("\r\n", "<br />");
             }
 
             //if (entity.FileSize != null)
             //{
-                lblFileSize.Text = entity.FileSize.ToString();
+                lblFileSize.Text = Server.HtmlEncode(entity.FileSize.ToString());
             //}
 
             if (entity.Remark != null)
             {
-                lblRemark.Text = entity.Remark.Replace("\r\n", "<br />");
+                lblRemark.Text = Server.HtmlEncode(entity.Remark).Replace("\r\n", "<br />");
             }
 
         }

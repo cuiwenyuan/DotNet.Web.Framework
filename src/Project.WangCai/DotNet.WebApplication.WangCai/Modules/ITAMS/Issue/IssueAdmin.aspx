@@ -121,72 +121,72 @@
                         </ItemTemplate>
                     </asp:TemplateField>--%>
 
-                    <asp:BoundField DataField="Subject" HeaderText="主题" HtmlEncode="False" SortExpression="Subject">
+                    <asp:BoundField DataField="Subject" HeaderText="主题" HtmlEncode="True" SortExpression="Subject">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="CategoryId" HeaderText="类型编号" HtmlEncode="False" SortExpression="CategoryId">
+                    <asp:BoundField DataField="CategoryId" HeaderText="类型编号" HtmlEncode="True" SortExpression="CategoryId">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="Description" HeaderText="描述" HtmlEncode="False" SortExpression="Description">
+                    <asp:BoundField DataField="Description" HeaderText="描述" HtmlEncode="True" SortExpression="Description">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="ReportBy" HeaderText="报告人" HtmlEncode="False" SortExpression="ReportBy">
+                    <asp:BoundField DataField="ReportBy" HeaderText="报告人" HtmlEncode="True" SortExpression="ReportBy">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="ReportTime" HeaderText="报告日期" HtmlEncode="False" DataFormatString="{0:yyyy-MM-dd}" SortExpression="ReportTime">
+                    <asp:BoundField DataField="ReportTime" HeaderText="报告日期" HtmlEncode="True" DataFormatString="{0:yyyy-MM-dd}" SortExpression="ReportTime">
                         <HeaderStyle Width="120px" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="StartTime" HeaderText="故障开始时间" HtmlEncode="False" SortExpression="StartTime">
+                    <asp:BoundField DataField="StartTime" HeaderText="故障开始时间" HtmlEncode="True" SortExpression="StartTime">
                         <HeaderStyle Width="120px" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="EndTime" HeaderText="故障排除时间" HtmlEncode="False" SortExpression="EndTime">
+                    <asp:BoundField DataField="EndTime" HeaderText="故障排除时间" HtmlEncode="True" SortExpression="EndTime">
                         <HeaderStyle Width="120px" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="Owner" HeaderText="负责人" HtmlEncode="False" SortExpression="Owner">
+                    <asp:BoundField DataField="Owner" HeaderText="负责人" HtmlEncode="True" SortExpression="Owner">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="Solution" HeaderText="解决方案" HtmlEncode="False" SortExpression="Solution">
+                    <asp:BoundField DataField="Solution" HeaderText="解决方案" HtmlEncode="True" SortExpression="Solution">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="Attachment" HeaderText="附件" HtmlEncode="False" SortExpression="Attachment">
+                    <asp:BoundField DataField="Attachment" HeaderText="附件" HtmlEncode="True" SortExpression="Attachment">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="CreateBy" HeaderText="创建人" HtmlEncode="False" SortExpression="CreateBy">
+                    <asp:BoundField DataField="CreateBy" HeaderText="创建人" HtmlEncode="True" SortExpression="CreateBy">
                         <HeaderStyle Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="CreateTime" HeaderText="创建时间" HtmlEncode="False" SortExpression="CreateTime" DataFormatString="{0:yyyy-MM-dd HH:mm:ss}">
+                    <asp:BoundField DataField="CreateTime" HeaderText="创建时间" HtmlEncode="True" SortExpression="CreateTime" DataFormatString="{0:yyyy-MM-dd HH:mm:ss}">
                         <HeaderStyle Width="120px" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="UpdateBy" HeaderText="修改人" HtmlEncode="False" SortExpression="UpdateBy">
+                    <asp:BoundField DataField="UpdateBy" HeaderText="修改人" HtmlEncode="True" SortExpression="UpdateBy">
                         <HeaderStyle Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="UpdateTime" HeaderText="修改时间" HtmlEncode="False" SortExpression="UpdateTime" DataFormatString="{0:yyyy-MM-dd HH:mm:ss}">
+                    <asp:BoundField DataField="UpdateTime" HeaderText="修改时间" HtmlEncode="True" SortExpression="UpdateTime" DataFormatString="{0:yyyy-MM-dd HH:mm:ss}">
                         <HeaderStyle Width="120px" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>

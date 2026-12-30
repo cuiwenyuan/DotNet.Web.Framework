@@ -83,17 +83,17 @@ public partial class MetadataProjectShow : BasePage
 
             if (entity.ProjectName != null)
             {
-                lblProjectName.Text = entity.ProjectName.Replace("\r\n", "<br />");
+                lblProjectName.Text = Server.HtmlEncode(entity.ProjectName).Replace("\r\n", "<br />");
             }
 
             if (entity.ProjectDescription != null)
             {
-                lblProjectDescription.Text = entity.ProjectDescription.Replace("\r\n", "<br />");
+                lblProjectDescription.Text = Server.HtmlEncode(entity.ProjectDescription).Replace("\r\n", "<br />");
             }
 
             if (entity.Remark != null)
             {
-                lblRemark.Text = entity.Remark.Replace("\r\n", "<br />");
+                lblRemark.Text = Server.HtmlEncode(entity.Remark).Replace("\r\n", "<br />");
             }
 
         }

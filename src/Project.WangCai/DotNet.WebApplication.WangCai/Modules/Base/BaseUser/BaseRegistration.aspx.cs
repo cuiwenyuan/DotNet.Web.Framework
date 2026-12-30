@@ -385,7 +385,8 @@ public partial class BaseRegistration : BasePage
         }
         catch (Exception ex)
         {
-            Msg.LayerAlert(ex.ToString(), true);
+            LogException(ex);
+            Msg.LayerAlert("操作失败，请稍后重试或联系管理员！", true);
         }
     }
 

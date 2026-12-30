@@ -231,9 +231,9 @@ public partial class BaseRoleEdit : BasePage
             {
                 WebUtil.SetDropDownListValue(ddlSystemCode, SystemCode);
                 // hdUserId.Value = entity.UserId;
-                // lblUserName.Text = entity.UserName;
+                // lblUserName.Text = Server.HtmlEncode(entity.UserName);
                 // hdOrganizationId.Value = entity.DepartmentId;
-                // lblOrganizationName.Text = entity.DepartmentName;
+                // lblOrganizationName.Text = Server.HtmlEncode(entity.DepartmentName);
                 if (entity.OrganizationId > 0)
                 {
                     WebUtil.SetDropDownListValue(ddlOrganizationId, entity.OrganizationId.ToString());

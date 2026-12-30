@@ -83,7 +83,7 @@ public partial class HardwareAssetChangeLogShow : BasePage
 
             //if (entity.AssetId != null)
             //{
-                lblAssetId.Text = entity.AssetId.ToString();
+                lblAssetId.Text = Server.HtmlEncode(entity.AssetId.ToString());
             //}
             //var entityHardwareAssetChangeLogAsset = new HardwareAssetChangeLogAssetManager(UserInfo).GetEntity(entity.AssetId);
             //if (entityHardwareAssetChangeLogAsset?.Name != null)
@@ -93,17 +93,17 @@ public partial class HardwareAssetChangeLogShow : BasePage
 
             if (entity.AssetCode != null)
             {
-                lblAssetCode.Text = entity.AssetCode.Replace("\r\n", "<br />");
+                lblAssetCode.Text = Server.HtmlEncode(entity.AssetCode).Replace("\r\n", "<br />");
             }
 
             if (entity.AssetName != null)
             {
-                lblAssetName.Text = entity.AssetName.Replace("\r\n", "<br />");
+                lblAssetName.Text = Server.HtmlEncode(entity.AssetName).Replace("\r\n", "<br />");
             }
 
             if (entity.Description != null)
             {
-                lblDescription.Text = entity.Description.Replace("\r\n", "<br />");
+                lblDescription.Text = Server.HtmlEncode(entity.Description).Replace("\r\n", "<br />");
             }
 
         }

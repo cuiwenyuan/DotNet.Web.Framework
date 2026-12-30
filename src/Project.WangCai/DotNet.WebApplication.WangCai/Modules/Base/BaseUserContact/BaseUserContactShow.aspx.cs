@@ -83,37 +83,37 @@ public partial class BaseUserContactShow : BasePage
 
             //if (entity.UserId != null)
             //{
-                lblUserId.Text = entity.UserId.ToString();
+                lblUserId.Text = Server.HtmlEncode(entity.UserId.ToString());
             //}
 
             //if (entity.ShowEmail != null)
             //{
-                lblShowEmail.Text = entity.ShowEmail.ToString();
+                lblShowEmail.Text = Server.HtmlEncode(entity.ShowEmail.ToString());
             //}
 
             if (entity.Email != null)
             {
-                lblEmail.Text = entity.Email.Replace("\r\n", "<br />");
+                lblEmail.Text = Server.HtmlEncode(entity.Email).Replace("\r\n", "<br />");
             }
 
             //if (entity.EmailValidated != null)
             //{
-                lblEmailValidated.Text = entity.EmailValidated.ToString();
+                lblEmailValidated.Text = Server.HtmlEncode(entity.EmailValidated.ToString());
             //}
 
             //if (entity.ShowMobile != null)
             //{
-                lblShowMobile.Text = entity.ShowMobile.ToString();
+                lblShowMobile.Text = Server.HtmlEncode(entity.ShowMobile.ToString());
             //}
 
             if (entity.Mobile != null)
             {
-                lblMobile.Text = entity.Mobile.Replace("\r\n", "<br />");
+                lblMobile.Text = Server.HtmlEncode(entity.Mobile).Replace("\r\n", "<br />");
             }
 
             //if (entity.MobileValidated != null)
             //{
-                lblMobileValidated.Text = entity.MobileValidated.ToString();
+                lblMobileValidated.Text = Server.HtmlEncode(entity.MobileValidated.ToString());
             //}
 
             if (entity.MobileValidatedTime != null)
@@ -123,72 +123,72 @@ public partial class BaseUserContactShow : BasePage
 
             if (entity.ShortNumber != null)
             {
-                lblShortNumber.Text = entity.ShortNumber.Replace("\r\n", "<br />");
+                lblShortNumber.Text = Server.HtmlEncode(entity.ShortNumber).Replace("\r\n", "<br />");
             }
 
             if (entity.Telephone != null)
             {
-                lblTelephone.Text = entity.Telephone.Replace("\r\n", "<br />");
+                lblTelephone.Text = Server.HtmlEncode(entity.Telephone).Replace("\r\n", "<br />");
             }
 
             if (entity.Extension != null)
             {
-                lblExtension.Text = entity.Extension.Replace("\r\n", "<br />");
+                lblExtension.Text = Server.HtmlEncode(entity.Extension).Replace("\r\n", "<br />");
             }
 
             if (entity.Qq != null)
             {
-                lblQq.Text = entity.Qq.Replace("\r\n", "<br />");
+                lblQq.Text = Server.HtmlEncode(entity.Qq).Replace("\r\n", "<br />");
             }
 
             if (entity.Ww != null)
             {
-                lblWw.Text = entity.Ww.Replace("\r\n", "<br />");
+                lblWw.Text = Server.HtmlEncode(entity.Ww).Replace("\r\n", "<br />");
             }
 
             if (entity.Im != null)
             {
-                lblIm.Text = entity.Im.Replace("\r\n", "<br />");
+                lblIm.Text = Server.HtmlEncode(entity.Im).Replace("\r\n", "<br />");
             }
 
             if (entity.WeChat != null)
             {
-                lblWeChat.Text = entity.WeChat.Replace("\r\n", "<br />");
+                lblWeChat.Text = Server.HtmlEncode(entity.WeChat).Replace("\r\n", "<br />");
             }
 
             //if (entity.WeChatValidated != null)
             //{
-                lblWeChatValidated.Text = entity.WeChatValidated.ToString();
+                lblWeChatValidated.Text = Server.HtmlEncode(entity.WeChatValidated.ToString());
             //}
 
             if (entity.WeChatOpenId != null)
             {
-                lblWeChatOpenId.Text = entity.WeChatOpenId.Replace("\r\n", "<br />");
+                lblWeChatOpenId.Text = Server.HtmlEncode(entity.WeChatOpenId).Replace("\r\n", "<br />");
             }
 
             //if (entity.CompanyId != null)
             //{
-                lblCompanyId.Text = entity.CompanyId.ToString();
+                lblCompanyId.Text = Server.HtmlEncode(entity.CompanyId.ToString());
             //}
 
             if (entity.CompanyEmail != null)
             {
-                lblCompanyEmail.Text = entity.CompanyEmail.Replace("\r\n", "<br />");
+                lblCompanyEmail.Text = Server.HtmlEncode(entity.CompanyEmail).Replace("\r\n", "<br />");
             }
 
             if (entity.EmergencyContact != null)
             {
-                lblEmergencyContact.Text = entity.EmergencyContact.Replace("\r\n", "<br />");
+                lblEmergencyContact.Text = Server.HtmlEncode(entity.EmergencyContact).Replace("\r\n", "<br />");
             }
 
             if (entity.EmergencyMobile != null)
             {
-                lblEmergencyMobile.Text = entity.EmergencyMobile.Replace("\r\n", "<br />");
+                lblEmergencyMobile.Text = Server.HtmlEncode(entity.EmergencyMobile).Replace("\r\n", "<br />");
             }
 
             if (entity.EmergencyTelephone != null)
             {
-                lblEmergencyTelephone.Text = entity.EmergencyTelephone.Replace("\r\n", "<br />");
+                lblEmergencyTelephone.Text = Server.HtmlEncode(entity.EmergencyTelephone).Replace("\r\n", "<br />");
             }
 
         }

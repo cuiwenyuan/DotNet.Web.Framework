@@ -83,7 +83,7 @@ public partial class HardwareAssetMaintenanceShow : BasePage
 
             //if (entity.AssetId != null)
             //{
-                lblAssetId.Text = entity.AssetId.ToString();
+                lblAssetId.Text = Server.HtmlEncode(entity.AssetId.ToString());
             //}
             //var entityHardwareAssetMaintenanceAsset = new HardwareAssetMaintenanceAssetManager(UserInfo).GetEntity(entity.AssetId);
             //if (entityHardwareAssetMaintenanceAsset?.Name != null)
@@ -93,12 +93,12 @@ public partial class HardwareAssetMaintenanceShow : BasePage
 
             if (entity.AssetCode != null)
             {
-                lblAssetCode.Text = entity.AssetCode.Replace("\r\n", "<br />");
+                lblAssetCode.Text = Server.HtmlEncode(entity.AssetCode).Replace("\r\n", "<br />");
             }
 
             if (entity.AssetName != null)
             {
-                lblAssetName.Text = entity.AssetName.Replace("\r\n", "<br />");
+                lblAssetName.Text = Server.HtmlEncode(entity.AssetName).Replace("\r\n", "<br />");
             }
 
             if (entity.StartTime != null)
@@ -113,12 +113,12 @@ public partial class HardwareAssetMaintenanceShow : BasePage
 
             //if (entity.Cost != null)
             //{
-                lblCost.Text = entity.Cost.ToString();
+                lblCost.Text = Server.HtmlEncode(entity.Cost.ToString());
             //}
 
             if (entity.Description != null)
             {
-                lblDescription.Text = entity.Description.Replace("\r\n", "<br />");
+                lblDescription.Text = Server.HtmlEncode(entity.Description).Replace("\r\n", "<br />");
             }
 
         }

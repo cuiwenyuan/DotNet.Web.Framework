@@ -159,14 +159,14 @@ public partial class BaseSetPassword : BasePage
             if (entity != null)
             {
                 // hdUserId.Value = entity.UserId;
-                // lblUserName.Text = entity.UserName;
+                // lblUserName.Text = Server.HtmlEncode(entity.UserName);
                 // hdOrganizationId.Value = entity.DepartmentId;
-                // lblOrganizationName.Text = entity.DepartmentName;
+                // lblOrganizationName.Text = Server.HtmlEncode(entity.DepartmentName);
 
-                lblUserName.Text = entity.UserName;
-                lblRealName.Text = entity.RealName;
-                lblCode.Text = entity.Code;
-                lblNickName.Text = entity.NickName;
+                lblUserName.Text = Server.HtmlEncode(entity.UserName);
+                lblRealName.Text = Server.HtmlEncode(entity.RealName);
+                lblCode.Text = Server.HtmlEncode(entity.Code);
+                lblNickName.Text = Server.HtmlEncode(entity.NickName);
 
 
 

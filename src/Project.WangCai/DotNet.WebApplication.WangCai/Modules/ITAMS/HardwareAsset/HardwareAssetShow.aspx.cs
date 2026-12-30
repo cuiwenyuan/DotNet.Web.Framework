@@ -83,72 +83,72 @@ public partial class HardwareAssetShow : BasePage
 
             if (entity.AssetCode != null)
             {
-                lblAssetCode.Text = entity.AssetCode.Replace("\r\n", "<br />");
+                lblAssetCode.Text = Server.HtmlEncode(entity.AssetCode).Replace("\r\n", "<br />");
             }
 
             if (entity.AssetName != null)
             {
-                lblAssetName.Text = entity.AssetName.Replace("\r\n", "<br />");
+                lblAssetName.Text = Server.HtmlEncode(entity.AssetName).Replace("\r\n", "<br />");
             }
 
             if (entity.CurrentCompany != null)
             {
-                lblCurrentCompany.Text = entity.CurrentCompany.Replace("\r\n", "<br />");
+                lblCurrentCompany.Text = Server.HtmlEncode(entity.CurrentCompany).Replace("\r\n", "<br />");
             }
 
             if (entity.CurrentDepartment != null)
             {
-                lblCurrentDepartment.Text = entity.CurrentDepartment.Replace("\r\n", "<br />");
+                lblCurrentDepartment.Text = Server.HtmlEncode(entity.CurrentDepartment).Replace("\r\n", "<br />");
             }
 
             if (entity.CurrentLocation != null)
             {
-                lblCurrentLocation.Text = entity.CurrentLocation.Replace("\r\n", "<br />");
+                lblCurrentLocation.Text = Server.HtmlEncode(entity.CurrentLocation).Replace("\r\n", "<br />");
             }
 
             if (entity.CurrentOwner != null)
             {
-                lblCurrentOwner.Text = entity.CurrentOwner.Replace("\r\n", "<br />");
+                lblCurrentOwner.Text = Server.HtmlEncode(entity.CurrentOwner).Replace("\r\n", "<br />");
             }
 
             if (entity.CurrentUserName != null)
             {
-                lblCurrentUserName.Text = entity.CurrentUserName.Replace("\r\n", "<br />");
+                lblCurrentUserName.Text = Server.HtmlEncode(entity.CurrentUserName).Replace("\r\n", "<br />");
             }
 
             if (entity.CurrentUser != null)
             {
-                lblCurrentUser.Text = entity.CurrentUser.Replace("\r\n", "<br />");
+                lblCurrentUser.Text = Server.HtmlEncode(entity.CurrentUser).Replace("\r\n", "<br />");
             }
 
             //if (entity.TypeId != null)
             //{
-                lblTypeId.Text = entity.TypeId.ToString();
+                lblTypeId.Text = Server.HtmlEncode(entity.TypeId.ToString());
             //}
 
             if (entity.TypeName != null)
             {
-                lblTypeName.Text = entity.TypeName.Replace("\r\n", "<br />");
+                lblTypeName.Text = Server.HtmlEncode(entity.TypeName).Replace("\r\n", "<br />");
             }
 
             if (entity.Brand != null)
             {
-                lblBrand.Text = entity.Brand.Replace("\r\n", "<br />");
+                lblBrand.Text = Server.HtmlEncode(entity.Brand).Replace("\r\n", "<br />");
             }
 
             if (entity.Model != null)
             {
-                lblModel.Text = entity.Model.Replace("\r\n", "<br />");
+                lblModel.Text = Server.HtmlEncode(entity.Model).Replace("\r\n", "<br />");
             }
 
             if (entity.InternalCode != null)
             {
-                lblInternalCode.Text = entity.InternalCode.Replace("\r\n", "<br />");
+                lblInternalCode.Text = Server.HtmlEncode(entity.InternalCode).Replace("\r\n", "<br />");
             }
 
             if (entity.FixAssetCode != null)
             {
-                lblFixAssetCode.Text = entity.FixAssetCode.Replace("\r\n", "<br />");
+                lblFixAssetCode.Text = Server.HtmlEncode(entity.FixAssetCode).Replace("\r\n", "<br />");
             }
 
             if (entity.PurchaseDate != null)
@@ -158,72 +158,72 @@ public partial class HardwareAssetShow : BasePage
 
             //if (entity.PurchasePrice != null)
             //{
-                lblPurchasePrice.Text = entity.PurchasePrice.ToString();
+                lblPurchasePrice.Text = Server.HtmlEncode(entity.PurchasePrice.ToString());
             //}
 
             if (entity.FirstUser != null)
             {
-                lblFirstUser.Text = entity.FirstUser.Replace("\r\n", "<br />");
+                lblFirstUser.Text = Server.HtmlEncode(entity.FirstUser).Replace("\r\n", "<br />");
             }
 
             if (entity.ServiceTag != null)
             {
-                lblServiceTag.Text = entity.ServiceTag.Replace("\r\n", "<br />");
+                lblServiceTag.Text = Server.HtmlEncode(entity.ServiceTag).Replace("\r\n", "<br />");
             }
 
             if (entity.ExpressServiceTag != null)
             {
-                lblExpressServiceTag.Text = entity.ExpressServiceTag.Replace("\r\n", "<br />");
+                lblExpressServiceTag.Text = Server.HtmlEncode(entity.ExpressServiceTag).Replace("\r\n", "<br />");
             }
 
             if (entity.Os != null)
             {
-                lblOs.Text = entity.Os.Replace("\r\n", "<br />");
+                lblOs.Text = Server.HtmlEncode(entity.Os).Replace("\r\n", "<br />");
             }
 
             if (entity.Cpu != null)
             {
-                lblCpu.Text = entity.Cpu.Replace("\r\n", "<br />");
+                lblCpu.Text = Server.HtmlEncode(entity.Cpu).Replace("\r\n", "<br />");
             }
 
             if (entity.HardDisk != null)
             {
-                lblHardDisk.Text = entity.HardDisk.Replace("\r\n", "<br />");
+                lblHardDisk.Text = Server.HtmlEncode(entity.HardDisk).Replace("\r\n", "<br />");
             }
 
             if (entity.Memory != null)
             {
-                lblMemory.Text = entity.Memory.Replace("\r\n", "<br />");
+                lblMemory.Text = Server.HtmlEncode(entity.Memory).Replace("\r\n", "<br />");
             }
 
             if (entity.Monitor != null)
             {
-                lblMonitor.Text = entity.Monitor.Replace("\r\n", "<br />");
+                lblMonitor.Text = Server.HtmlEncode(entity.Monitor).Replace("\r\n", "<br />");
             }
 
             if (entity.Configuration != null)
             {
-                lblConfiguration.Text = entity.Configuration.Replace("\r\n", "<br />");
+                lblConfiguration.Text = Server.HtmlEncode(entity.Configuration).Replace("\r\n", "<br />");
             }
 
             if (entity.CurrentStatus != null)
             {
-                lblCurrentStatus.Text = entity.CurrentStatus.Replace("\r\n", "<br />");
+                lblCurrentStatus.Text = Server.HtmlEncode(entity.CurrentStatus).Replace("\r\n", "<br />");
             }
 
             if (entity.SupplierCode != null)
             {
-                lblSupplierCode.Text = entity.SupplierCode.Replace("\r\n", "<br />");
+                lblSupplierCode.Text = Server.HtmlEncode(entity.SupplierCode).Replace("\r\n", "<br />");
             }
 
             if (entity.SupplierName != null)
             {
-                lblSupplierName.Text = entity.SupplierName.Replace("\r\n", "<br />");
+                lblSupplierName.Text = Server.HtmlEncode(entity.SupplierName).Replace("\r\n", "<br />");
             }
 
             if (entity.Remark != null)
             {
-                lblRemark.Text = entity.Remark.Replace("\r\n", "<br />");
+                lblRemark.Text = Server.HtmlEncode(entity.Remark).Replace("\r\n", "<br />");
             }
 
             //if (entity.IsScraped != null)

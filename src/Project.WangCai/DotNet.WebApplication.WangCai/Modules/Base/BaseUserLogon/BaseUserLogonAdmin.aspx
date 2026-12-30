@@ -129,57 +129,57 @@
                         </ItemTemplate>
                     </asp:TemplateField>
 
-                    <asp:BoundField DataField="UserPassword" HeaderText="用户密码" HtmlEncode="False" SortExpression="UserPassword">
+                    <asp:BoundField DataField="UserPassword" HeaderText="用户密码" HtmlEncode="True" SortExpression="UserPassword">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="OpenId" HeaderText="单点登录标识" HtmlEncode="False" SortExpression="OpenId">
+                    <asp:BoundField DataField="OpenId" HeaderText="单点登录标识" HtmlEncode="True" SortExpression="OpenId">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="AllowStartTime" HeaderText="允许登录时间开始" HtmlEncode="False" SortExpression="AllowStartTime">
+                    <asp:BoundField DataField="AllowStartTime" HeaderText="允许登录时间开始" HtmlEncode="True" SortExpression="AllowStartTime">
                         <HeaderStyle Width="120px" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="AllowEndTime" HeaderText="允许登录时间结束" HtmlEncode="False" SortExpression="AllowEndTime">
+                    <asp:BoundField DataField="AllowEndTime" HeaderText="允许登录时间结束" HtmlEncode="True" SortExpression="AllowEndTime">
                         <HeaderStyle Width="120px" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="LockStartTime" HeaderText="暂停用户开始日期" HtmlEncode="False" SortExpression="LockStartTime">
+                    <asp:BoundField DataField="LockStartTime" HeaderText="暂停用户开始日期" HtmlEncode="True" SortExpression="LockStartTime">
                         <HeaderStyle Width="120px" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="LockEndTime" HeaderText="暂停用户结束日期" HtmlEncode="False" SortExpression="LockEndTime">
+                    <asp:BoundField DataField="LockEndTime" HeaderText="暂停用户结束日期" HtmlEncode="True" SortExpression="LockEndTime">
                         <HeaderStyle Width="120px" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="FirstVisitTime" HeaderText="第一次访问时间" HtmlEncode="False" SortExpression="FirstVisitTime">
+                    <asp:BoundField DataField="FirstVisitTime" HeaderText="第一次访问时间" HtmlEncode="True" SortExpression="FirstVisitTime">
                         <HeaderStyle Width="120px" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="PreviousVisitTime" HeaderText="上一次访问时间" HtmlEncode="False" SortExpression="PreviousVisitTime">
+                    <asp:BoundField DataField="PreviousVisitTime" HeaderText="上一次访问时间" HtmlEncode="True" SortExpression="PreviousVisitTime">
                         <HeaderStyle Width="120px" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="LastVisitTime" HeaderText="最后访问时间" HtmlEncode="False" SortExpression="LastVisitTime">
+                    <asp:BoundField DataField="LastVisitTime" HeaderText="最后访问时间" HtmlEncode="True" SortExpression="LastVisitTime">
                         <HeaderStyle Width="120px" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="ChangePasswordTime" HeaderText="最后修改密码日期" HtmlEncode="False" SortExpression="ChangePasswordTime">
+                    <asp:BoundField DataField="ChangePasswordTime" HeaderText="最后修改密码日期" HtmlEncode="True" SortExpression="ChangePasswordTime">
                         <HeaderStyle Width="120px" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="LogonCount" HeaderText="登录次数" HtmlEncode="False" SortExpression="LogonCount">
+                    <asp:BoundField DataField="LogonCount" HeaderText="登录次数" HtmlEncode="True" SortExpression="LogonCount">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
@@ -200,7 +200,7 @@
                         <ItemStyle Wrap="False" />
                     </asp:TemplateField>
 
-                    <asp:BoundField DataField="PasswordErrorCount" HeaderText="密码连续错误次数" HtmlEncode="False" SortExpression="PasswordErrorCount">
+                    <asp:BoundField DataField="PasswordErrorCount" HeaderText="密码连续错误次数" HtmlEncode="True" SortExpression="PasswordErrorCount">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
@@ -221,57 +221,57 @@
                         <ItemStyle Wrap="False" />
                     </asp:TemplateField>
 
-                    <asp:BoundField DataField="VerificationCode" HeaderText="验证码" HtmlEncode="False" SortExpression="VerificationCode">
+                    <asp:BoundField DataField="VerificationCode" HeaderText="验证码" HtmlEncode="True" SortExpression="VerificationCode">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="IpAddress" HeaderText="登录IP地址" HtmlEncode="False" SortExpression="IpAddress">
+                    <asp:BoundField DataField="IpAddress" HeaderText="登录IP地址" HtmlEncode="True" SortExpression="IpAddress">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="MacAddress" HeaderText="登录MAC地址" HtmlEncode="False" SortExpression="MacAddress">
+                    <asp:BoundField DataField="MacAddress" HeaderText="登录MAC地址" HtmlEncode="True" SortExpression="MacAddress">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="Question" HeaderText="密码提示问题" HtmlEncode="False" SortExpression="Question">
+                    <asp:BoundField DataField="Question" HeaderText="密码提示问题" HtmlEncode="True" SortExpression="Question">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="AnswerQuestion" HeaderText="密码提示答案" HtmlEncode="False" SortExpression="AnswerQuestion">
+                    <asp:BoundField DataField="AnswerQuestion" HeaderText="密码提示答案" HtmlEncode="True" SortExpression="AnswerQuestion">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="Salt" HeaderText="密码加盐" HtmlEncode="False" SortExpression="Salt">
+                    <asp:BoundField DataField="Salt" HeaderText="密码加盐" HtmlEncode="True" SortExpression="Salt">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="OpenIdTimeoutTime" HeaderText="OpenId过期时间" HtmlEncode="False" SortExpression="OpenIdTimeoutTime">
+                    <asp:BoundField DataField="OpenIdTimeoutTime" HeaderText="OpenId过期时间" HtmlEncode="True" SortExpression="OpenIdTimeoutTime">
                         <HeaderStyle Width="120px" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="SystemCode" HeaderText="子系统编码" HtmlEncode="False" SortExpression="SystemCode">
+                    <asp:BoundField DataField="SystemCode" HeaderText="子系统编码" HtmlEncode="True" SortExpression="SystemCode">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="IpAddressName" HeaderText="IP地址所在位置名称" HtmlEncode="False" SortExpression="IpAddressName">
+                    <asp:BoundField DataField="IpAddressName" HeaderText="IP地址所在位置名称" HtmlEncode="True" SortExpression="IpAddressName">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="PasswordStrength" HeaderText="密码强度" HtmlEncode="False" SortExpression="PasswordStrength">
+                    <asp:BoundField DataField="PasswordStrength" HeaderText="密码强度" HtmlEncode="True" SortExpression="PasswordStrength">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="ComputerName" HeaderText="电脑名" HtmlEncode="False" SortExpression="ComputerName">
+                    <asp:BoundField DataField="ComputerName" HeaderText="电脑名" HtmlEncode="True" SortExpression="ComputerName">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
@@ -284,22 +284,22 @@
                         <ItemStyle Wrap="False" />
                     </asp:TemplateField>
 
-                    <asp:BoundField DataField="CreateBy" HeaderText="创建人" HtmlEncode="False" SortExpression="CreateBy">
+                    <asp:BoundField DataField="CreateBy" HeaderText="创建人" HtmlEncode="True" SortExpression="CreateBy">
                         <HeaderStyle Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="CreateTime" HeaderText="创建时间" HtmlEncode="False" SortExpression="CreateTime" DataFormatString="{0:yyyy-MM-dd HH:mm:ss}">
+                    <asp:BoundField DataField="CreateTime" HeaderText="创建时间" HtmlEncode="True" SortExpression="CreateTime" DataFormatString="{0:yyyy-MM-dd HH:mm:ss}">
                         <HeaderStyle Width="120px" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="UpdateBy" HeaderText="修改人" HtmlEncode="False" SortExpression="UpdateBy">
+                    <asp:BoundField DataField="UpdateBy" HeaderText="修改人" HtmlEncode="True" SortExpression="UpdateBy">
                         <HeaderStyle Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="UpdateTime" HeaderText="修改时间" HtmlEncode="False" SortExpression="UpdateTime" DataFormatString="{0:yyyy-MM-dd HH:mm:ss}">
+                    <asp:BoundField DataField="UpdateTime" HeaderText="修改时间" HtmlEncode="True" SortExpression="UpdateTime" DataFormatString="{0:yyyy-MM-dd HH:mm:ss}">
                         <HeaderStyle Width="120px" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>

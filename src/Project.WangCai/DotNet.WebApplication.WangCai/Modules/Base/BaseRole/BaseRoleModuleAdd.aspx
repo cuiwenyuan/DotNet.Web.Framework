@@ -137,17 +137,17 @@
                             <input type="hidden" name="hfCheckId" value="<%#Eval("Id")%>" />
                         </ItemTemplate>
                     </asp:TemplateField>
-                    <asp:BoundField DataField="Code" HeaderText="编码" HtmlEncode="False" SortExpression="Code">
+                    <asp:BoundField DataField="Code" HeaderText="编码" HtmlEncode="True" SortExpression="Code">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="Name" HeaderText="名称" HtmlEncode="False" SortExpression="Name">
+                    <asp:BoundField DataField="Name" HeaderText="名称" HtmlEncode="True" SortExpression="Name">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <%--<asp:BoundField DataField="CategoryCode" HeaderText="菜单分类" HtmlEncode="False" SortExpression="CategoryCode">
+                    <%--<asp:BoundField DataField="CategoryCode" HeaderText="菜单分类" HtmlEncode="True" SortExpression="CategoryCode">
                             <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                             <ItemStyle Wrap="False" />
                         </asp:BoundField>--%>
@@ -158,7 +158,7 @@
                         <ItemStyle />
                     </asp:TemplateField>
 
-                    <asp:BoundField DataField="Description" HeaderText="描述" HtmlEncode="False" SortExpression="Description">
+                    <asp:BoundField DataField="Description" HeaderText="描述" HtmlEncode="True" SortExpression="Description">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>

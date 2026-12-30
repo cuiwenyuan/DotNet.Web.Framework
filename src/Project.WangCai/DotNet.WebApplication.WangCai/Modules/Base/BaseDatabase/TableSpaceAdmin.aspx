@@ -116,22 +116,22 @@
                         </ItemTemplate>
                     </asp:TemplateField>
 
-                    <asp:BoundField DataField="TableName" HeaderText="表名" HtmlEncode="False" SortExpression="TableName">
+                    <asp:BoundField DataField="TableName" HeaderText="表名" HtmlEncode="True" SortExpression="TableName">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="TableDescription" HeaderText="表描述" HtmlEncode="False" SortExpression="TableDescription">
+                    <asp:BoundField DataField="TableDescription" HeaderText="表描述" HtmlEncode="True" SortExpression="TableDescription">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="TotalRows" HeaderText="总记录" HtmlEncode="False" SortExpression="TotalRows">
+                    <asp:BoundField DataField="TotalRows" HeaderText="总记录" HtmlEncode="True" SortExpression="TotalRows">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="UsedSpace" HeaderText="占用空间（M）" HtmlEncode="False" SortExpression="UsedSpace">
+                    <asp:BoundField DataField="UsedSpace" HeaderText="占用空间（M）" HtmlEncode="True" SortExpression="UsedSpace">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>

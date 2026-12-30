@@ -83,47 +83,47 @@ public partial class BaseDictionaryItemShow : BasePage
 
             //if (entity.DictionaryId != null)
             //{
-                lblDictionaryId.Text = entity.DictionaryId.ToString();
+                lblDictionaryId.Text = Server.HtmlEncode(entity.DictionaryId.ToString());
             //}
 
             //if (entity.ParentId != null)
             //{
-                lblParentId.Text = entity.ParentId.ToString();
+                lblParentId.Text = Server.HtmlEncode(entity.ParentId.ToString());
             //}
 
             if (entity.ItemKey != null)
             {
-                lblItemKey.Text = entity.ItemKey.Replace("\r\n", "<br />");
+                lblItemKey.Text = Server.HtmlEncode(entity.ItemKey).Replace("\r\n", "<br />");
             }
 
             if (entity.ItemName != null)
             {
-                lblItemName.Text = entity.ItemName.Replace("\r\n", "<br />");
+                lblItemName.Text = Server.HtmlEncode(entity.ItemName).Replace("\r\n", "<br />");
             }
 
             if (entity.ItemValue != null)
             {
-                lblItemValue.Text = entity.ItemValue.Replace("\r\n", "<br />");
+                lblItemValue.Text = Server.HtmlEncode(entity.ItemValue).Replace("\r\n", "<br />");
             }
 
             if (entity.Language != null)
             {
-                lblLanguage.Text = entity.Language.Replace("\r\n", "<br />");
+                lblLanguage.Text = Server.HtmlEncode(entity.Language).Replace("\r\n", "<br />");
             }
 
             //if (entity.AllowEdit != null)
             //{
-                lblAllowEdit.Text = entity.AllowEdit.ToString();
+                lblAllowEdit.Text = Server.HtmlEncode(entity.AllowEdit.ToString());
             //}
 
             //if (entity.AllowDelete != null)
             //{
-                lblAllowDelete.Text = entity.AllowDelete.ToString();
+                lblAllowDelete.Text = Server.HtmlEncode(entity.AllowDelete.ToString());
             //}
 
             if (entity.Description != null)
             {
-                lblDescription.Text = entity.Description.Replace("\r\n", "<br />");
+                lblDescription.Text = Server.HtmlEncode(entity.Description).Replace("\r\n", "<br />");
             }
 
         }

@@ -83,62 +83,62 @@ public partial class BaseLogShow : BasePage
 
             //if (entity.CompanyId != null)
             //{
-                lblCompanyId.Text = entity.CompanyId.ToString();
+                lblCompanyId.Text = Server.HtmlEncode(entity.CompanyId.ToString());
             //}
 
             //if (entity.UserId != null)
             //{
-                lblUserId.Text = entity.UserId.ToString();
+                lblUserId.Text = Server.HtmlEncode(entity.UserId.ToString());
             //}
 
             if (entity.UserName != null)
             {
-                lblUserName.Text = entity.UserName.Replace("\r\n", "<br />");
+                lblUserName.Text = Server.HtmlEncode(entity.UserName).Replace("\r\n", "<br />");
             }
 
             if (entity.RealName != null)
             {
-                lblRealName.Text = entity.RealName.Replace("\r\n", "<br />");
+                lblRealName.Text = Server.HtmlEncode(entity.RealName).Replace("\r\n", "<br />");
             }
 
             if (entity.Service != null)
             {
-                lblService.Text = entity.Service.Replace("\r\n", "<br />");
+                lblService.Text = Server.HtmlEncode(entity.Service).Replace("\r\n", "<br />");
             }
 
             if (entity.TaskId != null)
             {
-                lblTaskId.Text = entity.TaskId.Replace("\r\n", "<br />");
+                lblTaskId.Text = Server.HtmlEncode(entity.TaskId).Replace("\r\n", "<br />");
             }
 
             if (entity.Parameters != null)
             {
-                lblParameters.Text = entity.Parameters.Replace("\r\n", "<br />");
+                lblParameters.Text = Server.HtmlEncode(entity.Parameters).Replace("\r\n", "<br />");
             }
 
             if (entity.ClientIp != null)
             {
-                lblClientIp.Text = entity.ClientIp.Replace("\r\n", "<br />");
+                lblClientIp.Text = Server.HtmlEncode(entity.ClientIp).Replace("\r\n", "<br />");
             }
 
             if (entity.ServerIp != null)
             {
-                lblServerIp.Text = entity.ServerIp.Replace("\r\n", "<br />");
+                lblServerIp.Text = Server.HtmlEncode(entity.ServerIp).Replace("\r\n", "<br />");
             }
 
             if (entity.UrlReferrer != null)
             {
-                lblUrlReferrer.Text = entity.UrlReferrer.Replace("\r\n", "<br />");
+                lblUrlReferrer.Text = Server.HtmlEncode(entity.UrlReferrer).Replace("\r\n", "<br />");
             }
 
             if (entity.WebUrl != null)
             {
-                lblWebUrl.Text = entity.WebUrl.Replace("\r\n", "<br />");
+                lblWebUrl.Text = Server.HtmlEncode(entity.WebUrl).Replace("\r\n", "<br />");
             }
 
             //if (entity.ElapsedTicks != null)
             //{
-                lblElapsedTicks.Text = entity.ElapsedTicks.ToString();
+                lblElapsedTicks.Text = Server.HtmlEncode(entity.ElapsedTicks.ToString());
             //}
 
             if (entity.StartTime != null)
@@ -148,7 +148,7 @@ public partial class BaseLogShow : BasePage
 
             if (entity.Description != null)
             {
-                lblDescription.Text = entity.Description.Replace("\r\n", "<br />");
+                lblDescription.Text = Server.HtmlEncode(entity.Description).Replace("\r\n", "<br />");
             }
 
         }

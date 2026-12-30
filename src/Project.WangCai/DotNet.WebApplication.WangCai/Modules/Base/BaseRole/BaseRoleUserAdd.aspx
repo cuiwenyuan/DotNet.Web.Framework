@@ -129,27 +129,27 @@
                             <input type="hidden" name="hfCheckId" value="<%#Eval("Id")%>" />
                         </ItemTemplate>
                     </asp:TemplateField>
-                    <asp:BoundField DataField="UserName" HeaderText="用户名" HtmlEncode="False" SortExpression="UserName">
+                    <asp:BoundField DataField="UserName" HeaderText="用户名" HtmlEncode="True" SortExpression="UserName">
                         <HeaderStyle Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
-                    <asp:BoundField DataField="RealName" HeaderText="姓名" HtmlEncode="False" SortExpression="RealName">
+                    <asp:BoundField DataField="RealName" HeaderText="姓名" HtmlEncode="True" SortExpression="RealName">
                         <HeaderStyle Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
-                    <asp:BoundField DataField="NickName" HeaderText="昵称" HtmlEncode="False" SortExpression="NickName">
+                    <asp:BoundField DataField="NickName" HeaderText="昵称" HtmlEncode="True" SortExpression="NickName">
                         <HeaderStyle Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
-                    <asp:BoundField DataField="Code" HeaderText="工号" HtmlEncode="False" SortExpression="Code">
+                    <asp:BoundField DataField="Code" HeaderText="工号" HtmlEncode="True" SortExpression="Code">
                         <HeaderStyle Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
-                    <asp:BoundField DataField="SubCompanyName" HeaderText="分公司" HtmlEncode="False" SortExpression="SubCompanyName">
+                    <asp:BoundField DataField="SubCompanyName" HeaderText="分公司" HtmlEncode="True" SortExpression="SubCompanyName">
                         <HeaderStyle Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
-                    <asp:BoundField DataField="DepartmentName" HeaderText="部门" HtmlEncode="False" SortExpression="DepartmentName">
+                    <asp:BoundField DataField="DepartmentName" HeaderText="部门" HtmlEncode="True" SortExpression="DepartmentName">
                         <HeaderStyle Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>

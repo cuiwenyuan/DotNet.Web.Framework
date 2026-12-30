@@ -83,17 +83,17 @@ public partial class BaseCalendarShow : BasePage
 
             //if (entity.FiscalYear != null)
             //{
-                lblFiscalYear.Text = entity.FiscalYear.ToString();
+                lblFiscalYear.Text = Server.HtmlEncode(entity.FiscalYear.ToString());
             //}
 
             //if (entity.FiscalMonth != null)
             //{
-                lblFiscalMonth.Text = entity.FiscalMonth.ToString();
+                lblFiscalMonth.Text = Server.HtmlEncode(entity.FiscalMonth.ToString());
             //}
 
             //if (entity.FiscalDay != null)
             //{
-                lblFiscalDay.Text = entity.FiscalDay.ToString();
+                lblFiscalDay.Text = Server.HtmlEncode(entity.FiscalDay.ToString());
             //}
 
             if (entity.TransactionDate != null)

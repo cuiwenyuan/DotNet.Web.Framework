@@ -83,12 +83,12 @@ public partial class IssueCategoryShow : BasePage
 
             if (entity.Name != null)
             {
-                lblName.Text = entity.Name.Replace("\r\n", "<br />");
+                lblName.Text = Server.HtmlEncode(entity.Name).Replace("\r\n", "<br />");
             }
 
             if (entity.Description != null)
             {
-                lblDescription.Text = entity.Description.Replace("\r\n", "<br />");
+                lblDescription.Text = Server.HtmlEncode(entity.Description).Replace("\r\n", "<br />");
             }
 
         }

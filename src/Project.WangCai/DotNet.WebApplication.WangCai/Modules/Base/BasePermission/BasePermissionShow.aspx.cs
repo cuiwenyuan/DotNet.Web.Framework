@@ -83,42 +83,42 @@ public partial class BasePermissionShow : BasePage
 
             if (entity.SystemCode != null)
             {
-                lblSystemCode.Text = entity.SystemCode.Replace("\r\n", "<br />");
+                lblSystemCode.Text = Server.HtmlEncode(entity.SystemCode).Replace("\r\n", "<br />");
             }
 
             if (entity.ResourceCategory != null)
             {
-                lblResourceCategory.Text = entity.ResourceCategory.Replace("\r\n", "<br />");
+                lblResourceCategory.Text = Server.HtmlEncode(entity.ResourceCategory).Replace("\r\n", "<br />");
             }
 
             if (entity.ResourceId != null)
             {
-                lblResourceId.Text = entity.ResourceId.Replace("\r\n", "<br />");
+                lblResourceId.Text = Server.HtmlEncode(entity.ResourceId).Replace("\r\n", "<br />");
             }
 
             if (entity.PermissionId != null)
             {
-                lblPermissionId.Text = entity.PermissionId.Replace("\r\n", "<br />");
+                lblPermissionId.Text = Server.HtmlEncode(entity.PermissionId).Replace("\r\n", "<br />");
             }
 
             //if (entity.CompanyId != null)
             //{
-                lblCompanyId.Text = entity.CompanyId.ToString();
+                lblCompanyId.Text = Server.HtmlEncode(entity.CompanyId.ToString());
             //}
 
             if (entity.CompanyName != null)
             {
-                lblCompanyName.Text = entity.CompanyName.Replace("\r\n", "<br />");
+                lblCompanyName.Text = Server.HtmlEncode(entity.CompanyName).Replace("\r\n", "<br />");
             }
 
             if (entity.PermissionConstraint != null)
             {
-                lblPermissionConstraint.Text = entity.PermissionConstraint.Replace("\r\n", "<br />");
+                lblPermissionConstraint.Text = Server.HtmlEncode(entity.PermissionConstraint).Replace("\r\n", "<br />");
             }
 
             if (entity.Description != null)
             {
-                lblDescription.Text = entity.Description.Replace("\r\n", "<br />");
+                lblDescription.Text = Server.HtmlEncode(entity.Description).Replace("\r\n", "<br />");
             }
 
         }

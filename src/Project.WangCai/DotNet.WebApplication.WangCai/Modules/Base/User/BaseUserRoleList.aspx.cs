@@ -96,9 +96,9 @@ public partial class BaseUserRoleList : BasePage
             var entity = new BaseUserManager(UserInfo).GetEntity(Id);
             if (entity != null)
             {
-                lblUserName.Text = entity.UserName;
-                lblRealName.Text = entity.RealName;
-                lblDescription.Text = entity.Description;
+                lblUserName.Text = Server.HtmlEncode(entity.UserName);
+                lblRealName.Text = Server.HtmlEncode(entity.RealName);
+                lblDescription.Text = Server.HtmlEncode(entity.Description);
             }
         }
         else

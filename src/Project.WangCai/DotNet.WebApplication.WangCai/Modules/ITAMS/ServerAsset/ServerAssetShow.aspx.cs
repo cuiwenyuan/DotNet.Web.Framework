@@ -83,72 +83,72 @@ public partial class ServerAssetShow : BasePage
 
             if (entity.ServerCode != null)
             {
-                lblServerCode.Text = entity.ServerCode.Replace("\r\n", "<br />");
+                lblServerCode.Text = Server.HtmlEncode(entity.ServerCode).Replace("\r\n", "<br />");
             }
 
             if (entity.ServerName != null)
             {
-                lblServerName.Text = entity.ServerName.Replace("\r\n", "<br />");
+                lblServerName.Text = Server.HtmlEncode(entity.ServerName).Replace("\r\n", "<br />");
             }
 
             if (entity.ServerIp != null)
             {
-                lblServerIp.Text = entity.ServerIp.Replace("\r\n", "<br />");
+                lblServerIp.Text = Server.HtmlEncode(entity.ServerIp).Replace("\r\n", "<br />");
             }
 
             if (entity.ServerGroup != null)
             {
-                lblServerGroup.Text = entity.ServerGroup.Replace("\r\n", "<br />");
+                lblServerGroup.Text = Server.HtmlEncode(entity.ServerGroup).Replace("\r\n", "<br />");
             }
 
             if (entity.ServerType != null)
             {
-                lblServerType.Text = entity.ServerType.Replace("\r\n", "<br />");
+                lblServerType.Text = Server.HtmlEncode(entity.ServerType).Replace("\r\n", "<br />");
             }
 
             if (entity.Location != null)
             {
-                lblLocation.Text = entity.Location.Replace("\r\n", "<br />");
+                lblLocation.Text = Server.HtmlEncode(entity.Location).Replace("\r\n", "<br />");
             }
 
             if (entity.Os != null)
             {
-                lblOs.Text = entity.Os.Replace("\r\n", "<br />");
+                lblOs.Text = Server.HtmlEncode(entity.Os).Replace("\r\n", "<br />");
             }
 
             if (entity.Cpu != null)
             {
-                lblCpu.Text = entity.Cpu.Replace("\r\n", "<br />");
+                lblCpu.Text = Server.HtmlEncode(entity.Cpu).Replace("\r\n", "<br />");
             }
 
             if (entity.HardDisk != null)
             {
-                lblHardDisk.Text = entity.HardDisk.Replace("\r\n", "<br />");
+                lblHardDisk.Text = Server.HtmlEncode(entity.HardDisk).Replace("\r\n", "<br />");
             }
 
             if (entity.Memory != null)
             {
-                lblMemory.Text = entity.Memory.Replace("\r\n", "<br />");
+                lblMemory.Text = Server.HtmlEncode(entity.Memory).Replace("\r\n", "<br />");
             }
 
             if (entity.Configuration != null)
             {
-                lblConfiguration.Text = entity.Configuration.Replace("\r\n", "<br />");
+                lblConfiguration.Text = Server.HtmlEncode(entity.Configuration).Replace("\r\n", "<br />");
             }
 
             if (entity.Application != null)
             {
-                lblApplication.Text = entity.Application.Replace("\r\n", "<br />");
+                lblApplication.Text = Server.HtmlEncode(entity.Application).Replace("\r\n", "<br />");
             }
 
             if (entity.Owner != null)
             {
-                lblOwner.Text = entity.Owner.Replace("\r\n", "<br />");
+                lblOwner.Text = Server.HtmlEncode(entity.Owner).Replace("\r\n", "<br />");
             }
 
             if (entity.Status != null)
             {
-                lblStatus.Text = entity.Status.Replace("\r\n", "<br />");
+                lblStatus.Text = Server.HtmlEncode(entity.Status).Replace("\r\n", "<br />");
             }
 
             if (entity.ActivationDate != null)
@@ -163,12 +163,12 @@ public partial class ServerAssetShow : BasePage
 
             if (entity.AdministratorAccount != null)
             {
-                lblAdministratorAccount.Text = entity.AdministratorAccount.Replace("\r\n", "<br />");
+                lblAdministratorAccount.Text = Server.HtmlEncode(entity.AdministratorAccount).Replace("\r\n", "<br />");
             }
 
             if (entity.Description != null)
             {
-                lblDescription.Text = entity.Description.Replace("\r\n", "<br />");
+                lblDescription.Text = Server.HtmlEncode(entity.Description).Replace("\r\n", "<br />");
             }
 
         }

@@ -83,32 +83,32 @@ public partial class MetadataTableShow : BasePage
 
             //if (entity.ProjectId != null)
             //{
-                lblProjectId.Text = entity.ProjectId.ToString();
+                lblProjectId.Text = Server.HtmlEncode(entity.ProjectId.ToString());
             //}
 
             if (entity.GroupName != null)
             {
-                lblGroupName.Text = entity.GroupName.Replace("\r\n", "<br />");
+                lblGroupName.Text = Server.HtmlEncode(entity.GroupName).Replace("\r\n", "<br />");
             }
 
             if (entity.TableName != null)
             {
-                lblTableName.Text = entity.TableName.Replace("\r\n", "<br />");
+                lblTableName.Text = Server.HtmlEncode(entity.TableName).Replace("\r\n", "<br />");
             }
 
             if (entity.TableDescription != null)
             {
-                lblTableDescription.Text = entity.TableDescription.Replace("\r\n", "<br />");
+                lblTableDescription.Text = Server.HtmlEncode(entity.TableDescription).Replace("\r\n", "<br />");
             }
 
             if (entity.TableChineseDescription != null)
             {
-                lblTableChineseDescription.Text = entity.TableChineseDescription.Replace("\r\n", "<br />");
+                lblTableChineseDescription.Text = Server.HtmlEncode(entity.TableChineseDescription).Replace("\r\n", "<br />");
             }
 
             if (entity.Description != null)
             {
-                lblDescription.Text = entity.Description.Replace("\r\n", "<br />");
+                lblDescription.Text = Server.HtmlEncode(entity.Description).Replace("\r\n", "<br />");
             }
 
         }

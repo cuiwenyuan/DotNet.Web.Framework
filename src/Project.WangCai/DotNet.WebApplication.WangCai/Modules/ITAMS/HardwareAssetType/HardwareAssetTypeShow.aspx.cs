@@ -83,17 +83,17 @@ public partial class HardwareAssetTypeShow : BasePage
 
             if (entity.Name != null)
             {
-                lblName.Text = entity.Name.Replace("\r\n", "<br />");
+                lblName.Text = Server.HtmlEncode(entity.Name).Replace("\r\n", "<br />");
             }
 
             if (entity.Prefix != null)
             {
-                lblPrefix.Text = entity.Prefix.Replace("\r\n", "<br />");
+                lblPrefix.Text = Server.HtmlEncode(entity.Prefix).Replace("\r\n", "<br />");
             }
 
             if (entity.Description != null)
             {
-                lblDescription.Text = entity.Description.Replace("\r\n", "<br />");
+                lblDescription.Text = Server.HtmlEncode(entity.Description).Replace("\r\n", "<br />");
             }
 
         }

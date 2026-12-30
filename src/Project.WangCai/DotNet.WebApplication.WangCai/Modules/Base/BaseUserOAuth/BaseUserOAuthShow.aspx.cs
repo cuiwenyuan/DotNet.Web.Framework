@@ -83,42 +83,42 @@ public partial class BaseUserOAuthShow : BasePage
 
             if (entity.SystemCode != null)
             {
-                lblSystemCode.Text = entity.SystemCode.Replace("\r\n", "<br />");
+                lblSystemCode.Text = Server.HtmlEncode(entity.SystemCode).Replace("\r\n", "<br />");
             }
 
             //if (entity.UserId != null)
             //{
-                lblUserId.Text = entity.UserId.ToString();
+                lblUserId.Text = Server.HtmlEncode(entity.UserId.ToString());
             //}
 
             if (entity.Name != null)
             {
-                lblName.Text = entity.Name.Replace("\r\n", "<br />");
+                lblName.Text = Server.HtmlEncode(entity.Name).Replace("\r\n", "<br />");
             }
 
             if (entity.AccessToken != null)
             {
-                lblAccessToken.Text = entity.AccessToken.Replace("\r\n", "<br />");
+                lblAccessToken.Text = Server.HtmlEncode(entity.AccessToken).Replace("\r\n", "<br />");
             }
 
             if (entity.RefreshToken != null)
             {
-                lblRefreshToken.Text = entity.RefreshToken.Replace("\r\n", "<br />");
+                lblRefreshToken.Text = Server.HtmlEncode(entity.RefreshToken).Replace("\r\n", "<br />");
             }
 
             if (entity.OpenId != null)
             {
-                lblOpenId.Text = entity.OpenId.Replace("\r\n", "<br />");
+                lblOpenId.Text = Server.HtmlEncode(entity.OpenId).Replace("\r\n", "<br />");
             }
 
             if (entity.UnionId != null)
             {
-                lblUnionId.Text = entity.UnionId.Replace("\r\n", "<br />");
+                lblUnionId.Text = Server.HtmlEncode(entity.UnionId).Replace("\r\n", "<br />");
             }
 
             if (entity.Description != null)
             {
-                lblDescription.Text = entity.Description.Replace("\r\n", "<br />");
+                lblDescription.Text = Server.HtmlEncode(entity.Description).Replace("\r\n", "<br />");
             }
 
         }

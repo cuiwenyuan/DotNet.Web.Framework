@@ -83,37 +83,37 @@ public partial class BaseUserOrganizationShow : BasePage
 
             //if (entity.UserId != null)
             //{
-                lblUserId.Text = entity.UserId.ToString();
+                lblUserId.Text = Server.HtmlEncode(entity.UserId.ToString());
             //}
 
             //if (entity.CompanyId != null)
             //{
-                lblCompanyId.Text = entity.CompanyId.ToString();
+                lblCompanyId.Text = Server.HtmlEncode(entity.CompanyId.ToString());
             //}
 
             //if (entity.SubCompanyId != null)
             //{
-                lblSubCompanyId.Text = entity.SubCompanyId.ToString();
+                lblSubCompanyId.Text = Server.HtmlEncode(entity.SubCompanyId.ToString());
             //}
 
             //if (entity.DepartmentId != null)
             //{
-                lblDepartmentId.Text = entity.DepartmentId.ToString();
+                lblDepartmentId.Text = Server.HtmlEncode(entity.DepartmentId.ToString());
             //}
 
             //if (entity.SubDepartmentId != null)
             //{
-                lblSubDepartmentId.Text = entity.SubDepartmentId.ToString();
+                lblSubDepartmentId.Text = Server.HtmlEncode(entity.SubDepartmentId.ToString());
             //}
 
             //if (entity.WorkgroupId != null)
             //{
-                lblWorkgroupId.Text = entity.WorkgroupId.ToString();
+                lblWorkgroupId.Text = Server.HtmlEncode(entity.WorkgroupId.ToString());
             //}
 
             if (entity.Description != null)
             {
-                lblDescription.Text = entity.Description.Replace("\r\n", "<br />");
+                lblDescription.Text = Server.HtmlEncode(entity.Description).Replace("\r\n", "<br />");
             }
 
         }

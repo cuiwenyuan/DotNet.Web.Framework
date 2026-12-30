@@ -127,11 +127,11 @@
                             <input type="hidden" name="hfCheckId" value="<%#Eval("Id")%>" />
                         </ItemTemplate>
                     </asp:TemplateField>
-                    <asp:BoundField DataField="Code" HeaderText="角色编码" HtmlEncode="False" SortExpression="Code">
+                    <asp:BoundField DataField="Code" HeaderText="角色编码" HtmlEncode="True" SortExpression="Code">
                         <HeaderStyle Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
-                    <asp:BoundField DataField="Name" HeaderText="角色名称" HtmlEncode="False" SortExpression="Name">
+                    <asp:BoundField DataField="Name" HeaderText="角色名称" HtmlEncode="True" SortExpression="Name">
                         <HeaderStyle Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>

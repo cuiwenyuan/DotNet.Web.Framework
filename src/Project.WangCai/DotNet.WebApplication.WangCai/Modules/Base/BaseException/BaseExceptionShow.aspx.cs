@@ -111,12 +111,12 @@ public partial class BaseExceptionShow : BasePage
 
             if (entity.CreateBy != null)
             {
-                lblCreateBy.Text = entity.CreateBy;
+                lblCreateBy.Text = Server.HtmlEncode(entity.CreateBy);
             }
 
             //if (entity.EventId != null)
             //{
-            //    lblEventId.Text = entity.EventId.ToString();
+            //    lblEventId.Text = Server.HtmlEncode(entity.EventId.ToString());
             //}
             //if (entityBaseExceptionEvent.Name != null)
             //{
@@ -124,22 +124,22 @@ public partial class BaseExceptionShow : BasePage
             //}
             if (entity.Category != null)
             {
-                lblCategory.Text = entity.Category.Replace("\r\n", "<br />");
+                lblCategory.Text = Server.HtmlEncode(entity.Category).Replace("\r\n", "<br />");
             }
 
             if (entity.Priority != null)
             {
-                lblPriority.Text = entity.Priority.ToString();
+                lblPriority.Text = Server.HtmlEncode(entity.Priority.ToString());
             }
 
             if (entity.Severity != null)
             {
-                lblSeverity.Text = entity.Severity.Replace("\r\n", "<br />");
+                lblSeverity.Text = Server.HtmlEncode(entity.Severity).Replace("\r\n", "<br />");
             }
 
             if (entity.Title != null)
             {
-                lblTitle.Text = entity.Title.Replace("\r\n", "<br />");
+                lblTitle.Text = Server.HtmlEncode(entity.Title).Replace("\r\n", "<br />");
             }
 
             if (entity.Timestamp != null)
@@ -150,47 +150,47 @@ public partial class BaseExceptionShow : BasePage
 
             if (entity.MachineName != null)
             {
-                lblMachineName.Text = entity.MachineName.Replace("\r\n", "<br />");
+                lblMachineName.Text = Server.HtmlEncode(entity.MachineName).Replace("\r\n", "<br />");
             }
 
             if (entity.IpAddress != null)
             {
-                lblIPAddress.Text = entity.IpAddress.Replace("\r\n", "<br />");
+                lblIPAddress.Text = Server.HtmlEncode(entity.IpAddress).Replace("\r\n", "<br />");
             }
 
             if (entity.AppDomainName != null)
             {
-                lblAppDomainName.Text = entity.AppDomainName.Replace("\r\n", "<br />");
+                lblAppDomainName.Text = Server.HtmlEncode(entity.AppDomainName).Replace("\r\n", "<br />");
             }
 
             if (entity.ProcessId != null)
             {
-                lblProcessId.Text = entity.ProcessId.Replace("\r\n", "<br />");
+                lblProcessId.Text = Server.HtmlEncode(entity.ProcessId).Replace("\r\n", "<br />");
             }
 
             if (entity.ProcessName != null)
             {
-                lblProcessName.Text = entity.ProcessName.Replace("\r\n", "<br />");
+                lblProcessName.Text = Server.HtmlEncode(entity.ProcessName).Replace("\r\n", "<br />");
             }
 
             if (entity.ThreadName != null)
             {
-                lblThreadName.Text = entity.ThreadName.Replace("\r\n", "<br />");
+                lblThreadName.Text = Server.HtmlEncode(entity.ThreadName).Replace("\r\n", "<br />");
             }
 
             if (entity.Win32ThreadId != null)
             {
-                lblWin32ThreadId.Text = entity.Win32ThreadId.Replace("\r\n", "<br />");
+                lblWin32ThreadId.Text = Server.HtmlEncode(entity.Win32ThreadId).Replace("\r\n", "<br />");
             }
 
             if (entity.Message != null)
             {
-                lblMessage.Text = entity.Message.Replace("\r\n", "<br />");
+                lblMessage.Text = Server.HtmlEncode(entity.Message).Replace("\r\n", "<br />");
             }
 
             if (entity.FormattedMessage != null)
             {
-                lblFormattedMessage.Text = entity.FormattedMessage.Replace("\r\n", "<br />");
+                lblFormattedMessage.Text = Server.HtmlEncode(entity.FormattedMessage).Replace("\r\n", "<br />");
             }
         }
     }

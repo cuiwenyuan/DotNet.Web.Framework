@@ -83,7 +83,7 @@ public partial class MetadataTableShowCode : BasePage
 
             //if (entity.ProjectId != null)
             //{
-                lblProjectId.Text = entity.ProjectId.ToString();
+                lblProjectId.Text = Server.HtmlEncode(entity.ProjectId.ToString());
             //}
 
             if (entity.GroupName != null)

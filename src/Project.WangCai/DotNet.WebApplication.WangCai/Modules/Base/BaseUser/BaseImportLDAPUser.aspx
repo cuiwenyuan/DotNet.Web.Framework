@@ -95,11 +95,11 @@
                             <input type="hidden" name="hfCheckId" value="<%#Eval("Id")%>" />
                         </ItemTemplate>
                     </asp:TemplateField>
-                    <asp:BoundField DataField="UserName" HeaderText="用户名" HtmlEncode="False" SortExpression="UserName">
+                    <asp:BoundField DataField="UserName" HeaderText="用户名" HtmlEncode="True" SortExpression="UserName">
                         <HeaderStyle Font-Bold="False" />
                         <ItemStyle CssClass="leftBlank" Wrap="False" />
                     </asp:BoundField>
-                    <asp:BoundField DataField="RealName" HeaderText="姓名" HtmlEncode="False" SortExpression="RealName">
+                    <asp:BoundField DataField="RealName" HeaderText="姓名" HtmlEncode="True" SortExpression="RealName">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>

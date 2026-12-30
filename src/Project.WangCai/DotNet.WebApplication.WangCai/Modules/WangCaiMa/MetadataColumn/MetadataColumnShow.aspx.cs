@@ -83,7 +83,7 @@ public partial class MetadataColumnShow : BasePage
 
             //if (entity.TableId != null)
             //{
-                lblTableId.Text = entity.TableId.ToString();
+                lblTableId.Text = Server.HtmlEncode(entity.TableId.ToString());
             //}
             //var entityMetadataColumnTable = new MetadataColumnTableManager(UserInfo).GetEntity(entity.TableId);
             //if (entityMetadataColumnTable?.Name != null)
@@ -93,47 +93,47 @@ public partial class MetadataColumnShow : BasePage
 
             if (entity.TableName != null)
             {
-                lblTableName.Text = entity.TableName.Replace("\r\n", "<br />");
+                lblTableName.Text = Server.HtmlEncode(entity.TableName).Replace("\r\n", "<br />");
             }
 
             if (entity.ColumnName != null)
             {
-                lblColumnName.Text = entity.ColumnName.Replace("\r\n", "<br />");
+                lblColumnName.Text = Server.HtmlEncode(entity.ColumnName).Replace("\r\n", "<br />");
             }
 
             if (entity.ColumnDescription != null)
             {
-                lblColumnDescription.Text = entity.ColumnDescription.Replace("\r\n", "<br />");
+                lblColumnDescription.Text = Server.HtmlEncode(entity.ColumnDescription).Replace("\r\n", "<br />");
             }
 
             if (entity.PropertyName != null)
             {
-                lblPropertyName.Text = entity.PropertyName.Replace("\r\n", "<br />");
+                lblPropertyName.Text = Server.HtmlEncode(entity.PropertyName).Replace("\r\n", "<br />");
             }
 
             if (entity.PropertyDescription != null)
             {
-                lblPropertyDescription.Text = entity.PropertyDescription.Replace("\r\n", "<br />");
+                lblPropertyDescription.Text = Server.HtmlEncode(entity.PropertyDescription).Replace("\r\n", "<br />");
             }
 
             if (entity.LabelName != null)
             {
-                lblLabelName.Text = entity.LabelName.Replace("\r\n", "<br />");
+                lblLabelName.Text = Server.HtmlEncode(entity.LabelName).Replace("\r\n", "<br />");
             }
 
             if (entity.LabelChineseName != null)
             {
-                lblLabelChineseName.Text = entity.LabelChineseName.Replace("\r\n", "<br />");
+                lblLabelChineseName.Text = Server.HtmlEncode(entity.LabelChineseName).Replace("\r\n", "<br />");
             }
 
             if (entity.DomainType != null)
             {
-                lblDomainType.Text = entity.DomainType.Replace("\r\n", "<br />");
+                lblDomainType.Text = Server.HtmlEncode(entity.DomainType).Replace("\r\n", "<br />");
             }
 
             if (entity.DataType != null)
             {
-                lblDataType.Text = entity.DataType.Replace("\r\n", "<br />");
+                lblDataType.Text = Server.HtmlEncode(entity.DataType).Replace("\r\n", "<br />");
             }
 
             //if (entity.IsPrimaryKey != null)
@@ -148,32 +148,32 @@ public partial class MetadataColumnShow : BasePage
 
             //if (entity.AllowNull != null)
             //{
-                lblAllowNull.Text = entity.AllowNull.ToString();
+                lblAllowNull.Text = Server.HtmlEncode(entity.AllowNull.ToString());
             //}
 
             //if (entity.Length != null)
             //{
-                lblLength.Text = entity.Length.ToString();
+                lblLength.Text = Server.HtmlEncode(entity.Length.ToString());
             //}
 
             //if (entity.Precision != null)
             //{
-                lblPrecision.Text = entity.Precision.ToString();
+                lblPrecision.Text = Server.HtmlEncode(entity.Precision.ToString());
             //}
 
             //if (entity.Scale != null)
             //{
-                lblScale.Text = entity.Scale.ToString();
+                lblScale.Text = Server.HtmlEncode(entity.Scale.ToString());
             //}
 
             if (entity.DefaultValue != null)
             {
-                lblDefaultValue.Text = entity.DefaultValue.Replace("\r\n", "<br />");
+                lblDefaultValue.Text = Server.HtmlEncode(entity.DefaultValue).Replace("\r\n", "<br />");
             }
 
             if (entity.InputType != null)
             {
-                lblInputType.Text = entity.InputType.Replace("\r\n", "<br />");
+                lblInputType.Text = Server.HtmlEncode(entity.InputType).Replace("\r\n", "<br />");
             }
 
             //if (entity.IsIndexed != null)
@@ -183,12 +183,12 @@ public partial class MetadataColumnShow : BasePage
 
             if (entity.IndexType != null)
             {
-                lblIndexType.Text = entity.IndexType.Replace("\r\n", "<br />");
+                lblIndexType.Text = Server.HtmlEncode(entity.IndexType).Replace("\r\n", "<br />");
             }
 
             if (entity.Description != null)
             {
-                lblDescription.Text = entity.Description.Replace("\r\n", "<br />");
+                lblDescription.Text = Server.HtmlEncode(entity.Description).Replace("\r\n", "<br />");
             }
 
         }

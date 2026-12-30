@@ -121,87 +121,87 @@
                         </ItemTemplate>
                     </asp:TemplateField>--%>
 
-                    <asp:BoundField DataField="CompanyId" HeaderText="公司主键" HtmlEncode="False" SortExpression="CompanyId">
+                    <asp:BoundField DataField="CompanyId" HeaderText="公司主键" HtmlEncode="True" SortExpression="CompanyId">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="UserName" HeaderText="用户名" HtmlEncode="False" SortExpression="UserName">
+                    <asp:BoundField DataField="UserName" HeaderText="用户名" HtmlEncode="True" SortExpression="UserName">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="RealName" HeaderText="用户姓名" HtmlEncode="False" SortExpression="RealName">
+                    <asp:BoundField DataField="RealName" HeaderText="用户姓名" HtmlEncode="True" SortExpression="RealName">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="Service" HeaderText="服务" HtmlEncode="False" SortExpression="Service">
+                    <asp:BoundField DataField="Service" HeaderText="服务" HtmlEncode="True" SortExpression="Service">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="TaskId" HeaderText="任务" HtmlEncode="False" SortExpression="TaskId">
+                    <asp:BoundField DataField="TaskId" HeaderText="任务" HtmlEncode="True" SortExpression="TaskId">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="Parameters" HeaderText="操作记录,添加,编辑,删除参数" HtmlEncode="False" SortExpression="Parameters">
+                    <asp:BoundField DataField="Parameters" HeaderText="操作记录,添加,编辑,删除参数" HtmlEncode="True" SortExpression="Parameters">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="ClientIp" HeaderText="IP地址" HtmlEncode="False" SortExpression="ClientIp">
+                    <asp:BoundField DataField="ClientIp" HeaderText="IP地址" HtmlEncode="True" SortExpression="ClientIp">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="ServerIp" HeaderText="IP地址" HtmlEncode="False" SortExpression="ServerIp">
+                    <asp:BoundField DataField="ServerIp" HeaderText="IP地址" HtmlEncode="True" SortExpression="ServerIp">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="UrlReferrer" HeaderText="上一网络地址" HtmlEncode="False" SortExpression="UrlReferrer">
+                    <asp:BoundField DataField="UrlReferrer" HeaderText="上一网络地址" HtmlEncode="True" SortExpression="UrlReferrer">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="WebUrl" HeaderText="网络地址" HtmlEncode="False" SortExpression="WebUrl">
+                    <asp:BoundField DataField="WebUrl" HeaderText="网络地址" HtmlEncode="True" SortExpression="WebUrl">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="ElapsedTicks" HeaderText="耗时" HtmlEncode="False" SortExpression="ElapsedTicks">
+                    <asp:BoundField DataField="ElapsedTicks" HeaderText="耗时" HtmlEncode="True" SortExpression="ElapsedTicks">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="StartTime" HeaderText="开始时间" HtmlEncode="False" DataFormatString="{0:yyyy-MM-dd}" SortExpression="StartTime">
+                    <asp:BoundField DataField="StartTime" HeaderText="开始时间" HtmlEncode="True" DataFormatString="{0:yyyy-MM-dd}" SortExpression="StartTime">
                         <HeaderStyle Width="120px" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="Description" HeaderText="描述" HtmlEncode="False" SortExpression="Description">
+                    <asp:BoundField DataField="Description" HeaderText="描述" HtmlEncode="True" SortExpression="Description">
                         <HeaderStyle HorizontalAlign="Center" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="CreateBy" HeaderText="创建人" HtmlEncode="False" SortExpression="CreateBy">
+                    <asp:BoundField DataField="CreateBy" HeaderText="创建人" HtmlEncode="True" SortExpression="CreateBy">
                         <HeaderStyle Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="CreateTime" HeaderText="创建时间" HtmlEncode="False" SortExpression="CreateTime" DataFormatString="{0:yyyy-MM-dd HH:mm:ss}">
+                    <asp:BoundField DataField="CreateTime" HeaderText="创建时间" HtmlEncode="True" SortExpression="CreateTime" DataFormatString="{0:yyyy-MM-dd HH:mm:ss}">
                         <HeaderStyle Width="120px" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="UpdateBy" HeaderText="修改人" HtmlEncode="False" SortExpression="UpdateBy">
+                    <asp:BoundField DataField="UpdateBy" HeaderText="修改人" HtmlEncode="True" SortExpression="UpdateBy">
                         <HeaderStyle Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>
 
-                    <asp:BoundField DataField="UpdateTime" HeaderText="修改时间" HtmlEncode="False" SortExpression="UpdateTime" DataFormatString="{0:yyyy-MM-dd HH:mm:ss}">
+                    <asp:BoundField DataField="UpdateTime" HeaderText="修改时间" HtmlEncode="True" SortExpression="UpdateTime" DataFormatString="{0:yyyy-MM-dd HH:mm:ss}">
                         <HeaderStyle Width="120px" Font-Bold="False" />
                         <ItemStyle Wrap="False" />
                     </asp:BoundField>

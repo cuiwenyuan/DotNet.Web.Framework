@@ -273,7 +273,7 @@ public partial class BaseModuleEdit : BasePage
             {
                 WebUtil.SetDropDownListValue(ddlSystemCode, SystemCode);
                 // hdUserId.Value = entity.UserId;
-                // lblUserName.Text = entity.UserName;
+                // lblUserName.Text = Server.HtmlEncode(entity.UserName);
                 // hdParentId.Value = entity.ParentId;
                 if (entity.ParentId > 0)
                 {

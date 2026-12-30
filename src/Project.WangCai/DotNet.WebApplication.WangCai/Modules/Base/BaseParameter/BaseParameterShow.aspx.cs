@@ -83,32 +83,32 @@ public partial class BaseParameterShow : BasePage
 
             if (entity.SystemCode != null)
             {
-                lblSystemCode.Text = entity.SystemCode.Replace("\r\n", "<br />");
+                lblSystemCode.Text = Server.HtmlEncode(entity.SystemCode).Replace("\r\n", "<br />");
             }
 
             if (entity.CategoryCode != null)
             {
-                lblCategoryCode.Text = entity.CategoryCode.Replace("\r\n", "<br />");
+                lblCategoryCode.Text = Server.HtmlEncode(entity.CategoryCode).Replace("\r\n", "<br />");
             }
 
             if (entity.ParameterId != null)
             {
-                lblParameterId.Text = entity.ParameterId.Replace("\r\n", "<br />");
+                lblParameterId.Text = Server.HtmlEncode(entity.ParameterId).Replace("\r\n", "<br />");
             }
 
             if (entity.ParameterCode != null)
             {
-                lblParameterCode.Text = entity.ParameterCode.Replace("\r\n", "<br />");
+                lblParameterCode.Text = Server.HtmlEncode(entity.ParameterCode).Replace("\r\n", "<br />");
             }
 
             if (entity.ParameterContent != null)
             {
-                lblParameterContent.Text = entity.ParameterContent.Replace("\r\n", "<br />");
+                lblParameterContent.Text = Server.HtmlEncode(entity.ParameterContent).Replace("\r\n", "<br />");
             }
 
             if (entity.Description != null)
             {
-                lblDescription.Text = entity.Description.Replace("\r\n", "<br />");
+                lblDescription.Text = Server.HtmlEncode(entity.Description).Replace("\r\n", "<br />");
             }
 
         }

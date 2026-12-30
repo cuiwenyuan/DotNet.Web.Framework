@@ -83,17 +83,17 @@ public partial class BaseDictionaryShow : BasePage
 
             //if (entity.TenantId != null)
             //{
-                lblTenantId.Text = entity.TenantId.ToString();
+                lblTenantId.Text = Server.HtmlEncode(entity.TenantId.ToString());
             //}
 
             if (entity.Code != null)
             {
-                lblCode.Text = entity.Code.Replace("\r\n", "<br />");
+                lblCode.Text = Server.HtmlEncode(entity.Code).Replace("\r\n", "<br />");
             }
 
             if (entity.Name != null)
             {
-                lblName.Text = entity.Name.Replace("\r\n", "<br />");
+                lblName.Text = Server.HtmlEncode(entity.Name).Replace("\r\n", "<br />");
             }
 
             //if (entity.IsTree != null)
@@ -103,17 +103,17 @@ public partial class BaseDictionaryShow : BasePage
 
             //if (entity.AllowEdit != null)
             //{
-                lblAllowEdit.Text = entity.AllowEdit.ToString();
+                lblAllowEdit.Text = Server.HtmlEncode(entity.AllowEdit.ToString());
             //}
 
             //if (entity.AllowDelete != null)
             //{
-                lblAllowDelete.Text = entity.AllowDelete.ToString();
+                lblAllowDelete.Text = Server.HtmlEncode(entity.AllowDelete.ToString());
             //}
 
             if (entity.Description != null)
             {
-                lblDescription.Text = entity.Description.Replace("\r\n", "<br />");
+                lblDescription.Text = Server.HtmlEncode(entity.Description).Replace("\r\n", "<br />");
             }
 
         }
