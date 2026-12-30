@@ -7,7 +7,6 @@ using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
-using System.Runtime.Remoting.Messaging;
 using System.Text;
 using System.Web;
 using System.Web.Caching;
@@ -23,18 +22,25 @@ namespace DotNet.WebApi
     /// </summary>
     public class ApiContext
     {
+        private const string ContextItemKey = "ApiContext.Current";
+
         /// <summary>
-        /// 获取当前 操作上下文 (为每个处理浏览器请求的服务器线程 单独创建 操作上下文)
+        /// 获取当前操作上下文（按 HTTP 请求隔离，存储于 HttpContext.Items，请求结束自动释放，杜绝线程池复用串号）
         /// </summary>
         public static ApiContext Current
         {
             get
             {
-                var oContext = CallContext.GetData(typeof(ApiContext).Name) as ApiContext;
+                var httpContext = HttpContext.Current;
+                if (httpContext == null)
+                {
+                    return new ApiContext();
+                }
+                var oContext = httpContext.Items[ContextItemKey] as ApiContext;
                 if (oContext == null)
                 {
                     oContext = new ApiContext();
-                    CallContext.SetData(typeof(ApiContext).Name, oContext);
+                    httpContext.Items[ContextItemKey] = oContext;
                 }
                 return oContext;
             }
@@ -42,7 +48,7 @@ namespace DotNet.WebApi
 
         #region 请求级缓存
 
-        // ApiContext.Current 按逻辑请求保存在 CallContext 中，以下字段只在当前请求内有效，
+        // ApiContext.Current 按 HTTP 请求保存在 HttpContext.Items 中，以下字段只在当前请求内有效，
         // 避免同一请求中多次解码 JWT、重复查库与重复获取权限集合
         private bool _jwtResolved;
         private bool _jwtValidated;
