@@ -164,8 +164,8 @@ $(function () {
         //console.log(values.name);
         if (values.id !== 0) {
             $('#hfProvince').val(values.name);
-            $('#hfCity').val();
-            $('#hfDistrict').val();
+            $('#hfCity').val('');
+            $('#hfDistrict').val('');
         }
     });
 
@@ -174,7 +174,7 @@ $(function () {
         //console.log(values);
         if (values.id !== 0) {
             $('#hfCity').val(values.name);
-            $('#hfDistrict').val();
+            $('#hfDistrict').val('');
         }
     });
 
