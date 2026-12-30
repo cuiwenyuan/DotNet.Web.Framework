@@ -30,6 +30,11 @@ namespace DotNet.WebApplication.Modules.Base.Tools
             {
                 _currentUserInfo = (CurrentUserInfo)HttpContext.Current.Session["UserInfo"];
             }
+            if (_currentUserInfo == null)
+            {
+                context.Response.Write(new AshxResult().Fail("登录会话已过期，请重新登录后再试！"));
+                return;
+            }
             //取得处事类型
             var action = RequestUtil.GetQueryString("action").ToLower();
             //写操作强制 POST 并校验同源（读操作白名单内放行 GET）
@@ -103,9 +108,9 @@ namespace DotNet.WebApplication.Modules.Base.Tools
                     context.Response.Write(new AshxResult().Fail("所选记录编号有误，请重试！"));
                     return;
                 }
-                else if (manager.GetEntity(i) != null && !manager.GetEntity(i).CompanyId.Equals(_currentUserInfo.CompanyId))
+                else if (!IsOperableCompanyUser(manager.GetEntity(i)))
                 {
-                    context.Response.Write(new AshxResult().Fail("您只操作本公司用户的权限，请重试！"));
+                    context.Response.Write(new AshxResult().Fail("所选用户不存在或不属于本公司，您只能操作本公司用户！"));
                     return;
                 }
                 
@@ -156,9 +161,9 @@ namespace DotNet.WebApplication.Modules.Base.Tools
                     context.Response.Write(new AshxResult().Fail("所选记录编号有误，请重试！"));
                     return;
                 }
-                else if (manager.GetEntity(i) != null && !manager.GetEntity(i).CompanyId.Equals(_currentUserInfo.CompanyId))
+                else if (!IsOperableCompanyUser(manager.GetEntity(i)))
                 {
-                    context.Response.Write(new AshxResult().Fail("您只操作本公司用户的权限，请重试！"));
+                    context.Response.Write(new AshxResult().Fail("所选用户不存在或不属于本公司，您只能操作本公司用户！"));
                     return;
                 }
             }
@@ -208,9 +213,9 @@ namespace DotNet.WebApplication.Modules.Base.Tools
                     context.Response.Write(new AshxResult().Fail("所选记录编号有误，请重试！"));
                     return;
                 }
-                else if (manager.GetEntity(i) != null && !manager.GetEntity(i).CompanyId.Equals(_currentUserInfo.CompanyId))
+                else if (!IsOperableCompanyUser(manager.GetEntity(i)))
                 {
-                    context.Response.Write(new AshxResult().Fail("您只操作本公司用户的权限，请重试！"));
+                    context.Response.Write(new AshxResult().Fail("所选用户不存在或不属于本公司，您只能操作本公司用户！"));
                     return;
                 }
             }
@@ -260,9 +265,9 @@ namespace DotNet.WebApplication.Modules.Base.Tools
                     context.Response.Write(new AshxResult().Fail("所选记录编号有误，请重试！"));
                     return;
                 }
-                else if (manager.GetEntity(i) != null && !manager.GetEntity(i).CompanyId.Equals(_currentUserInfo.CompanyId))
+                else if (!IsOperableCompanyUser(manager.GetEntity(i)))
                 {
-                    context.Response.Write(new AshxResult().Fail("您只操作本公司用户的权限，请重试！"));
+                    context.Response.Write(new AshxResult().Fail("所选用户不存在或不属于本公司，您只能操作本公司用户！"));
                     return;
                 }
             }
@@ -313,9 +318,9 @@ namespace DotNet.WebApplication.Modules.Base.Tools
                     context.Response.Write(new AshxResult().Fail("用户编号格式有误，请重试！"));
                     return;
                 }
-                else if (manager.GetEntity(i) != null && !manager.GetEntity(i).CompanyId.Equals(_currentUserInfo.CompanyId))
+                else if (!IsOperableCompanyUser(manager.GetEntity(i)))
                 {
-                    context.Response.Write(new AshxResult().Fail("您只操作本公司用户的权限，请重试！"));
+                    context.Response.Write(new AshxResult().Fail("所选用户不存在或不属于本公司，您只能操作本公司用户！"));
                     return;
                 }
             }
@@ -332,6 +337,22 @@ namespace DotNet.WebApplication.Modules.Base.Tools
                 {
                     context.Response.Write(new AshxResult().Fail("角色编号格式有误，请重试！"));
                     return;
+                }
+            }
+            //非超级管理员只能给本公司用户分配本人也拥有的角色，防止借批量授权提权到管理员角色
+            var currentIsSuperAdmin = _currentUserInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled;
+            if (!currentIsSuperAdmin)
+            {
+                var roleManager = new BaseRoleManager();
+                var basePage = new BasePage();
+                foreach (var rId in roleIds)
+                {
+                    var roleEntity = roleManager.GetEntity(rId.ToInt());
+                    if (roleEntity == null || !basePage.IsUserInRole(roleEntity.Code))
+                    {
+                        context.Response.Write(new AshxResult().Fail("您只能分配本人拥有的角色，无权分配其他角色！"));
+                        return;
+                    }
                 }
             }
             var recordCount = userIds.Count() * roleIds.Count();
@@ -380,9 +401,9 @@ namespace DotNet.WebApplication.Modules.Base.Tools
                     context.Response.Write(new AshxResult().Fail("用户编号格式有误，请重试！"));
                     return;
                 }
-                else if (manager.GetEntity(i) != null && !manager.GetEntity(i).CompanyId.Equals(_currentUserInfo.CompanyId))
+                else if (!IsOperableCompanyUser(manager.GetEntity(i)))
                 {
-                    context.Response.Write(new AshxResult().Fail("您只操作本公司用户的权限，请重试！"));
+                    context.Response.Write(new AshxResult().Fail("所选用户不存在或不属于本公司，您只能操作本公司用户！"));
                     return;
                 }
             }
@@ -447,9 +468,9 @@ namespace DotNet.WebApplication.Modules.Base.Tools
                     context.Response.Write(new AshxResult().Fail("用户编号格式有误，请重试！"));
                     return;
                 }
-                else if (manager.GetEntity(i) != null && !manager.GetEntity(i).CompanyId.Equals(_currentUserInfo.CompanyId))
+                else if (!IsOperableCompanyUser(manager.GetEntity(i)))
                 {
-                    context.Response.Write(new AshxResult().Fail("您只操作本公司用户的权限，请重试！"));
+                    context.Response.Write(new AshxResult().Fail("所选用户不存在或不属于本公司，您只能操作本公司用户！"));
                     return;
                 }
             }
@@ -515,9 +536,9 @@ namespace DotNet.WebApplication.Modules.Base.Tools
                     context.Response.Write(new AshxResult().Fail("用户编号格式有误，请重试！"));
                     return;
                 }
-                else if (manager.GetEntity(i) != null && !manager.GetEntity(i).CompanyId.Equals(_currentUserInfo.CompanyId))
+                else if (!IsOperableCompanyUser(manager.GetEntity(i)))
                 {
-                    context.Response.Write(new AshxResult().Fail("您只操作本公司用户的权限，请重试！"));
+                    context.Response.Write(new AshxResult().Fail("所选用户不存在或不属于本公司，您只能操作本公司用户！"));
                     return;
                 }
             }
@@ -555,6 +576,15 @@ namespace DotNet.WebApplication.Modules.Base.Tools
                 context.Response.Write(new AshxResult().Fail("菜单模块移除失败" + (recordCount - result) + "条，请重试！"));
                 return;
             }
+        }
+        #endregion
+
+        #region 本公司用户判断（CompanyId int 与 CurrentUserInfo.CompanyId string 统一转 int 比较）
+        private bool IsOperableCompanyUser(BaseUserEntity targetUser)
+        {
+            return targetUser != null
+                && _currentUserInfo != null
+                && targetUser.CompanyId == _currentUserInfo.CompanyId.ToInt();
         }
         #endregion
 
