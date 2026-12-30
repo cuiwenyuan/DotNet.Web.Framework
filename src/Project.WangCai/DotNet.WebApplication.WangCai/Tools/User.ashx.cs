@@ -348,12 +348,18 @@ namespace DotNet.WebApplication.Tools
             var userLogonManager = new BaseUserLogonManager(_currentUserInfo);
             try
             {
-                //检查所有在线用户状态，并踢掉过期在线用户
-                result = userLogonManager.CheckOnline();
+                // 全量在线巡检（CheckOnline，基础库注释为“服务器专用”）由服务端定时任务与登录节流负责，
+                // 客户端心跳不再触发，否则 N 个在线用户每 60 秒会各触发一次全表巡检（O(N²)/分钟）
                 //获取一下当前用户的最新状态
                 var entity = userLogonManager.GetEntityByUserId(_currentUserInfo.UserId);
+                if (entity == null)
+                {
+                    // 无在线记录（被清理/用户被删除），按强制下线处理
+                    message = "forcelogout";
+                    result = 0;
+                }
                 //离线时，强制退出，不管是否允许并发
-                if (entity.UserOnline == 0)
+                else if (entity.UserOnline == 0)
                 {
                     //Business.WebUtil.Logout(false, _currentUserInfo);
                     //返回用户已被强制下线的信息
@@ -361,7 +367,7 @@ namespace DotNet.WebApplication.Tools
                     result = 0;
                 }
                 //不允许并发时，当前用户本地的OpenId和服务器上的最新的OpenId不一致，就强制退出
-                else if (entity.ConcurrentUser == 0 && !entity.OpenId.Equals(_currentUserInfo.OpenId))
+                else if (entity.ConcurrentUser == 0 && !string.Equals(entity.OpenId, _currentUserInfo.OpenId, StringComparison.Ordinal))
                 {
                     //Business.WebUtil.Logout(false, _currentUserInfo);
                     //返回用户已在其它电脑重复登录的信息
@@ -374,8 +380,6 @@ namespace DotNet.WebApplication.Tools
                     userLogonManager.Online(_currentUserInfo.UserId, 1, true);
                     result = 1;
                 }
-                
-                LogUtil.WriteLog("UserName: " + _currentUserInfo.UserName + ", UserId: " + _currentUserInfo.Id + ", OpenId: " + _currentUserInfo.OpenId, "Refresh");
             }
             catch (Exception ex)
             {

@@ -7,12 +7,17 @@
             dataType: "json",
             success: function (data) {
                 if (data.status === 0) {
-                    var errorMessage = '<b>被迫下线</b><br>您的账号已于其它电脑设备登录，当前登录被迫强制退出。';
-                    if (data.message.indexOf('repeatlogin') >= 0) {
+                    var msg = data.message || '';
+                    var errorMessage = '';
+                    if (msg.indexOf('repeatlogin') >= 0) {
                         errorMessage = '<b>被迫下线</b><br>您的账号已于其它电脑设备登录，当前登录被迫强制退出。';
                     }
-                    else if (data.message.indexOf('forcelogout') >= 0) {
+                    else if (msg.indexOf('forcelogout') >= 0) {
                         errorMessage = '<b>断网提示</b><br>您之前网络连接中断时间超过3分钟，请重新登录。';
+                    }
+                    // 仅对明确的“重复登录/强制下线”原因弹窗；会话过期等其它返回由后续操作自然跳转登录页，避免误报“被迫下线”
+                    if (!errorMessage) {
+                        return;
                     }
                     layer.closeAll('dialog');
                     layer.open({
