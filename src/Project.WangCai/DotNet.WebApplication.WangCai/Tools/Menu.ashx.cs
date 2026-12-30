@@ -46,6 +46,37 @@ namespace DotNet.WebApplication.Tools
 
         }
 
+        #region 输出编码辅助
+        /// <summary>HTML 属性值编码</summary>
+        private static string Attr(string value)
+        {
+            return HttpUtility.HtmlAttributeEncode(value ?? string.Empty);
+        }
+
+        /// <summary>HTML 文本编码</summary>
+        private static string Text(string value)
+        {
+            return HttpUtility.HtmlEncode(value ?? string.Empty);
+        }
+
+        /// <summary>过滤危险协议（javascript:/data:/vbscript:），防止菜单 URL 注入脚本</summary>
+        private static string SafeUrl(string value)
+        {
+            if (value.IsNullOrEmpty())
+            {
+                return string.Empty;
+            }
+            var trimmed = value.Trim();
+            if (trimmed.StartsWith("javascript:", StringComparison.OrdinalIgnoreCase)
+                || trimmed.StartsWith("data:", StringComparison.OrdinalIgnoreCase)
+                || trimmed.StartsWith("vbscript:", StringComparison.OrdinalIgnoreCase))
+            {
+                return string.Empty;
+            }
+            return trimmed;
+        }
+        #endregion
+
         #region 获取顶级菜单
         private void GetTopMenuList(HttpContext context)
         {
@@ -62,10 +93,10 @@ namespace DotNet.WebApplication.Tools
                     foreach (var entity in entityList)
                     {
                         context.Response.Write("<div class=\"list-group\">\n");
-                        context.Response.Write("<h1 title=\"" + entity.Name + "\">");
+                        context.Response.Write("<h1 title=\"" + Attr(entity.Name) + "\">");
                         if (!entity.ImageUrl.IsNullOrEmpty())
                         {
-                            context.Response.Write("<img src=\"" + entity.ImageUrl + "\" />");
+                            context.Response.Write("<img src=\"" + Attr(SafeUrl(entity.ImageUrl)) + "\" />");
                         }
                         context.Response.Write("</h1>\n");
                         context.Response.Write("</div>\n");
@@ -94,6 +125,7 @@ namespace DotNet.WebApplication.Tools
             //是否输出开始标签
             var writeStart = false;
             var i = 0;
+            var entityCount = entityList.Count();
             foreach (var entity in entityList)
             {
                 i++;
@@ -101,10 +133,10 @@ namespace DotNet.WebApplication.Tools
                 if (isTop)
                 {
                     context.Response.Write("<div class=\"list-group\">\n");
-                    context.Response.Write("<h1 title=\"" + entity.Name + "\"");
+                    context.Response.Write("<h1 title=\"" + Attr(entity.Name) + "\"");
                     if (!entity.NavigateUrl.IsNullOrEmpty())
                     {
-                        context.Response.Write(" url=\"" + entity.NavigateUrl + "\" target=\"" + entity.Target + "\">");
+                        context.Response.Write(" url=\"" + Attr(SafeUrl(entity.NavigateUrl)) + "\" target=\"" + Attr(entity.Target) + "\">");
                     }
                     else
                     {
@@ -112,7 +144,7 @@ namespace DotNet.WebApplication.Tools
                     }
                     if (!entity.ImageUrl.IsNullOrEmpty())
                     {
-                        context.Response.Write("<img src=\"" + entity.ImageUrl + "\" />");
+                        context.Response.Write("<img src=\"" + Attr(SafeUrl(entity.ImageUrl)) + "\" />");
                     }
                     else
                     {
@@ -122,12 +154,12 @@ namespace DotNet.WebApplication.Tools
                     context.Response.Write("<div class=\"list-wrap\">\n");
                     if (!entity.NavigateUrl.IsNullOrEmpty())
                     {
-                        context.Response.Write("<a href=\"" + entity.NavigateUrl + "\" target=\"" + entity.Target + "\">");
-                        context.Response.Write("<h2>" + entity.Name + "<i></i></h2></a>\n");
+                        context.Response.Write("<a href=\"" + Attr(SafeUrl(entity.NavigateUrl)) + "\" target=\"" + Attr(entity.Target) + "\">");
+                        context.Response.Write("<h2>" + Text(entity.Name) + "<i></i></h2></a>\n");
                     }
                     else
                     {
-                        context.Response.Write("<h2>" + entity.Name + "<i></i></h2>\n");
+                        context.Response.Write("<h2>" + Text(entity.Name) + "<i></i></h2>\n");
                     }
                     //调用自身迭代
                     GetSubMenu(context, listModuleEntity, entity.Id.ToString(), false);
@@ -142,23 +174,23 @@ namespace DotNet.WebApplication.Tools
                         context.Response.Write("<ul>\n");
                     }
                     context.Response.Write("<li>\n");
-                    context.Response.Write("<a navid=\"" + entity.Code + "\"");
+                    context.Response.Write("<a navid=\"" + Attr(entity.Code) + "\"");
                     if (!entity.NavigateUrl.IsNullOrEmpty())
                     {
-                        context.Response.Write(" href=\"" + entity.NavigateUrl + "\"");
+                        context.Response.Write(" href=\"" + Attr(SafeUrl(entity.NavigateUrl)) + "\"");
                     }
                     if (!entity.ImageUrl.IsNullOrEmpty())
                     {
-                        context.Response.Write(" menuicon=\"" + entity.ImageUrl + "\"");
+                        context.Response.Write(" menuicon=\"" + Attr(SafeUrl(entity.ImageUrl)) + "\"");
                     }
-                    context.Response.Write(" target=\"" + entity.Target + "\">\n");
-                    context.Response.Write("<span>" + entity.Name + "</span>\n");
+                    context.Response.Write(" target=\"" + Attr(entity.Target) + "\">\n");
+                    context.Response.Write("<span>" + Text(entity.Name) + "</span>\n");
                     context.Response.Write("</a>\n");
                     //调用自身迭代
                     GetSubMenu(context, listModuleEntity, entity.Id.ToString(), false);
                     context.Response.Write("</li>\n");
 
-                    if (i == entityList.ToList<BaseModuleEntity>().Count())
+                    if (i == entityCount)
                     {
                         context.Response.Write("</ul>\n");
                     }

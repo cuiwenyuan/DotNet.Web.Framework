@@ -51,6 +51,55 @@ namespace DotNet.WebApplication.Tools
 
         }
 
+        #region 输出编码辅助
+        /// <summary>HTML 属性值编码</summary>
+        private static string Attr(string value)
+        {
+            return HttpUtility.HtmlAttributeEncode(value ?? string.Empty);
+        }
+
+        /// <summary>HTML 文本编码</summary>
+        private static string Text(string value)
+        {
+            return HttpUtility.HtmlEncode(value ?? string.Empty);
+        }
+
+        /// <summary>内联 JS 字符串字面量编码</summary>
+        private static string Js(string value)
+        {
+            return HttpUtility.JavaScriptStringEncode(value ?? string.Empty);
+        }
+
+        /// <summary>过滤危险协议（javascript:/data:/vbscript:），防止菜单 URL 注入脚本</summary>
+        private static string SafeUrl(string value)
+        {
+            if (value.IsNullOrEmpty())
+            {
+                return string.Empty;
+            }
+            var trimmed = value.Trim();
+            if (trimmed.StartsWith("javascript:", StringComparison.OrdinalIgnoreCase)
+                || trimmed.StartsWith("data:", StringComparison.OrdinalIgnoreCase)
+                || trimmed.StartsWith("vbscript:", StringComparison.OrdinalIgnoreCase))
+            {
+                return string.Empty;
+            }
+            return trimmed;
+        }
+
+        /// <summary>URL 作为 HTML 属性值输出</summary>
+        private static string UrlAttr(string value)
+        {
+            return Attr(SafeUrl(value));
+        }
+
+        /// <summary>URL 作为内联 JS 字符串输出</summary>
+        private static string UrlJs(string value)
+        {
+            return Js(SafeUrl(value));
+        }
+        #endregion
+
         #region 获取顶级菜单
         private void GetTopMenuList(HttpContext context)
         {
@@ -69,10 +118,10 @@ namespace DotNet.WebApplication.Tools
                         foreach (var entity in entityList)
                         {
                             context.Response.Write("<div class=\"list-group\">\n");
-                            context.Response.Write("<h1 title=\"" + entity.Name + "\">");
+                            context.Response.Write("<h1 title=\"" + Attr(entity.Name) + "\">");
                             if (!entity.ImageUrl.IsNullOrEmpty())
                             {
-                                context.Response.Write("<img src=\"" + entity.ImageUrl + "\" />");
+                                context.Response.Write("<img src=\"" + UrlAttr(entity.ImageUrl) + "\" />");
                             }
                             context.Response.Write("</h1>\n");
                             context.Response.Write("</div>\n");
@@ -104,6 +153,7 @@ namespace DotNet.WebApplication.Tools
             //是否输出开始标签
             var writeStart = false;
             var i = 0;
+            var entityCount = entityList.Count();
             foreach (var entity in entityList)
             {
                 i++;
@@ -111,10 +161,10 @@ namespace DotNet.WebApplication.Tools
                 if (isTop)
                 {
                     context.Response.Write("<div class=\"list-group\">\n");
-                    context.Response.Write("<h1 title=\"" + entity.Name + "\"");
+                    context.Response.Write("<h1 title=\"" + Attr(entity.Name) + "\"");
                     if (!entity.NavigateUrl.IsNullOrEmpty())
                     {
-                        context.Response.Write(" id=\"" + entity.Id + "\" navurl=\"" + entity.NavigateUrl + "\" target=\"" + entity.Target + "\">");
+                        context.Response.Write(" id=\"" + Attr(entity.Id.ToString()) + "\" navurl=\"" + UrlAttr(entity.NavigateUrl) + "\" target=\"" + Attr(entity.Target) + "\">");
                     }
                     else
                     {
@@ -122,7 +172,7 @@ namespace DotNet.WebApplication.Tools
                     }
                     if (!entity.ImageUrl.IsNullOrEmpty())
                     {
-                        context.Response.Write("<img src=\"" + entity.ImageUrl + "\" />");
+                        context.Response.Write("<img src=\"" + UrlAttr(entity.ImageUrl) + "\" />");
                     }
                     else
                     {
@@ -133,12 +183,12 @@ namespace DotNet.WebApplication.Tools
                     if (!entity.NavigateUrl.IsNullOrEmpty())
                     {
                         //context.Response.Write("<a href=\"" + entity.NavigateUrl + "\" target=\"" + entity.Target + "\">");
-                        context.Response.Write("<a navurl=\"" + entity.NavigateUrl + "\" onclick=\"openTab('" + entity.Id + "','" + entity.NavigateUrl + "','" + entity.Name + "')\" href =\"javascript:;\">");
-                        context.Response.Write("<h2>" + entity.Name + "<i></i></h2></a>\n");
+                        context.Response.Write("<a navurl=\"" + UrlAttr(entity.NavigateUrl) + "\" onclick=\"openTab('" + Js(entity.Id.ToString()) + "','" + UrlJs(entity.NavigateUrl) + "','" + Js(entity.Name) + "')\" href =\"javascript:;\">");
+                        context.Response.Write("<h2>" + Text(entity.Name) + "<i></i></h2></a>\n");
                     }
                     else
                     {
-                        context.Response.Write("<h2>" + entity.Name + "<i></i></h2>\n");
+                        context.Response.Write("<h2>" + Text(entity.Name) + "<i></i></h2>\n");
                     }
                     //调用自身迭代
                     GetSubMenu(context, listModuleEntity, entity.Id.ToString(), false);
@@ -153,25 +203,25 @@ namespace DotNet.WebApplication.Tools
                         context.Response.Write("<ul>\n");
                     }
                     context.Response.Write("<li>\n");
-                    context.Response.Write("<a navid=\"" + entity.Id + "\"");
+                    context.Response.Write("<a navid=\"" + Attr(entity.Id.ToString()) + "\"");
                     if (!entity.NavigateUrl.IsNullOrEmpty())
                     {
                         //context.Response.Write(" href=\"" + entity.NavigateUrl + "\"");
-                        context.Response.Write(" navurl=\"" + entity.NavigateUrl + "\" onclick=\"openTab('" + entity.Id + "','" + entity.NavigateUrl + "','" + entity.Name + "')\" href =\"javascript:;\"");
+                        context.Response.Write(" navurl=\"" + UrlAttr(entity.NavigateUrl) + "\" onclick=\"openTab('" + Js(entity.Id.ToString()) + "','" + UrlJs(entity.NavigateUrl) + "','" + Js(entity.Name) + "')\" href =\"javascript:;\"");
                     }
                     if (!entity.ImageUrl.IsNullOrEmpty())
                     {
-                        context.Response.Write(" menuicon=\"" + entity.ImageUrl + "\"");
+                        context.Response.Write(" menuicon=\"" + UrlAttr(entity.ImageUrl) + "\"");
                     }
                     //context.Response.Write(" target=\"" + entity.Target + "\">\n");
                     context.Response.Write(">\n");
-                    context.Response.Write("<span>" + entity.Name + "</span>\n");
+                    context.Response.Write("<span>" + Text(entity.Name) + "</span>\n");
                     context.Response.Write("</a>\n");
                     //调用自身迭代
                     GetSubMenu(context, listModuleEntity, entity.Id.ToString(), false);
                     context.Response.Write("</li>\n");
 
-                    if (i == entityList.ToList<BaseModuleEntity>().Count())
+                    if (i == entityCount)
                     {
                         context.Response.Write("</ul>\n");
                     }
