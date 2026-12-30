@@ -35,7 +35,7 @@ namespace DotNet.WebApi
                     var body = actionExecutedContext.Request?.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
                     if (!string.IsNullOrEmpty(body))
                     {
-                        logContent = string.Concat(logContent, $"\nJson: {(body.Length > 1024 ? body.Substring(0, 1024) : body)}");
+                        logContent = string.Concat(logContent, $"\nJson: {SensitiveLogMasker.Mask(body.Length > 1024 ? body.Substring(0, 1024) : body)}");
                     }
                 }
                 catch (Exception readException)

@@ -66,8 +66,8 @@ namespace DotNet.WebApi
             {
                 RequestId = requestId,
                 // 请求参数只序列化一次，OnActionExecuted 直接复用
-                ActionArguments = ignoreContent ? "ContentIgnored" : JsonUtil.ObjectToJson(actionContext.ActionArguments),
-                RequestParameters = ApiContext.GetRequestParameters(!ignoreContent),
+                ActionArguments = ignoreContent ? "ContentIgnored" : SensitiveLogMasker.Mask(JsonUtil.ObjectToJson(actionContext.ActionArguments)),
+                RequestParameters = ignoreContent ? "ContentIgnored" : SensitiveLogMasker.Mask(ApiContext.GetRequestParameters(true)),
                 ClientIp = BaseSystemInfo.WebApiMonitorEnabled ? Utils.GetIp() : null
             };
             actionContext.Request.Properties[MonitorStateKey] = state;

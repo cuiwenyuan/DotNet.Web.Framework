@@ -269,6 +269,7 @@
     <Compile Include="Common\ApiContext.cs" />
     <Compile Include="Common\Swagger.cs" />
     <Compile Include="Common\RateLimiter.cs" />
+    <Compile Include="Common\SensitiveLogMasker.cs" />
     <Compile Include="Common\VerificationCodeManager.cs" />
     <Compile Include="Controllers\BaseCalendarController.cs" />
     <Compile Include="Controllers\BaseChangeLogController.cs" />
