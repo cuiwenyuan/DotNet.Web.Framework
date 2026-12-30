@@ -72,12 +72,16 @@ public partial class BaseUserOAuthShow : BasePage
             Page.Response.Redirect(WebUtil.NotFoundPage);
             Page.Response.End();
         }
-        //else if (!(UserInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled) && UserInfo.CompanyId.ToInt() != entity.UserCompanyId && entity.UserCompanyId != 0)
-        //{
-            ////重新定向到内容没找到页面
-            //Page.Response.Redirect(WebUtil.NotFoundPage);
-            //Page.Response.End();
-        //}
+        else if (!(UserInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled) && entity.UserId.ToString() != UserInfo.Id)
+        {
+            var targetUser = new BaseUserManager(UserInfo).GetEntity(entity.UserId.ToString());
+            if (targetUser == null || targetUser.CompanyId != UserInfo.CompanyId.ToInt())
+            {
+                //跨公司访问重定向到内容没找到页面
+                Page.Response.Redirect(WebUtil.NotFoundPage);
+                Page.Response.End();
+            }
+        }
         else
         {
 
@@ -98,12 +102,14 @@ public partial class BaseUserOAuthShow : BasePage
 
             if (entity.AccessToken != null)
             {
-                lblAccessToken.Text = Server.HtmlEncode(entity.AccessToken).Replace("\r\n", "<br />");
+                var isSuperAdmin = UserInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled;
+                lblAccessToken.Text = isSuperAdmin ? Server.HtmlEncode(entity.AccessToken).Replace("\r\n", "<br />") : "******";
             }
 
             if (entity.RefreshToken != null)
             {
-                lblRefreshToken.Text = Server.HtmlEncode(entity.RefreshToken).Replace("\r\n", "<br />");
+                var isSuperAdmin = UserInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled;
+                lblRefreshToken.Text = isSuperAdmin ? Server.HtmlEncode(entity.RefreshToken).Replace("\r\n", "<br />") : "******";
             }
 
             if (entity.OpenId != null)
@@ -201,18 +207,8 @@ public partial class BaseUserOAuthShow : BasePage
         {
             allowAccess = true;
         }
-        //判断是否为系统自带的角色
-        if (!allowAccess && (IsUserInRole("BaseGuest") || IsUserInRole("BaseOperator") || IsUserInRole("BaseAuditor") || IsUserInRole("BaseSupervisor") || IsUserInRole("BaseAdmin")))
-        {
-            allowAccess = true;
-        }
         //判断是否含有以本模块编码开头的角色
         if (!allowAccess && IsUserHasRoleStartWith("BaseBaseUserOAuth"))
-        {
-            allowAccess = true;
-        }
-        //模块的权限
-        if (!allowAccess && (IsUserInRole("BaseGuest") || IsUserInRole("BaseOperator") || IsUserInRole("BaseAuditor") || IsUserInRole("BaseSupervisor") || IsUserInRole("BaseAdmin")))
         {
             allowAccess = true;
         }

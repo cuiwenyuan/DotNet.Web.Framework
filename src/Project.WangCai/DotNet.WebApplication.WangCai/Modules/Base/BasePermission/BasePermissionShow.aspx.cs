@@ -72,12 +72,12 @@ public partial class BasePermissionShow : BasePage
             Page.Response.Redirect(WebUtil.NotFoundPage);
             Page.Response.End();
         }
-        //else if (!(UserInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled) && UserInfo.CompanyId.ToInt() != entity.UserCompanyId && entity.UserCompanyId != 0)
-        //{
-            ////重新定向到内容没找到页面
-            //Page.Response.Redirect(WebUtil.NotFoundPage);
-            //Page.Response.End();
-        //}
+        else if (!(UserInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled) && UserInfo.CompanyId.ToInt() != entity.CompanyId && entity.CompanyId != 0)
+        {
+            //重新定向到内容没找到页面
+            Page.Response.Redirect(WebUtil.NotFoundPage);
+            Page.Response.End();
+        }
         else
         {
 
@@ -201,18 +201,8 @@ public partial class BasePermissionShow : BasePage
         {
             allowAccess = true;
         }
-        //判断是否为系统自带的角色
-        if (!allowAccess && (IsUserInRole("BaseGuest") || IsUserInRole("BaseOperator") || IsUserInRole("BaseAuditor") || IsUserInRole("BaseSupervisor") || IsUserInRole("BaseAdmin")))
-        {
-            allowAccess = true;
-        }
         //判断是否含有以本模块编码开头的角色
         if (!allowAccess && IsUserHasRoleStartWith("BaseBasePermission"))
-        {
-            allowAccess = true;
-        }
-        //模块的权限
-        if (!allowAccess && (IsUserInRole("BaseGuest") || IsUserInRole("BaseOperator") || IsUserInRole("BaseAuditor") || IsUserInRole("BaseSupervisor") || IsUserInRole("BaseAdmin")))
         {
             allowAccess = true;
         }

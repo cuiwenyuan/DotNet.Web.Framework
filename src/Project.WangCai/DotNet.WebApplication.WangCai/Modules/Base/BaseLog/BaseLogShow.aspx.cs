@@ -72,12 +72,12 @@ public partial class BaseLogShow : BasePage
             Page.Response.Redirect(WebUtil.NotFoundPage);
             Page.Response.End();
         }
-        //else if (!(UserInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled) && UserInfo.CompanyId.ToInt() != entity.UserCompanyId && entity.UserCompanyId != 0)
-        //{
-            ////重新定向到内容没找到页面
-            //Page.Response.Redirect(WebUtil.NotFoundPage);
-            //Page.Response.End();
-        //}
+        else if (!(UserInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled) && UserInfo.CompanyId.ToInt() != entity.CompanyId && entity.CompanyId != 0)
+        {
+            //重新定向到内容没找到页面
+            Page.Response.Redirect(WebUtil.NotFoundPage);
+            Page.Response.End();
+        }
         else
         {
 
@@ -233,11 +233,6 @@ public partial class BaseLogShow : BasePage
         }
         //判断权限是否是子系统、父/本模块管理员
         if (!allowAccess && (IsUserInRole("BaseAdmin") || IsUserInRole("BaseLogAdmin")))
-        {
-            allowAccess = true;
-        }
-        //判断权限是否是子系统、父/本模块访客
-        if (!allowAccess && (IsUserInRole("BaseGuest") || IsUserInRole("BaseLogGuest")))
         {
             allowAccess = true;
         }

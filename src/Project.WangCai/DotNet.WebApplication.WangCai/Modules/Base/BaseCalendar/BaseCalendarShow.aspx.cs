@@ -181,18 +181,8 @@ public partial class BaseCalendarShow : BasePage
         {
             allowAccess = true;
         }
-        //判断是否为系统自带的角色
-        if (!allowAccess && (IsUserInRole("BaseGuest") || IsUserInRole("BaseOperator") || IsUserInRole("BaseAuditor") || IsUserInRole("BaseSupervisor") || IsUserInRole("BaseAdmin")))
-        {
-            allowAccess = true;
-        }
         //判断是否含有以本模块编码开头的角色
         if (!allowAccess && IsUserHasRoleStartWith("BaseBaseCalendar"))
-        {
-            allowAccess = true;
-        }
-        //模块的权限
-        if (!allowAccess && (IsUserInRole("BaseGuest") || IsUserInRole("BaseOperator") || IsUserInRole("BaseAuditor") || IsUserInRole("BaseSupervisor") || IsUserInRole("BaseAdmin")))
         {
             allowAccess = true;
         }

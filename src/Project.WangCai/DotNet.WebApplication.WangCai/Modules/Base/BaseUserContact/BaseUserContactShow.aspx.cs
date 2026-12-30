@@ -72,12 +72,12 @@ public partial class BaseUserContactShow : BasePage
             Page.Response.Redirect(WebUtil.NotFoundPage);
             Page.Response.End();
         }
-        //else if (!(UserInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled) && UserInfo.CompanyId.ToInt() != entity.UserCompanyId && entity.UserCompanyId != 0)
-        //{
-            ////重新定向到内容没找到页面
-            //Page.Response.Redirect(WebUtil.NotFoundPage);
-            //Page.Response.End();
-        //}
+        else if (!(UserInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled) && UserInfo.CompanyId.ToInt() != entity.CompanyId && entity.CompanyId != 0)
+        {
+            //重新定向到内容没找到页面
+            Page.Response.Redirect(WebUtil.NotFoundPage);
+            Page.Response.End();
+        }
         else
         {
 
@@ -93,7 +93,10 @@ public partial class BaseUserContactShow : BasePage
 
             if (entity.Email != null)
             {
-                lblEmail.Text = Server.HtmlEncode(entity.Email).Replace("\r\n", "<br />");
+                var canViewEmail = UserInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled
+                    || entity.UserId.ToString() == UserInfo.Id
+                    || entity.ShowEmail == 1;
+                lblEmail.Text = canViewEmail ? Server.HtmlEncode(entity.Email).Replace("\r\n", "<br />") : "不公开";
             }
 
             //if (entity.EmailValidated != null)
@@ -108,7 +111,10 @@ public partial class BaseUserContactShow : BasePage
 
             if (entity.Mobile != null)
             {
-                lblMobile.Text = Server.HtmlEncode(entity.Mobile).Replace("\r\n", "<br />");
+                var canViewMobile = UserInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled
+                    || entity.UserId.ToString() == UserInfo.Id
+                    || entity.ShowMobile == 1;
+                lblMobile.Text = canViewMobile ? Server.HtmlEncode(entity.Mobile).Replace("\r\n", "<br />") : "不公开";
             }
 
             //if (entity.MobileValidated != null)
@@ -271,18 +277,8 @@ public partial class BaseUserContactShow : BasePage
         {
             allowAccess = true;
         }
-        //判断是否为系统自带的角色
-        if (!allowAccess && (IsUserInRole("BaseGuest") || IsUserInRole("BaseOperator") || IsUserInRole("BaseAuditor") || IsUserInRole("BaseSupervisor") || IsUserInRole("BaseAdmin")))
-        {
-            allowAccess = true;
-        }
         //判断是否含有以本模块编码开头的角色
         if (!allowAccess && IsUserHasRoleStartWith("BaseBaseUserContact"))
-        {
-            allowAccess = true;
-        }
-        //模块的权限
-        if (!allowAccess && (IsUserInRole("BaseGuest") || IsUserInRole("BaseOperator") || IsUserInRole("BaseAuditor") || IsUserInRole("BaseSupervisor") || IsUserInRole("BaseAdmin")))
         {
             allowAccess = true;
         }

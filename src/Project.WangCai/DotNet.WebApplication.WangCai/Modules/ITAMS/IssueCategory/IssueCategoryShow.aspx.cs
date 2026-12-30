@@ -72,12 +72,6 @@ public partial class IssueCategoryShow : BasePage
             Page.Response.Redirect(WebUtil.NotFoundPage);
             Page.Response.End();
         }
-        //else if (!(UserInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled) && !UserInfo.CompanyId.Equals(entity.UserCompanyId.ToString()) && entity.UserCompanyId != 0)
-        //{
-            ////重新定向到内容没找到页面
-            //Page.Response.Redirect(WebUtil.NotFoundPage);
-            //Page.Response.End();
-        //}
         else
         {
 
