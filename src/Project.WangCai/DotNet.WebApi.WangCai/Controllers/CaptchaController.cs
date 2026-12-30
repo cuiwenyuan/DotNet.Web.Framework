@@ -160,6 +160,65 @@ namespace DotNet.WebApi.Controllers
         }
         #endregion
 
+        #region RegisterMobileCode发送小程序注册手机验证码
+
+        /// <summary>
+        /// 发送小程序注册手机验证码（匿名可用，按 IP 限频，目标手机号 60 秒发送间隔）
+        /// </summary>
+        [HttpPost]
+        [AllowAnonymous]
+        [SwaggerResponse(HttpStatusCode.OK, Type = typeof(JsonResult<int>))]
+        public HttpResponseMessage RegisterMobileCode(string mobile)
+        {
+            var result = 0;
+            var baseResult = new BaseResult();
+            var isValid = true;
+            var clientIp = Utils.GetIp();
+            if (!RateLimiter.IsAllowed("register-mobile-code:ip:" + clientIp, 10, TimeSpan.FromHours(1)))
+            {
+                isValid = false;
+                baseResult.StatusCode = Status.Error.ToString();
+                baseResult.StatusMessage = "操作过于频繁，请稍后再试！";
+            }
+            if (isValid && mobile.IsNullOrEmpty())
+            {
+                isValid = false;
+                baseResult.StatusCode = "Validation Failed";
+                baseResult.StatusMessage = "请输入手机号码";
+            }
+            if (isValid && !ValidateUtil.IsMobile(mobile))
+            {
+                isValid = false;
+                baseResult.StatusCode = "Validation Failed";
+                baseResult.StatusMessage = "请输入正确的手机号码";
+            }
+            if (isValid)
+            {
+                if (VerificationCodeManager.TrySendMobile(VerificationCodeManager.SceneRegisterMobile, mobile, out var error))
+                {
+                    result = 1;
+                    baseResult.Status = true;
+                    baseResult.StatusCode = Status.Ok.ToString();
+                    baseResult.StatusMessage = "验证码已发送，请查收";
+                }
+                else
+                {
+                    baseResult.StatusCode = Status.Error.ToString();
+                    baseResult.StatusMessage = error;
+                }
+            }
+            var jsonResult = new JsonResult<int>
+            {
+                RecordCount = baseResult.RecordCount,
+                Status = baseResult.Status,
+                StatusCode = baseResult.StatusCode,
+                StatusMessage = baseResult.StatusMessage,
+                Data = result
+            };
+            return Request.CreateResponse(HttpStatusCode.OK, jsonResult);
+        }
+        #endregion
+
         #region ResetPasswordEmail发送重置密码邮箱验证码
 
         /// <summary>

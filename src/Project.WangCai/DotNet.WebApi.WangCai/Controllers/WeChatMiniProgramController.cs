@@ -154,7 +154,17 @@ namespace DotNet.WebApi.Controllers
 
             if (isValid)
             {
-
+                var clientIp = Utils.GetIp();
+                if (!RateLimiter.IsAllowed("wx-phone:ip:" + clientIp, 30, TimeSpan.FromMinutes(15))
+                    || !RateLimiter.IsAllowed("wx-phone:open:" + oAuthOpenId, 10, TimeSpan.FromMinutes(15)))
+                {
+                    isValid = false;
+                    baseResult.StatusCode = Status.Error.ToString();
+                    baseResult.StatusMessage = "请求过于频繁，请稍后再试！";
+                }
+            }
+            if (isValid)
+            {
                 entity = WeChatMiniProgramOAuthUtil.GetPhoneNumber(encryptedData, iv, sessionKey);
                 if (entity != null)
                 {
@@ -199,12 +209,14 @@ namespace DotNet.WebApi.Controllers
         /// <param name="oAuthUnionId">微信小程序UnionId</param>
         /// <param name="description">描述</param>
         /// <param name="miniProgram">小程序</param>
+        /// <param name="code">wx.login() 返回的登录凭证 code（必传，用于服务端核验 openId 归属）</param>
+        /// <param name="captcha">手机验证码（开启短信服务或配置强制校验时必传）</param>
         /// <remarks>返回结果</remarks>
         /// <returns></returns>
         [HttpPost]
         [SwaggerResponse(HttpStatusCode.OK, Type = typeof(JsonResult<WeChatUserInfo>))]
         [AllowAnonymous]
-        public HttpResponseMessage Register(string oAuthOpenId, string mobile, string nickName, string gender, string avatarUrl = null, string country = null, string province = null, string city = null, string oAuthUnionId = null, string description = null, string miniProgram = null)
+        public HttpResponseMessage Register(string oAuthOpenId, string mobile, string nickName, string gender, string avatarUrl = null, string country = null, string province = null, string city = null, string oAuthUnionId = null, string description = null, string miniProgram = null, string code = null, string captcha = null)
         {
             var weChatUserInfo = new WeChatUserInfo();
             var baseResult = new BaseResult();
@@ -224,8 +236,40 @@ namespace DotNet.WebApi.Controllers
                 baseResult.StatusMessage = "系统未开放新用户注册！";
             }
 
+            //注册接口按 IP 限频，防止恶意批量注册或预占他人手机号
+            var registerIp = Utils.GetIp();
+            if (isValid && !RateLimiter.IsAllowed("wx-register:ip:" + registerIp, 10, TimeSpan.FromHours(1)))
+            {
+                isValid = false;
+                baseResult.StatusCode = Status.Error.ToString();
+                baseResult.StatusMessage = "提交过于频繁，请稍后再试！";
+                LogUtil.WriteLog("WeChatMiniProgram.Register 触发频率限制 ip=" + registerIp, "Register");
+            }
             //Get Parameter
-            //OpenId
+            //必须通过微信 code 换取可信 openId，不能信任前端传入的 oAuthOpenId
+            if (isValid && string.IsNullOrWhiteSpace(code))
+            {
+                isValid = false;
+                baseResult.StatusCode = "参数错误：code";
+                baseResult.StatusMessage = "请提供微信登录凭证 code！";
+            }
+            if (isValid)
+            {
+                var snsInfo = WeChatMiniProgramOAuthUtil.GetSnsInfo(code, null, null, miniProgram);
+                if (snsInfo == null || string.IsNullOrWhiteSpace(snsInfo.OpenId))
+                {
+                    isValid = false;
+                    baseResult.StatusCode = Status.Error.ToString();
+                    baseResult.StatusMessage = "微信登录凭证校验失败，请重新获取 code！";
+                }
+                else
+                {
+                    oAuthOpenId = snsInfo.OpenId;
+                    oAuthUnionId = snsInfo.UnionId;
+                    var cacheTime = TimeSpan.FromMilliseconds(86400000);
+                    CacheUtil.Cache<string>("wechatminiprogram" + oAuthOpenId, () => snsInfo.SessionKey, true, true, cacheTime);
+                }
+            }
             if (isValid && string.IsNullOrWhiteSpace(oAuthOpenId))
             {
                 isValid = false;
@@ -251,6 +295,15 @@ namespace DotNet.WebApi.Controllers
                 isValid = false;
                 baseResult.StatusCode = "参数错误：手机";
                 baseResult.StatusMessage = "请提供正确的手机号码！";
+            }
+            //开启短信服务或显式要求时，必须验证手机号归属的短信验证码，防止冒用他人手机号预注册
+            var smsEnabled = DataUtil.ToBoolean(ConfigurationUtil.AppSettings("SmsEnabled", false), false);
+            var requireMobileCaptcha = smsEnabled || DataUtil.ToBoolean(ConfigurationUtil.AppSettings("WeChatRegisterRequireMobileCaptcha", false), false);
+            if (isValid && requireMobileCaptcha && !VerificationCodeManager.Verify(VerificationCodeManager.SceneRegisterMobile, mobile, captcha))
+            {
+                isValid = false;
+                baseResult.StatusCode = "参数错误：captcha";
+                baseResult.StatusMessage = "手机验证码错误或已失效！";
             }
             //昵称
             if (isValid && string.IsNullOrWhiteSpace(nickName))
@@ -529,7 +582,6 @@ namespace DotNet.WebApi.Controllers
         /// <remarks>返回登录结果和JWT</remarks>
         /// <returns>Token</returns>
         [HttpPost]
-        [HttpGet]
         [AllowAnonymous]
         [MonitorContentIgnored]
         [SwaggerResponse(HttpStatusCode.OK, Type = typeof(JsonResult<WeChatUserInfo>))]
@@ -562,16 +614,45 @@ namespace DotNet.WebApi.Controllers
                 baseResult.StatusMessage = "请提供登录密码";
             }
 
+            var clientIp = Utils.GetIp();
+            var failKey = string.Empty;
+            if (isValid)
+            {
+                if (!RateLimiter.IsAllowed("wx-get-token:ip:" + clientIp, 120, TimeSpan.FromHours(1), out var ipRetryAfter))
+                {
+                    isValid = false;
+                    baseResult.StatusCode = "请求过于频繁";
+                    baseResult.StatusMessage = "登录尝试过于频繁，请稍后再试！";
+                    LogUtil.WriteLog("WeChatMiniProgram.GetToken 触发频率限制 ip=" + clientIp + ", userName=" + userName, "WeChatMiniProgram");
+                }
+                else
+                {
+                    failKey = "wx-get-token:fail:" + userName.Trim().ToLowerInvariant() + ":" + clientIp;
+                    if (RateLimiter.IsBlocked(failKey, 5, TimeSpan.FromMinutes(15), out var lockRetryAfter))
+                    {
+                        isValid = false;
+                        baseResult.StatusCode = "登录失败次数过多";
+                        baseResult.StatusMessage = "登录失败次数过多，请稍后再试！";
+                        LogUtil.WriteLog("WeChatMiniProgram.GetToken 登录失败次数过多已临时锁定 ip=" + clientIp + ", userName=" + userName, "WeChatMiniProgram");
+                    }
+                }
+            }
             if (isValid)
             {
                 //有什么权限的人才可以登录到系统
                 var permissionCode = string.Empty;
-                userInfo = WebUtil.Logon(userName, password, string.Empty, permissionCode, Utils.GetIp(), systemCode, true, false, true, out var statusCode, out var statusMessage);
+                userInfo = WebUtil.Logon(userName, password, string.Empty, permissionCode, clientIp, systemCode, true, false, true, out var statusCode, out var statusMessage);
                 if (userInfo != null)
                 {
+                    RateLimiter.ClearFailure(failKey, TimeSpan.FromMinutes(15));
                     weChatUserInfo.UserInfo = new BaseUserManager(userInfo).GetViewEntity(userInfo.Id);
                     weChatUserInfo.Token = WebUtil.GenerateJwt(userInfo.UserId, userInfo.OpenId, 168);
                     baseResult.Status = true;
+                }
+                else
+                {
+                    var failCount = RateLimiter.RecordFailure(failKey, TimeSpan.FromMinutes(15));
+                    LogUtil.WriteLog("WeChatMiniProgram.GetToken 登录失败 ip=" + clientIp + ", userName=" + userName + ", status=" + statusCode + ", failCount=" + failCount, "WeChatMiniProgram");
                 }
                 baseResult.StatusCode = statusCode.ToString();
                 baseResult.StatusMessage = statusMessage;

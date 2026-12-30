@@ -23,6 +23,9 @@ namespace DotNet.WebApi
         /// <summary>忘记密码/重置密码场景</summary>
         public const string SceneResetPassword = "reset-password";
 
+        /// <summary>小程序注册绑定手机号场景</summary>
+        public const string SceneRegisterMobile = "register-mobile";
+
         private const int CodeLength = 6;
         private const int MaxVerifyAttempts = 5;
         private static readonly TimeSpan CodeExpiration = TimeSpan.FromMinutes(5);
