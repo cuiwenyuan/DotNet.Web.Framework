@@ -20,10 +20,27 @@ namespace DotNet.WebApi.Controllers
     /// </summary>
     public class TokenController : ApiController
     {
+        /// <summary>同一账号+IP 连续登录失败次数上限</summary>
+        private const int MaxLoginFailCount = 5;
+
+        /// <summary>同一账号+IP 登录失败计数窗口</summary>
+        private static readonly TimeSpan LoginFailWindow = TimeSpan.FromMinutes(15);
+
+        /// <summary>JWT 最长会话时长（从登录起算，Refresh 不能突破该上限）</summary>
+        private static readonly TimeSpan JwtMaxSession = TimeSpan.FromDays(7);
+
+        /// <summary>JWT 会话起点缓存保留时长（需大于 JwtMaxSession）</summary>
+        private static readonly TimeSpan JwtOriginTtl = TimeSpan.FromDays(30);
+
+        private static string GetJwtOriginKey(int userId, string openId)
+        {
+            return "JwtOrigin:" + userId + ":" + (openId ?? string.Empty);
+        }
+
         #region Get 获取Token
 
         /// <summary>
-        /// 获取Token，使用用户名和密码登录
+        /// 获取Token，使用用户名和密码登录（仅 POST，避免密码出现在 URL）
         /// </summary>
         /// <param name="userName">用户名</param>
         /// <param name="password">密码</param>
@@ -31,7 +48,6 @@ namespace DotNet.WebApi.Controllers
         /// <remarks>返回登录结果和JWT</remarks>
         /// <returns>Token</returns>
         [HttpPost]
-        [HttpGet]        
         [AllowAnonymous]
         [MonitorContentIgnored]
         [SwaggerResponse(HttpStatusCode.OK, Type = typeof(JsonResult<string>))]
@@ -43,17 +59,6 @@ namespace DotNet.WebApi.Controllers
 
             //先退出一下当前的登录，万一同一个域下部署，本地Cookie会有问题
             WebUtil.Logout(false);
-
-            if (WebUtil.UserIsLogon())
-            {
-                //先退出一下当前的登录，万一同一个域下部署，本地Cookie会有问题
-                WebUtil.Logout(false);
-
-                //isValid = false;
-                //baseResult.Status = true;
-                //baseResult.StatusCode = Status.UserOnline.ToString();
-                //baseResult.StatusMessage = Status.UserOnline.ToDescription();
-            }
 
             var userInfo = ApiContext.GetUserInfo();
 
@@ -75,15 +80,44 @@ namespace DotNet.WebApi.Controllers
                 baseResult.StatusMessage = "请提供登录密码";
             }
 
+            var clientIp = Utils.GetIp();
+            // 按 IP 限制整体尝试频率，防止对多账号撞库
+            if (isValid && !RateLimiter.IsAllowed("token-login:ip:" + clientIp, 60, TimeSpan.FromMinutes(15)))
+            {
+                isValid = false;
+                baseResult.StatusCode = Status.Error.ToString();
+                baseResult.StatusMessage = "请求过于频繁，请稍后再试！";
+            }
+            // 同一账号 + IP 连续失败计数，失败过多临时锁定
+            var failKey = "token-login:fail:" + (userName ?? string.Empty).Trim().ToLowerInvariant() + ":" + clientIp;
+            var failCount = 0;
+            if (isValid)
+            {
+                failCount = CacheUtil.Get<int>(failKey, false);
+                if (failCount >= MaxLoginFailCount)
+                {
+                    isValid = false;
+                    baseResult.StatusCode = Status.Error.ToString();
+                    baseResult.StatusMessage = "登录失败次数过多，请稍后再试！";
+                }
+            }
+
             if (isValid)
             {
                 //有什么权限的人才可以登录到系统
                 var permissionCode = string.Empty;
-                userInfo = WebUtil.Logon(userName, password, string.Empty, permissionCode, Utils.GetIp(), BaseSystemInfo.SystemCode, true, false, true, out var statusCode, out var statusMessage);
+                userInfo = WebUtil.Logon(userName, password, string.Empty, permissionCode, clientIp, systemCode, true, false, true, out var statusCode, out var statusMessage);
                 if (userInfo != null)
                 {
                     token = WebUtil.GenerateJwt(userInfo.UserId, userInfo.OpenId);
                     baseResult.Status = true;
+                    CacheUtil.Remove(failKey, false);
+                    // 记录会话起点，供 Refresh 控制最长会话时长，避免无限期滑动续期
+                    CacheUtil.Set<string>(GetJwtOriginKey(userInfo.UserId, userInfo.OpenId), DateTime.UtcNow.Ticks.ToString(), JwtOriginTtl, false);
+                }
+                else
+                {
+                    CacheUtil.Set<int>(failKey, failCount + 1, LoginFailWindow, false);
                 }
                 baseResult.StatusCode = statusCode.ToString();
                 baseResult.StatusMessage = statusMessage;
@@ -108,7 +142,7 @@ namespace DotNet.WebApi.Controllers
         /// <summary>
         /// 刷新Token
         /// </summary>
-        /// <remarks>返回刷新后的JWT</remarks>
+        /// <remarks>返回刷新后的JWT；仅当前 token 可解析、用户仍启用且未超过最长会话时长时有效</remarks>
         /// <returns>Token</returns>
         [HttpGet]
         [SwaggerResponse(HttpStatusCode.OK, Type = typeof(JsonResult<string>))]
@@ -116,22 +150,48 @@ namespace DotNet.WebApi.Controllers
         {
             var token = string.Empty;
             var baseResult = new BaseResult();
-            var isValid = true;
 
-            //Get Parameter
-
-            if (isValid)
+            var result = WebUtil.DecodeJwt(ApiContext.Current.Token, out string json, out int userId, out string openId);
+            if (!result || userId <= 0)
             {
-                //有什么权限的人才可以登录到系统
-                var permissionCode = string.Empty;
-                var result = WebUtil.DecodeJwt(ApiContext.Current.Token, out string json, out int userId, out string openId);
-                if (result)
+                baseResult.Status = false;
+                baseResult.StatusCode = Status.Error.ToString();
+                baseResult.StatusMessage = "令牌无效或已过期，请重新登录！";
+            }
+            else
+            {
+                var userEntity = new BaseUserManager().GetEntity(userId);
+                if (userEntity == null || userEntity.Deleted == 1 || userEntity.Enabled == 0)
                 {
-                    token = WebUtil.GenerateJwt(userId, openId);
-                    baseResult.Status = true;
+                    baseResult.Status = false;
+                    baseResult.StatusCode = Status.Error.ToString();
+                    baseResult.StatusMessage = "账号不存在或已被停用，请重新登录！";
                 }
-                baseResult.StatusCode = Status.Ok.ToString();
-                baseResult.StatusMessage = Status.Ok.ToDescription();
+                else
+                {
+                    var originKey = GetJwtOriginKey(userId, openId);
+                    var originTicks = CacheUtil.Get<string>(originKey, false);
+                    if (originTicks.IsNullOrEmpty() || !long.TryParse(originTicks, out var origin))
+                    {
+                        // 缓存缺失（如服务重启/多节点）时以当前时间作为起点，仍受最长会话时长限制
+                        origin = DateTime.UtcNow.Ticks;
+                        CacheUtil.Set<string>(originKey, origin.ToString(), JwtOriginTtl, false);
+                    }
+                    if (DateTime.UtcNow.Ticks - origin > JwtMaxSession.Ticks)
+                    {
+                        CacheUtil.Remove(originKey, false);
+                        baseResult.Status = false;
+                        baseResult.StatusCode = Status.Error.ToString();
+                        baseResult.StatusMessage = "登录已过期，请重新登录！";
+                    }
+                    else
+                    {
+                        token = WebUtil.GenerateJwt(userId, openId);
+                        baseResult.Status = true;
+                        baseResult.StatusCode = Status.Ok.ToString();
+                        baseResult.StatusMessage = Status.Ok.ToDescription();
+                    }
+                }
             }
 
             var jsonResult = new JsonResult<string>
