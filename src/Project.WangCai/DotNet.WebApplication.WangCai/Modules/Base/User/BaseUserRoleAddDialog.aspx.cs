@@ -435,7 +435,7 @@ public partial class BaseUserRoleAddDialog : BasePage
         //fieldList.Add("TypeName", "类型名称");
 
         //导出数据到临时文件
-        var filePath = Server.MapPath("../../../ExportFiles/" + "BaseRole.xlsx");
+        var filePath = Server.MapPath("../../../ExportFiles/" + "BaseRole" + (UserInfo != null ? "-" + UserInfo.Id : "") + "-" + DateTime.Now.ToFileTime() + ".xlsx");
         ExcelUtil.ExportXlsxByNpoi(dt, fieldList, filePath);
         //下载文件
         Response.Redirect("../../../Download.aspx?FilePath=" + filePath, false);

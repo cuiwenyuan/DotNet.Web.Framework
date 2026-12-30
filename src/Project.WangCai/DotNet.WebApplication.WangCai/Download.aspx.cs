@@ -76,7 +76,7 @@ public partial class Download : BasePage
         // 从服务器下载文件
         if (!_filePath.IsNullOrEmpty())
         {
-            // 安全修复：仅允许下载 UploadFiles 目录下的文件，防止路径穿越读取任意文件
+            // 安全修复：仅允许下载 UploadFiles（上传附件）与 ExportFiles（各列表页导出的临时文件）目录下的文件，防止路径穿越读取任意文件
             var fullPath = ResolveAllowedFilePath(_filePath);
             if (fullPath.IsNullOrEmpty())
             {
@@ -95,7 +95,12 @@ public partial class Download : BasePage
 
     #region 文件路径与类型安全校验
     /// <summary>
-    /// 解析并校验下载路径：必须位于 ~/UploadFiles 下，禁止路径穿越与危险脚本/配置文件扩展名
+    /// 允许下载的目录白名单（相对应用根路径）
+    /// </summary>
+    private static readonly string[] AllowedRoots = { "~/UploadFiles", "~/ExportFiles" };
+
+    /// <summary>
+    /// 解析并校验下载路径：必须位于 ~/UploadFiles 或 ~/ExportFiles 下，禁止路径穿越与危险脚本/配置文件扩展名
     /// </summary>
     private string ResolveAllowedFilePath(string filePath)
     {
@@ -112,13 +117,24 @@ public partial class Download : BasePage
         {
             relativePath = "/" + relativePath;
         }
-        if (!relativePath.StartsWith("/UploadFiles/", StringComparison.OrdinalIgnoreCase))
+        // 找到匹配的白名单根目录（如 /ExportFiles/... 或 /UploadFiles/...）
+        string allowedRoot = null;
+        foreach (var root in AllowedRoots)
+        {
+            var rootRelative = root.Substring(1).TrimEnd('/') + "/";
+            if (relativePath.StartsWith(rootRelative, StringComparison.OrdinalIgnoreCase))
+            {
+                allowedRoot = root;
+                break;
+            }
+        }
+        if (allowedRoot == null)
         {
             return null;
         }
         try
         {
-            var root = Server.MapPath("~/UploadFiles");
+            var root = Server.MapPath(allowedRoot);
             if (root.IsNullOrEmpty())
             {
                 return null;
