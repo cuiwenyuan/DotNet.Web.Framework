@@ -24,7 +24,7 @@
                 </tr>
                 <tr>
                     <td>
-                        <pre><asp:Literal ID="litErrorMsg" runat="server"></asp:Literal><br><asp:Literal ID="litStackInfo" runat="server"></asp:Literal>
+                        <pre><asp:Literal ID="litErrorMsg" runat="server" Mode="Encode"></asp:Literal><br><asp:Literal ID="litStackInfo" runat="server" Mode="Encode"></asp:Literal>
                         </pre>
                     </td>
                 </tr>
