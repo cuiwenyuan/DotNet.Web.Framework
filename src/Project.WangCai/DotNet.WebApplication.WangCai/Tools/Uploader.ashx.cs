@@ -88,22 +88,7 @@ namespace DotNet.WebApplication.Tools
             //}
             //如上传成功，统一保存到上传日志表
             var dic = JsonUtil.DataRowFromJson(msg);
-            if (dic != null)
-            {
-                var status = dic["status"].ToInt();
-                if (status == 1)
-                {
-                    var entity = new BaseUploadLogEntity
-                    {
-                        FileName = dic["name"].ToString(),
-                        FilePath = dic["path"].ToString(),
-                        FileSize = dic["size"].ToInt(),
-                        FileExtension = dic["ext"].ToString(),
-                        SortCode = 1
-                    };
-                    new BaseUploadLogManager(_currentUserInfo).Add(entity);
-                }
-            }
+            AddUploadLog(dic);
             //返回成功信息
             context.Response.Write(msg);
             context.Response.End();
@@ -173,7 +158,12 @@ namespace DotNet.WebApplication.Tools
             var uploadedFileName = string.Empty;
             var msg = string.Empty;
 
-            fileString = fileString.Substring(fileString.IndexOf("base64,", StringComparison.OrdinalIgnoreCase) + 7);
+            // 仅在带 data:...;base64, 前缀时截取前缀之后的数据；没有前缀时按纯 Base64 处理，避免 IndexOf=-1 时截掉前 6 位
+            var base64Index = fileString.IndexOf("base64,", StringComparison.OrdinalIgnoreCase);
+            if (base64Index >= 0)
+            {
+                fileString = fileString.Substring(base64Index + 7);
+            }
             msg = webUpload.Base64SaveAs(fileString, out uploadedFileName, subFolder, isThumbnail);
 
             ////删除已存在的旧文件，旧文件不为空且应是上传文件，防止跨目录删除
@@ -184,22 +174,7 @@ namespace DotNet.WebApplication.Tools
             //}
             //如上传成功，统一保存到上传日志表
             var dic = JsonUtil.DataRowFromJson(msg);
-            if (dic != null)
-            {
-                var status = dic["status"].ToInt();
-                if (status == 1)
-                {
-                    var entity = new BaseUploadLogEntity
-                    {
-                        FileName = dic["name"].ToString(),
-                        FilePath = dic["path"].ToString(),
-                        FileSize = dic["size"].ToInt(),
-                        FileExtension = dic["ext"].ToString(),
-                        SortCode = 1
-                    };
-                    new BaseUploadLogManager(_currentUserInfo).Add(entity);
-                }
-            }
+            AddUploadLog(dic);
             //返回成功信息
             context.Response.Write(msg);
             context.Response.End();
@@ -228,30 +203,25 @@ namespace DotNet.WebApplication.Tools
             var webUpload = new WebUpload();
             var remsg = webUpload.FileSaveAs(imgFile, subFolder, false, iswater);
             var dic = JsonUtil.DataRowFromJson(remsg);
-            var status = dic["status"].ToString();
-            var msg = dic["message"].ToString();
-            if (status == "0")
+            if (dic == null || !dic.ContainsKey("status"))
             {
-                ShowError(context, msg);
+                ShowError(context, "上传失败，请重试！");
+                return;
+            }
+            var status = GetDicString(dic, "status");
+            var msg = GetDicString(dic, "message");
+            if (msg.IsNullOrEmpty())
+            {
+                msg = GetDicString(dic, "msg");
+            }
+            if (status != "1")
+            {
+                ShowError(context, msg.IsNullOrEmpty() ? "上传失败，请重试！" : msg);
                 return;
             }
             //如上传成功，统一保存到上传日志表
-            if (status.ToInt() == 1)
-            {
-                if (dic != null)
-                {
-                    var entity = new BaseUploadLogEntity
-                    {
-                        FileName = dic["name"].ToString(),
-                        FilePath = dic["path"].ToString(),
-                        FileSize = dic["size"].ToInt(),
-                        FileExtension = dic["ext"].ToString(),
-                        SortCode = 1
-                    };
-                    new BaseUploadLogManager(_currentUserInfo).Add(entity);
-                }
-            }
-            var filePath = dic["path"].ToString(); //取得上传后的路径
+            AddUploadLog(dic);
+            var filePath = GetDicString(dic, "path"); //取得上传后的路径
             var hash = new Hashtable();
             hash["error"] = 0;
             hash["url"] = filePath;
@@ -388,7 +358,11 @@ namespace DotNet.WebApplication.Tools
                 var dir = new DirectoryInfo(dirList[i]);
                 var hash = new Hashtable();
                 hash["is_dir"] = true;
-                hash["has_file"] = dir.GetFileSystemInfos().Length > 0;
+                // 惰性枚举并在找到第一个条目后停止，避免 GetFileSystemInfos() 为每个目录构造完整数组
+                using (var entries = Directory.EnumerateFileSystemEntries(dirList[i]).GetEnumerator())
+                {
+                    hash["has_file"] = entries.MoveNext();
+                }
                 hash["filesize"] = 0;
                 hash["is_photo"] = false;
                 hash["filetype"] = "";
@@ -396,6 +370,7 @@ namespace DotNet.WebApplication.Tools
                 hash["datetime"] = dir.LastWriteTime.ToString("yyyy-MM-dd HH:mm:ss");
                 dirFileList.Add(hash);
             }
+            var fileTypeArray = fileTypes.Split(',');
             for (var i = 0; i < fileList.Length; i++)
             {
                 var file = new FileInfo(fileList[i]);
@@ -403,8 +378,10 @@ namespace DotNet.WebApplication.Tools
                 hash["is_dir"] = false;
                 hash["has_file"] = false;
                 hash["filesize"] = file.Length;
-                hash["is_photo"] = Array.IndexOf(fileTypes.Split(','), file.Extension.Substring(1).ToLower()) >= 0;
-                hash["filetype"] = file.Extension.Substring(1);
+                // 无扩展名文件（Path.GetExtension 返回空串）不再抛 ArgumentOutOfRangeException
+                var fileExtension = Path.GetExtension(file.Name).TrimStart('.').ToLowerInvariant();
+                hash["is_photo"] = Array.IndexOf(fileTypeArray, fileExtension) >= 0;
+                hash["filetype"] = fileExtension;
                 hash["filename"] = file.Name;
                 hash["datetime"] = file.LastWriteTime.ToString("yyyy-MM-dd HH:mm:ss");
                 dirFileList.Add(hash);
@@ -464,6 +441,47 @@ namespace DotNet.WebApplication.Tools
             catch
             {
                 return false;
+            }
+        }
+        #endregion
+
+        #region 上传结果解析辅助
+        /// <summary>
+        /// 安全读取上传结果行中的列值：行或列缺失、值为 DBNull 时返回空字符串，避免 NullReferenceException
+        /// </summary>
+        private static string GetDicString(Dictionary<string, object> dic, string column)
+        {
+            if (dic == null || !dic.ContainsKey(column) || dic[column] == null)
+            {
+                return string.Empty;
+            }
+            return dic[column].ToString();
+        }
+
+        /// <summary>
+        /// 上传成功（status=1）时写入上传日志；解析失败或字段缺失时安全跳过
+        /// </summary>
+        private void AddUploadLog(Dictionary<string, object> dic)
+        {
+            if (GetDicString(dic, "status").ToInt() != 1)
+            {
+                return;
+            }
+            try
+            {
+                var entity = new BaseUploadLogEntity
+                {
+                    FileName = GetDicString(dic, "name"),
+                    FilePath = GetDicString(dic, "path"),
+                    FileSize = GetDicString(dic, "size").ToInt(),
+                    FileExtension = GetDicString(dic, "ext"),
+                    SortCode = 1
+                };
+                new BaseUploadLogManager(_currentUserInfo).Add(entity);
+            }
+            catch (Exception ex)
+            {
+                LogUtil.WriteException(ex);
             }
         }
         #endregion
