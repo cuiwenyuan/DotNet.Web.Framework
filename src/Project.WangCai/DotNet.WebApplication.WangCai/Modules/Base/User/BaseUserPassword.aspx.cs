@@ -217,21 +217,30 @@ public partial class BaseUserPassword : BasePage
     private bool CheckInput(string newPassword, string confirmPassword)
     {
         var checkInput = string.Empty;
-        // 密码验证
-        if (!BaseSystemInfo.CheckPasswordStrength)
+        // 密码验证：非空与长度检查任何情况下都必须执行
+        if (newPassword.Length == 0)
         {
-            if (newPassword.Length == 0)
-            {
-                checkInput = "<script>alert('提示信息：新密码不能为空。');document.all['txtNewPassword'].focus();</script>";
-                Page.ClientScript.RegisterStartupScript(GetType(), "Message", checkInput);
-                return false;
-            }
-            if (confirmPassword.Length == 0)
-            {
-                checkInput = "<script>alert('提示信息：确认密码不能为空。');document.all['txtConfirmPassword'].focus();</script>";
-                Page.ClientScript.RegisterStartupScript(GetType(), "Message", checkInput);
-                return false;
-            }
+            checkInput = "<script>alert('提示信息：新密码不能为空。');document.all['txtNewPassword'].focus();</script>";
+            Page.ClientScript.RegisterStartupScript(GetType(), "Message", checkInput);
+            return false;
+        }
+        if (newPassword.Length < 6 || newPassword.Length > 30)
+        {
+            checkInput = "<script>alert('提示信息：密码长度必须为6-30位。');document.all['txtNewPassword'].focus();</script>";
+            Page.ClientScript.RegisterStartupScript(GetType(), "Message", checkInput);
+            return false;
+        }
+        if (BaseSystemInfo.CheckPasswordStrength && !System.Text.RegularExpressions.Regex.IsMatch(newPassword, @"(?=.*[0-9])(?=.*[a-zA-Z]).{6,30}"))
+        {
+            checkInput = "<script>alert('提示信息：密码必须同时包含字母和数字（6-30位）。');document.all['txtNewPassword'].focus();</script>";
+            Page.ClientScript.RegisterStartupScript(GetType(), "Message", checkInput);
+            return false;
+        }
+        if (confirmPassword.Length == 0)
+        {
+            checkInput = "<script>alert('提示信息：确认密码不能为空。');document.all['txtConfirmPassword'].focus();</script>";
+            Page.ClientScript.RegisterStartupScript(GetType(), "Message", checkInput);
+            return false;
         }
         if (newPassword != confirmPassword)
         {
@@ -264,6 +273,11 @@ public partial class BaseUserPassword : BasePage
             var userManager = new BaseUserManager(UserInfo);
             if (ValidateUtil.IsInt(Id))
             {
+                if (!(UserInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled) && BaseUserManager.IsAdministrator(Id))
+                {
+                    Msg.LayerAlert("提示信息：无权重置超级管理员的密码！", true);
+                    return;
+                }
                 result = userManager.SetPassword(Id, newPassword);
                 if (result > 0)
                 {
@@ -282,7 +296,8 @@ public partial class BaseUserPassword : BasePage
         }
         catch (Exception ex)
         {
-            Msg.LayerAlert(ex.ToString(), true);
+            LogException(ex);
+            Msg.LayerAlert("修改密码失败，请稍后重试！", true);
         }
     }
     #endregion

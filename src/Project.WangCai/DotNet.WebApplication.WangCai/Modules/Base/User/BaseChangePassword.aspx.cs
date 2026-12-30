@@ -84,27 +84,36 @@ public partial class BaseChangePassword : BasePage
     private bool CheckInput(string oldPassword, string newPassword, string confirmPassword)
     {
         var checkInput = string.Empty;
-        // 密码验证
-        if (!BaseSystemInfo.CheckPasswordStrength)
+        // 密码验证：非空与长度检查任何情况下都必须执行
+        if (oldPassword.Length == 0)
         {
-            if (oldPassword.Length == 0)
-            {
-                checkInput = "<script>alert('提示信息：原始密码不能为空。');document.all['txtOldPassword'].focus();</script>";
-                Page.ClientScript.RegisterStartupScript(GetType(), "Message", checkInput);
-                return false;
-            }
-            if (newPassword.Length == 0)
-            {
-                checkInput = "<script>alert('提示信息：新密码不能为空。');document.all['txtNewPassword'].focus();</script>";
-                Page.ClientScript.RegisterStartupScript(GetType(), "Message", checkInput);
-                return false;
-            }
-            if (confirmPassword.Length == 0)
-            {
-                checkInput = "<script>alert('提示信息：确认密码不能为空。');document.all['txtConfirmPassword'].focus();</script>";
-                Page.ClientScript.RegisterStartupScript(GetType(), "Message", checkInput);
-                return false;
-            }
+            checkInput = "<script>alert('提示信息：原始密码不能为空。');document.all['txtOldPassword'].focus();</script>";
+            Page.ClientScript.RegisterStartupScript(GetType(), "Message", checkInput);
+            return false;
+        }
+        if (newPassword.Length == 0)
+        {
+            checkInput = "<script>alert('提示信息：新密码不能为空。');document.all['txtNewPassword'].focus();</script>";
+            Page.ClientScript.RegisterStartupScript(GetType(), "Message", checkInput);
+            return false;
+        }
+        if (newPassword.Length < 6 || newPassword.Length > 30)
+        {
+            checkInput = "<script>alert('提示信息：密码长度必须为6-30位。');document.all['txtNewPassword'].focus();</script>";
+            Page.ClientScript.RegisterStartupScript(GetType(), "Message", checkInput);
+            return false;
+        }
+        if (BaseSystemInfo.CheckPasswordStrength && !System.Text.RegularExpressions.Regex.IsMatch(newPassword, @"(?=.*[0-9])(?=.*[a-zA-Z]).{6,30}"))
+        {
+            checkInput = "<script>alert('提示信息：密码必须同时包含字母和数字（6-30位）。');document.all['txtNewPassword'].focus();</script>";
+            Page.ClientScript.RegisterStartupScript(GetType(), "Message", checkInput);
+            return false;
+        }
+        if (confirmPassword.Length == 0)
+        {
+            checkInput = "<script>alert('提示信息：确认密码不能为空。');document.all['txtConfirmPassword'].focus();</script>";
+            Page.ClientScript.RegisterStartupScript(GetType(), "Message", checkInput);
+            return false;
         }
         if (newPassword != confirmPassword)
         {
@@ -143,14 +152,15 @@ public partial class BaseChangePassword : BasePage
                 //WebUtil.SaveCookie(userInfo);
             }
             userManager.StatusMessage = userManager.GetStateMessage(userManager.StatusCode);
-            // 增加日志
+            // 增加日志（仅在修改成功时记录修改成功，失败单独记录失败事实且不包含密码明文）
+            var changeOk = userManager.StatusCode.Equals(Status.ChangePasswordOk.ToString());
             var logEntity = new BaseLogEntity()
             {
                 UserId = UserInfo.UserId,
                 RealName = UserInfo.RealName,
                 WebUrl = "BaseChangePassword.aspx",
                 Service = "ChangePassword",
-                Description = "修改密码",
+                Description = changeOk ? "修改密码" : "修改密码失败",
                 ClientIp = Utils.GetIp()
             };
             var logManager = new BaseLogManager(UserInfo);
