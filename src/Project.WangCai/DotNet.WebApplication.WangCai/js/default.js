@@ -314,7 +314,7 @@ function SelectOne(tempControl) {
 // 验证输入数据的格式的合法性
 //
 function VerifyMailAddress(targetString) {
-    var email = paramTargetString;
+    var email = targetString;
     var pattern = /^([a-zA-Z0-9._-])+@([a-zA-Z0-9_-])+(\.[a-zA-Z0-9_-])+/;
     flag = pattern.test(email);
     if (flag) {
@@ -341,11 +341,8 @@ function VerifyNumeric(paramTargetString) {
 }
 
 //
-// 判断是否为日期
+// 判断是否为日期（单参旧版已被下方 IsDate(intYear, intMonth, intDay) 覆盖，移除重复定义避免混淆）
 //
-function IsDate(paramTargetString) {
-    return true;
-}
 
 //
 // 检查输入的有效性
@@ -464,7 +461,8 @@ function IsNumericOrEnter() {
 // 只能输入数字
 //
 function IsSignNumeric() {
-    if (event.keyCode < 45 || (event.keyCode === 109 && event.keyCode > 57)) {
+    // 仅允许数字 0-9（48-57）与正负号(45)、小数点(46) 以外的按键屏蔽
+    if (event.keyCode !== 45 && event.keyCode !== 46 && (event.keyCode < 48 || event.keyCode > 57)) {
         event.keyCode = 0;
     }
 }
