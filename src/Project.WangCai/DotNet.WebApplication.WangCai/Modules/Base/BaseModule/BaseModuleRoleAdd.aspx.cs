@@ -513,7 +513,7 @@ public partial class BaseModuleRoleAdd : BasePage
     }
     protected void btnReturn_Click(object sender, EventArgs e)
     {
-        Page.Response.Redirect(ReturnUrl);
+        Page.Response.Redirect(DotNet.WebApplication.Tools.SafeRedirectHelper.GetSafeLocalUrl(ReturnUrl));
     }
 
     protected void ddlShowDisabled_OnSelectedIndexChanged(object sender, EventArgs e)

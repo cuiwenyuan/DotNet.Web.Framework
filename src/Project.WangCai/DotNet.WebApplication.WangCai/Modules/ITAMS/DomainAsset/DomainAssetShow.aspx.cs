@@ -244,7 +244,7 @@ public partial class DomainAssetShow : BasePage
         }
         else
         {
-            Page.Response.Redirect(ReturnUrl);
+            Page.Response.Redirect(DotNet.WebApplication.Tools.SafeRedirectHelper.GetSafeLocalUrl(ReturnUrl));
         }
     }
 }

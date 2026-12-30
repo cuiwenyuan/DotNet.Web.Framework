@@ -205,7 +205,7 @@ public partial class BaseCalendarShow : BasePage
         }
         else
         {
-            Page.Response.Redirect(ReturnUrl);
+            Page.Response.Redirect(DotNet.WebApplication.Tools.SafeRedirectHelper.GetSafeLocalUrl(ReturnUrl));
         }
     }
 }

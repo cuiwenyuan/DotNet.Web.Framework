@@ -40,7 +40,7 @@ public partial class Logouting : BasePage
             try
             {
                 // 跳转页面
-                Page.Response.Redirect(hfReturnUrl.Value, false);
+                Page.Response.Redirect(DotNet.WebApplication.Tools.SafeRedirectHelper.GetSafeLocalUrl(hfReturnUrl.Value), false);
             }
             catch (ThreadAbortException ex)
             {

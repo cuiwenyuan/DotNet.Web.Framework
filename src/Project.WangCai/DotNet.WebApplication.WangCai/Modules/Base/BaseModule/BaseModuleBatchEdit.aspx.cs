@@ -597,7 +597,7 @@ public partial class BaseModuleBatchEdit : BasePage
 
     protected void btnReturn_Click(object sender, EventArgs e)
     {
-        Page.Response.Redirect(ReturnUrl);
+        Page.Response.Redirect(DotNet.WebApplication.Tools.SafeRedirectHelper.GetSafeLocalUrl(ReturnUrl));
     }
 
     #region 获取子系统编码

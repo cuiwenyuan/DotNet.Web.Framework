@@ -279,7 +279,7 @@ public partial class ServerAssetShow : BasePage
         }
         else
         {
-            Page.Response.Redirect(ReturnUrl);
+            Page.Response.Redirect(DotNet.WebApplication.Tools.SafeRedirectHelper.GetSafeLocalUrl(ReturnUrl));
         }
     }
 }

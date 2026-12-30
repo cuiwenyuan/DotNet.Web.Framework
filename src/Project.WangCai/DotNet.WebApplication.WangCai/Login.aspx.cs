@@ -82,7 +82,7 @@ public partial class Login : BasePage
             //        ReturnUrl = ReturnUrl + "?OpenId=" + userInfo.OpenId;
             //    }
             //}
-            Response.Redirect(ReturnUrl, false);
+            Response.Redirect(DotNet.WebApplication.Tools.SafeRedirectHelper.GetSafeLocalUrl(ReturnUrl), false);
         }
         else
         {
@@ -135,7 +135,7 @@ public partial class Login : BasePage
                             //登录时，需要把用户的操作权限，用户模块权限重新获取，提高程序的运行效率
                             WebUtil.GetUserPermissionList(userInfo, userInfo.Id, BaseSystemInfo.SystemCode);
                             //登录成功,重新定向到跳转的页面
-                            Page.Response.Redirect(ReturnUrl);
+                            Page.Response.Redirect(DotNet.WebApplication.Tools.SafeRedirectHelper.GetSafeLocalUrl(ReturnUrl));
                         }
                         else
                         {

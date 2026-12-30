@@ -546,7 +546,7 @@ public partial class BaseUserContactEdit : BasePage
         }
         else
         {
-            Page.Response.Redirect(ReturnUrl);
+            Page.Response.Redirect(DotNet.WebApplication.Tools.SafeRedirectHelper.GetSafeLocalUrl(ReturnUrl));
         }
     }
 }

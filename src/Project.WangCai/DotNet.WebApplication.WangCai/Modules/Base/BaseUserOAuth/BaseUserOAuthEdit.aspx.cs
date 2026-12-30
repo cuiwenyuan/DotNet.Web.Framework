@@ -434,7 +434,7 @@ public partial class BaseUserOAuthEdit : BasePage
         }
         else
         {
-            Page.Response.Redirect(ReturnUrl);
+            Page.Response.Redirect(DotNet.WebApplication.Tools.SafeRedirectHelper.GetSafeLocalUrl(ReturnUrl));
         }
     }
 }

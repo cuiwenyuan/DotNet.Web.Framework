@@ -66,7 +66,7 @@ public partial class Logout : BasePage
         GetParameter();
         WebUtil.Logout(false, UserInfo);
         // 重新定位到登录页面
-        Response.Redirect(ReturnUrl, true);
+        Response.Redirect(DotNet.WebApplication.Tools.SafeRedirectHelper.GetSafeLocalUrl(ReturnUrl), true);
     }
     #endregion
 

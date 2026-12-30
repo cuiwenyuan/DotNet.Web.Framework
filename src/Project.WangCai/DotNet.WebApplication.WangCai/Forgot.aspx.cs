@@ -62,7 +62,7 @@ public partial class Forgot : BasePage
                     ReturnUrl = ReturnUrl + "?OpenId=" + userInfo.OpenId;
                 }
             }
-            Response.Redirect(ReturnUrl, false);
+            Response.Redirect(DotNet.WebApplication.Tools.SafeRedirectHelper.GetSafeLocalUrl(ReturnUrl), false);
         }
     }
 
