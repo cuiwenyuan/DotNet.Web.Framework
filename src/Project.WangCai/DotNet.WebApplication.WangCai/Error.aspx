@@ -38,7 +38,7 @@
         </form>
     </div>
     <!-- jQuery -->
-    <script src='<%= ResolveUrl("~/zui/lib/jquery/jquery-3.7.1.min.js") %>'></script>
+    <script src='<%= ResolveUrl("~/zui/lib/jquery/jquery-3.8.0.min.js") %>'></script>
     <script src='<%= ResolveUrl("~/zui/lib/jquery/jquery-migrate-3.6.0.min.js") %>'></script>
     <!-- ZUI -->
     <script src='<%= ResolveUrl("~/zui/js/zui.min.js") %>'></script>

@@ -2715,7 +2715,7 @@
     }
   };
   
-  jQuery.extend(jQuery.expr[':'], {
+  jQuery.extend(jQuery.expr.pseudos, {
     nicescroll: function(a) {
       return ($.data(a,'__nicescroll'))?true:false;
     }
