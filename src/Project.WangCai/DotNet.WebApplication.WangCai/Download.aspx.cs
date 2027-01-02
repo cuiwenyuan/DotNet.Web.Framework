@@ -282,7 +282,8 @@ public partial class Download : BasePage
         var sb = PoolUtil.StringBuilder.Get();
         for (int index = 0; index < encodedBytes.Length; index++)
         {
-            sb.AppendFormat("%{0}", Convert.ToString(encodedBytes[index], 16));
+            // 十六进制必须补齐两位（%0a 而不是 %a），否则单数字节编码非法
+            sb.AppendFormat("%{0}", Convert.ToString(encodedBytes[index], 16).PadLeft(2, '0'));
         }
         return sb.Return();
     }

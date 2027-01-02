@@ -434,22 +434,35 @@ namespace DotNet.Business
         #region 下拉菜单
 
         /// <summary>
-        /// 获取下拉菜单缓存 key 前缀（包含当前表名、租户公司Id与当前用户公司Id，避免跨租户串数据）
+        /// 下拉缓存版本键：写操作切换版本号，让所有用户、所有公司（含公共数据）的旧缓存键整体失效
+        /// </summary>
+        private string GetDataTableCacheVersionKey()
+        {
+            return "DtVersion." + CurrentTableName;
+        }
+
+        /// <summary>
+        /// 获取下拉菜单缓存 key 前缀（包含当前表名、版本号、租户公司Id与当前用户公司Id，避免跨租户串数据）
         /// </summary>
         private string GetDataTableCacheKeyPrefix()
         {
             var companyId = BaseSystemInfo.CustomerCompanyId.IsNullOrEmpty() ? UserInfo.CompanyId : BaseSystemInfo.CustomerCompanyId;
-            return "Dt." + CurrentTableName + "." + companyId + "." + UserInfo.CompanyId + ".";
+            var version = CacheUtil.Get<string>(GetDataTableCacheVersionKey(), false);
+            if (version.IsNullOrEmpty())
+            {
+                // 首次访问或版本键已过期：生成新版本号（并发下各自生成其一，最终一致，最坏多查一次库）
+                version = DateTime.UtcNow.Ticks.ToString();
+                CacheUtil.Set<string>(GetDataTableCacheVersionKey(), version, TimeSpan.FromDays(30), false);
+            }
+            return "Dt." + CurrentTableName + "." + version + "." + companyId + "." + UserInfo.CompanyId + ".";
         }
 
         /// <summary>
-        /// 清除下拉菜单缓存（写操作后调用，避免最长 24 小时读到旧数据）
+        /// 清除下拉缓存（写操作成功后调用，切换版本号使旧键整体失效，无需枚举缓存键，且不会漏掉其它用户/公司/公共数据的缓存）
         /// </summary>
         public void ClearDataTableCache()
         {
-            var prefix = GetDataTableCacheKeyPrefix();
-            CacheUtil.Remove(prefix + "1", false);
-            CacheUtil.Remove(prefix + "0", false);
+            CacheUtil.Set<string>(GetDataTableCacheVersionKey(), DateTime.UtcNow.Ticks.ToString(), TimeSpan.FromDays(30), false);
         }
 
         /// <summary>

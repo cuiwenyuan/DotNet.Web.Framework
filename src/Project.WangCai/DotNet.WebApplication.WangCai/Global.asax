@@ -21,9 +21,12 @@
         //BaseSystemInfo.StartupPath = HttpContext.Current.Server.MapPath("~/");
         BaseSystemInfo.StartupPath = System.Web.Hosting.HostingEnvironment.MapPath("~/");
         //FluentScheduler任务调度
-        FluentScheduler.JobManager.Initialize(new BaseMessageEmailRegistry());
-        FluentScheduler.JobManager.Initialize(new BaseMessageApplicationRestartRegistry());
-        FluentScheduler.JobManager.Initialize(new BaseMessageRefreshUserOnlineRegistry());
+        //以下三个 Registry 类型在基础库（Wangcaisoft.DotNet.Business 1.2.2026.1202）中并不存在，
+        //Global.asax 运行时编译会报 CS0246 导致所有请求 500；与 WebApi 的 Global.asax.cs 保持一致先注释掉，
+        //待基础库提供对应注册类后再恢复
+        //FluentScheduler.JobManager.Initialize(new BaseMessageEmailRegistry());
+        //FluentScheduler.JobManager.Initialize(new BaseMessageApplicationRestartRegistry());
+        //FluentScheduler.JobManager.Initialize(new BaseMessageRefreshUserOnlineRegistry());
         //注册每日过期导出文件与日志清理任务：启动时立即执行一次并每天重复，避免站点常驻不重启时过期文件一直不清理
         FluentScheduler.JobManager.Initialize(new DotNet.WebApplication.Tools.ExportCleanupRegistry());
     }
@@ -111,7 +114,34 @@
         Application.UnLock();
     }
 
-    protected DateTime StartDateTime;
+    /// <summary>
+    /// 当前请求的开始时间。存放在 HttpContext.Current.Items 中（按请求隔离），
+    /// 不再使用 HttpApplication 单例上的实例字段，避免并发请求互相覆盖导致慢日志耗时错乱
+    /// </summary>
+    protected DateTime StartDateTime
+    {
+        get
+        {
+            var context = HttpContext.Current;
+            if (context != null)
+            {
+                var value = context.Items["RequestStartDateTime"];
+                if (value is DateTime)
+                {
+                    return (DateTime)value;
+                }
+            }
+            return DateTime.MinValue;
+        }
+        set
+        {
+            var context = HttpContext.Current;
+            if (context != null)
+            {
+                context.Items["RequestStartDateTime"] = value;
+            }
+        }
+    }
 
     protected void Application_BeginRequest(object sender, EventArgs e)
     {
@@ -126,7 +156,27 @@
         //开始执行时间
         StartDateTime = DateTime.Now;
     }
-    protected BaseUserInfo CurrentUserInfo;
+    /// <summary>
+    /// 当前请求的登录用户。存放在 HttpContext.Current.Items 中（按请求隔离），
+    /// 不再使用 HttpApplication 单例上的实例字段，避免并发请求互相覆盖导致用户串号
+    /// </summary>
+    protected BaseUserInfo CurrentUserInfo
+    {
+        get
+        {
+            var context = HttpContext.Current;
+            return context == null ? null : context.Items["CurrentUserInfo"] as BaseUserInfo;
+        }
+        set
+        {
+            var context = HttpContext.Current;
+            if (context != null)
+            {
+                context.Items["CurrentUserInfo"] = value;
+            }
+        }
+    }
+
     protected void Application_AcquireRequestState(object sender, EventArgs e)
     {
         if (WebUtil.UserIsLogon())
@@ -138,13 +188,19 @@
     protected void Application_EndRequest(object sender, EventArgs e)
     {
         var endDateTime = DateTime.Now;
-        var ts = endDateTime - StartDateTime;
+        var startDateTime = StartDateTime;
+        var ts = startDateTime == DateTime.MinValue ? TimeSpan.Zero : endDateTime - startDateTime;
         //5秒以上的慢页面进行记录
         if (ts.TotalMilliseconds >= 5000)
         {
+            var context = HttpContext.Current;
+            if (context == null || context.Request == null)
+            {
+                return;
+            }
             var sb = PoolUtil.StringBuilder.Get();
             //仅记录请求路径，不记录 QueryString 原文，避免密码、token、手机号等敏感参数落入慢日志
-            sb.Append("Path:" + HttpContext.Current.Request.Url.AbsolutePath + ",Loading time:" + ts.TotalMilliseconds + "ms");
+            sb.Append("Path:" + context.Request.Url.AbsolutePath + ",Loading time:" + ts.TotalMilliseconds + "ms");
             if (CurrentUserInfo != null)
             {
                 sb.Append(",Current user:" + CurrentUserInfo.UserName);

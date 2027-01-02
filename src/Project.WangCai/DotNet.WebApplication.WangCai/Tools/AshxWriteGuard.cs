@@ -9,7 +9,7 @@ namespace DotNet.WebApplication.Tools
     /// </summary>
     public static class AshxWriteGuard
     {
-        private static readonly string[] ReadOnlyActions = { "getlist", "getentity", "dailyuserreport", "summaryreport" };
+        private static readonly string[] ReadOnlyActions = { "getlist", "getentity", "dailyuserreport", "summaryreport", "managerfile" };
 
         public static bool Guard(HttpContext context, string action)
         {

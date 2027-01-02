@@ -239,6 +239,19 @@ namespace DotNet.WebApplication.Tools
 
             if (result == 1)
             {
+                // 同步刷新会话与 Cookie 中的用户信息，避免当前会话仍显示旧的姓名/部门直到重新登录
+                _currentUserInfo.RealName = realName;
+                _currentUserInfo.NickName = nickName;
+                _currentUserInfo.Code = code;
+                _currentUserInfo.Gender = gender;
+                _currentUserInfo.DepartmentId = departmentId;
+                _currentUserInfo.DepartmentName = entityDepartment.Name;
+                if (HttpContext.Current != null && HttpContext.Current.Session != null)
+                {
+                    HttpContext.Current.Session["UserInfo"] = _currentUserInfo;
+                }
+                Business.WebUtil.SaveCookie(_currentUserInfo, true);
+
                 //增加日志
                 var entityLog = new BaseLogEntity
                 {

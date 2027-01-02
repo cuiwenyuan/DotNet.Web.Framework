@@ -46,19 +46,17 @@ namespace DotNet.WebApi.Controllers
             }
 
             //Get Parameter
-            if (isValid && !systemCode.IsNullOrEmpty())
+            if (isValid && systemCode.IsNullOrEmpty())
             {
-                isValid = false;
-                baseResult.StatusCode = "参数错误：systemCode";
-                baseResult.StatusMessage = "未提供SystemCode";
+                systemCode = BaseSystemInfo.SystemCode;
             }
-            if (isValid && !userId.IsNullOrEmpty())
+            if (isValid && userId.IsNullOrEmpty())
             {
                 isValid = false;
                 baseResult.StatusCode = "参数错误：userId";
                 baseResult.StatusMessage = "未提供UserId";
             }
-            else
+            else if (isValid && !userId.IsNullOrEmpty())
             {
                 userIds = userId.Split(',');
                 foreach (var i in userIds)
@@ -67,17 +65,17 @@ namespace DotNet.WebApi.Controllers
                     {
                         isValid = false;
                         baseResult.StatusCode = "参数错误：userId";
-                        baseResult.StatusMessage += "用户编号" + i + "格式有误！";
+                        baseResult.StatusMessage = "用户编号" + i + "格式有误！";
                     }
                 }
             }
-            if (isValid && !roleId.IsNullOrEmpty())
+            if (isValid && roleId.IsNullOrEmpty())
             {
                 isValid = false;
                 baseResult.StatusCode = "参数错误：roleId";
                 baseResult.StatusMessage = "未提供RoleId";
             }
-            else
+            else if (isValid && !roleId.IsNullOrEmpty())
             {
                 roleIds = roleId.Split(',');
                 foreach (var i in roleIds)
@@ -86,7 +84,7 @@ namespace DotNet.WebApi.Controllers
                     {
                         isValid = false;
                         baseResult.StatusCode = "参数错误：roleId";
-                        baseResult.StatusMessage += "角色编号" + i + "格式有误！";
+                        baseResult.StatusMessage = "角色编号" + i + "格式有误！";
                     }
                 }
             }
@@ -161,19 +159,17 @@ namespace DotNet.WebApi.Controllers
             }
 
             //Get Parameter
-            if (isValid && !systemCode.IsNullOrEmpty())
+            if (isValid && systemCode.IsNullOrEmpty())
             {
-                isValid = false;
-                baseResult.StatusCode = "参数错误：systemCode";
-                baseResult.StatusMessage = "未提供SystemCode";
+                systemCode = BaseSystemInfo.SystemCode;
             }
-            if (isValid && !userId.IsNullOrEmpty())
+            if (isValid && userId.IsNullOrEmpty())
             {
                 isValid = false;
                 baseResult.StatusCode = "参数错误：userId";
                 baseResult.StatusMessage = "未提供UserId";
             }
-            else
+            else if (isValid && !userId.IsNullOrEmpty())
             {
                 userIds = userId.Split(',');
                 foreach (var i in userIds)
@@ -182,17 +178,17 @@ namespace DotNet.WebApi.Controllers
                     {
                         isValid = false;
                         baseResult.StatusCode = "参数错误：userId";
-                        baseResult.StatusMessage += "用户编号" + i + "格式有误！";
+                        baseResult.StatusMessage = "用户编号" + i + "格式有误！";
                     }
                 }
             }
-            if (isValid && !roleId.IsNullOrEmpty())
+            if (isValid && roleId.IsNullOrEmpty())
             {
                 isValid = false;
                 baseResult.StatusCode = "参数错误：roleId";
                 baseResult.StatusMessage = "未提供RoleId";
             }
-            else
+            else if (isValid && !roleId.IsNullOrEmpty())
             {
                 roleIds = roleId.Split(',');
                 foreach (var i in roleIds)
@@ -201,7 +197,7 @@ namespace DotNet.WebApi.Controllers
                     {
                         isValid = false;
                         baseResult.StatusCode = "参数错误：roleId";
-                        baseResult.StatusMessage += "角色编号" + i + "格式有误！";
+                        baseResult.StatusMessage = "角色编号" + i + "格式有误！";
                     }
                 }
             }
@@ -276,19 +272,17 @@ namespace DotNet.WebApi.Controllers
             }
 
             //Get Parameter
-            if (isValid && !systemCode.IsNullOrEmpty())
+            if (isValid && systemCode.IsNullOrEmpty())
             {
-                isValid = false;
-                baseResult.StatusCode = "参数错误：systemCode";
-                baseResult.StatusMessage = "未提供SystemCode";
+                systemCode = BaseSystemInfo.SystemCode;
             }
-            if (isValid && !moduleId.IsNullOrEmpty())
+            if (isValid && moduleId.IsNullOrEmpty())
             {
                 isValid = false;
                 baseResult.StatusCode = "参数错误：moduleId";
                 baseResult.StatusMessage = "未提供ModuleId";
             }
-            else
+            else if (isValid && !moduleId.IsNullOrEmpty())
             {
                 moduleIds = moduleId.Split(',');
                 foreach (var i in moduleIds)
@@ -297,17 +291,17 @@ namespace DotNet.WebApi.Controllers
                     {
                         isValid = false;
                         baseResult.StatusCode = "参数错误：moduleId";
-                        baseResult.StatusMessage += "菜单模块编号" + i + "格式有误！";
+                        baseResult.StatusMessage = "模块编号" + i + "格式有误！";
                     }
                 }
             }
-            if (isValid && !roleId.IsNullOrEmpty())
+            if (isValid && roleId.IsNullOrEmpty())
             {
                 isValid = false;
                 baseResult.StatusCode = "参数错误：roleId";
                 baseResult.StatusMessage = "未提供RoleId";
             }
-            else
+            else if (isValid && !roleId.IsNullOrEmpty())
             {
                 roleIds = roleId.Split(',');
                 foreach (var i in roleIds)
@@ -316,7 +310,7 @@ namespace DotNet.WebApi.Controllers
                     {
                         isValid = false;
                         baseResult.StatusCode = "参数错误：roleId";
-                        baseResult.StatusMessage += "角色编号" + i + "格式有误！";
+                        baseResult.StatusMessage = "角色编号" + i + "格式有误！";
                     }
                 }
             }
@@ -391,19 +385,17 @@ namespace DotNet.WebApi.Controllers
             }
 
             //Get Parameter
-            if (isValid && !systemCode.IsNullOrEmpty())
+            if (isValid && systemCode.IsNullOrEmpty())
             {
-                isValid = false;
-                baseResult.StatusCode = "参数错误：systemCode";
-                baseResult.StatusMessage = "未提供SystemCode";
+                systemCode = BaseSystemInfo.SystemCode;
             }
-            if (isValid && !moduleId.IsNullOrEmpty())
+            if (isValid && moduleId.IsNullOrEmpty())
             {
                 isValid = false;
                 baseResult.StatusCode = "参数错误：moduleId";
                 baseResult.StatusMessage = "未提供ModuleId";
             }
-            else
+            else if (isValid && !moduleId.IsNullOrEmpty())
             {
                 moduleIds = moduleId.Split(',');
                 foreach (var i in moduleIds)
@@ -412,17 +404,17 @@ namespace DotNet.WebApi.Controllers
                     {
                         isValid = false;
                         baseResult.StatusCode = "参数错误：moduleId";
-                        baseResult.StatusMessage += "菜单模块编号" + i + "格式有误！";
+                        baseResult.StatusMessage = "模块编号" + i + "格式有误！";
                     }
                 }
             }
-            if (isValid && !roleId.IsNullOrEmpty())
+            if (isValid && roleId.IsNullOrEmpty())
             {
                 isValid = false;
                 baseResult.StatusCode = "参数错误：roleId";
                 baseResult.StatusMessage = "未提供RoleId";
             }
-            else
+            else if (isValid && !roleId.IsNullOrEmpty())
             {
                 roleIds = roleId.Split(',');
                 foreach (var i in roleIds)
@@ -431,7 +423,7 @@ namespace DotNet.WebApi.Controllers
                     {
                         isValid = false;
                         baseResult.StatusCode = "参数错误：roleId";
-                        baseResult.StatusMessage += "角色编号" + i + "格式有误！";
+                        baseResult.StatusMessage = "角色编号" + i + "格式有误！";
                     }
                 }
             }

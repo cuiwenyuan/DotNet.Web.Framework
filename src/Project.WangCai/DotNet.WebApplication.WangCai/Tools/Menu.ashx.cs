@@ -124,11 +124,8 @@ namespace DotNet.WebApplication.Tools
             var entityList = listModuleEntity.Where(entity => entity.IsMenu == 1 && entity.Deleted == 0 && entity.Enabled == 1 && entity.ParentId.ToString().Equals(parentId)).OrderBy(entity => entity.SortCode).ThenBy(entity => entity.Id);
             //是否输出开始标签
             var writeStart = false;
-            var i = 0;
-            var entityCount = entityList.Count();
             foreach (var entity in entityList)
             {
-                i++;
                 //如果是顶级导航
                 if (isTop)
                 {
@@ -189,12 +186,12 @@ namespace DotNet.WebApplication.Tools
                     //调用自身迭代
                     GetSubMenu(context, listModuleEntity, entity.Id.ToString(), false);
                     context.Response.Write("</li>\n");
-
-                    if (i == entityCount)
-                    {
-                        context.Response.Write("</ul>\n");
-                    }
                 }
+            }
+            //只要输出过 <ul> 就必须闭合，不能依赖“最后一个条目走哪个分支”（原实现最后一个走顶级分支时会漏闭合）
+            if (writeStart)
+            {
+                context.Response.Write("</ul>\n");
             }
         }
         #endregion

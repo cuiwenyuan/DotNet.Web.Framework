@@ -39,6 +39,13 @@ namespace DotNet.WebApi.Controllers
                 baseResult.StatusCode = Status.UserNotLogin.ToString();
                 baseResult.StatusMessage = Status.UserNotLogin.ToDescription();
             }
+            // 缓存键名包含 JwtOrigin:、RateLimitFail: 等敏感键，列表仅允许超级管理员查看（Delete 的匿名调用按既有约定保留）
+            if (isValid && !(userInfo.IsAdministrator && BaseSystemInfo.AdministratorEnabled))
+            {
+                isValid = false;
+                baseResult.StatusCode = "权限禁止";
+                baseResult.StatusMessage = "您无权操作";
+            }
 
             if (isValid)
             {

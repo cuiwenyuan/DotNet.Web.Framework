@@ -34,6 +34,11 @@ namespace DotNet.WebApplication.Tools
             }
             //取得处事类型
             var action = RequestUtil.GetQueryString("action").ToLower();
+            //统一写操作防护：写操作强制 POST 并校验同源，减少 CSRF 上传风险（与其它 Tools ashx 一致）
+            if (!AshxWriteGuard.Guard(context, action))
+            {
+                return;
+            }
             switch (action)
             {
                 case "editorfile": //编辑器文件

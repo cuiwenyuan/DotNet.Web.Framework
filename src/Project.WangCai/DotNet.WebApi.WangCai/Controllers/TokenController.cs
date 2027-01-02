@@ -167,6 +167,14 @@ namespace DotNet.WebApi.Controllers
                     baseResult.StatusCode = Status.Error.ToString();
                     baseResult.StatusMessage = "账号不存在或已被停用，请重新登录！";
                 }
+                else if (!new BaseUserLogonManager().ValidateOpenId(userId.ToString(), openId, BaseSystemInfo.SystemCode))
+                {
+                    // 登录会话已失效（用户登出、被强制下线或改密后 OpenId 已变化），旧 JWT 不允许再续期
+                    CacheUtil.Remove(GetJwtOriginKey(userId, openId), false);
+                    baseResult.Status = false;
+                    baseResult.StatusCode = Status.Error.ToString();
+                    baseResult.StatusMessage = "登录会话已失效，请重新登录！";
+                }
                 else
                 {
                     var originKey = GetJwtOriginKey(userId, openId);
